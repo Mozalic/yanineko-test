@@ -28,6 +28,15 @@ const OUTCOME: Outcome = {
   version: '1.0.0',
 };
 
+const CURRENT_OUTCOME: Outcome = {
+  ...OUTCOME,
+  resultId: 'aru',
+  first: 'aru',
+  firstDistance: 7,
+  gap: 0,
+  version: '1.0.1',
+};
+
 const RESULT: StoredResult = {
   schemaVersion: 1,
   answers: MIXED_ANSWERS,
@@ -142,32 +151,32 @@ describe('quizStore', () => {
 
     const outcome = useQuizStore.getState().outcome;
     expect(outcome).toMatchObject({
-      resultId: 'kansai',
+      resultId: 'aru',
       hidden: null,
-      first: 'kansai',
+      first: 'aru',
       second: 'hame',
-      firstDistance: 4,
-      gap: 1,
+      firstDistance: 7,
+      gap: 0,
       clarity: 'low',
       raw: { D: 1, F: 6, E: 7, C: 3, B: 3, O: 2 },
       normalized: { F: 0, E: 1, B: -1, O: -1 },
-      version: '1.0.0',
+      version: '1.0.1',
     });
     expect(outcome?.normalized.D === 0).toBe(true);
     expect(outcome?.normalized.C === 0).toBe(true);
     expect(loadResult()).toEqual({
       schemaVersion: 1,
       answers: MIXED_ANSWERS,
-      outcome: OUTCOME,
+      outcome: CURRENT_OUTCOME,
       submittedAt: '2026-08-04T04:00:00.000Z',
     });
     expect(loadResult()?.outcome).toMatchObject({
-      resultId: 'kansai',
+      resultId: 'aru',
       hidden: null,
-      first: 'kansai',
+      first: 'aru',
       second: 'hame',
-      firstDistance: 4,
-      gap: 1,
+      firstDistance: 7,
+      gap: 0,
       clarity: 'low',
     });
     expect(loadDraft()).toBeNull();

@@ -18,7 +18,7 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', normalOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在冷场救场」。 冷场不可怕，我先笑就行。 ' +
+      '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
         '差一点就是「今天也在不下播」 https://x.test/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     );
@@ -29,23 +29,23 @@ describe('buildShareText', () => {
     [
       'zh-TW' as const,
       'https://x.test/zh-TW/',
-      '測了廢宅公寓，我是「今天也在冷場救場」。 冷場不可怕，我先笑就好。 ' +
+      '測了廢宅公寓，我是「今天也在杯子堆裡」。 今天的事，交給明天的我。 ' +
         '差一點就是「今天也在賴著不關台」 https://x.test/zh-TW/ ' +
         '#今天也在擺爛 #廢宅公寓測驗',
     ],
     [
       'ja-JP' as const,
       'https://x.test/ja-JP/',
-      'アパート診断やったら「今日もスベっても喋る」でした。 ' +
-        'スベっても平気。先に自分で笑う。 ' +
+      'アパート診断やったら「今日も缶に埋もれてる」でした。 ' +
+        '今日のことは、明日の自分に任せる。 ' +
         'あと少しで「今日も配信やめられない」だった https://x.test/ja-JP/ ' +
         '#今日もダメ人間 #ダメ人間アパート診断',
     ],
     [
       'en' as const,
       'https://x.test/en/',
-      'Took the apartment quiz — I\'m "Still Saving the Dead Chat". ' +
-        'Dead air is fine. I will laugh first. ' +
+      'Took the apartment quiz — I\'m "Still Buried in Empty Cans". ' +
+        'Today is tomorrow-me\'s problem. ' +
         'One step away from "Still Not Ending the Stream" https://x.test/en/ ' +
         '#StillTrashyToday #ApartmentQuiz',
     ],
@@ -69,9 +69,9 @@ describe('buildInviteUrl', () => {
   it('uses the retained first regular result for a hidden outcome', () => {
     const outcome = hiddenOutcome();
 
-    expect(outcome).toMatchObject({ resultId: 'repeater', first: 'kansai' });
+    expect(outcome).toMatchObject({ resultId: 'repeater', first: 'landlord' });
     expect(buildInviteUrl('https://x.test', 'zh-CN', outcome)).toBe(
-      'https://x.test/zh-CN/?inv=kansai',
+      'https://x.test/zh-CN/?inv=landlord',
     );
   });
 
@@ -79,15 +79,15 @@ describe('buildInviteUrl', () => {
     const url = buildInviteUrl('https://x.test', 'ja-JP', normalOutcome());
     const parsed = new URL(url);
 
-    expect(url).toBe('https://x.test/ja-JP/?inv=kansai');
+    expect(url).toBe('https://x.test/ja-JP/?inv=aru');
     expect(parsed.pathname).toBe('/ja-JP/');
-    expect([...parsed.searchParams]).toEqual([['inv', 'kansai']]);
+    expect([...parsed.searchParams]).toEqual([['inv', 'aru']]);
   });
 
   it('normalizes a trailing origin slash without adding a double slash', () => {
     const url = buildInviteUrl('https://x.test/', 'en', normalOutcome());
 
-    expect(url).toBe('https://x.test/en/?inv=kansai');
+    expect(url).toBe('https://x.test/en/?inv=aru');
     expect(url).not.toContain('x.test//');
   });
 });

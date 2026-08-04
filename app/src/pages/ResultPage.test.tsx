@@ -87,10 +87,10 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    expect(await screen.findByRole('heading', { name: '今天也在冷场救场', level: 1 }))
+    expect(await screen.findByRole('heading', { name: '今天也在杯子堆里', level: 1 }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      '笑声还没来，第二个包袱已经出发。你用热闹救场，用嘴硬保护没说出口的认真。偶尔也允许自己不好笑一次。',
+      '你很会把今天调成稍后处理，但现实不会替你收拾残局。先喝水、吃饭、睡觉，明天才有资格继续嘴硬。',
     )).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '为什么是这个结果', level: 2 }))
       .toBeInTheDocument();
@@ -119,20 +119,21 @@ describe('ResultPage content and comparison', () => {
     )).toBeInTheDocument();
     expect(screen.queryByText(/差一点就是/)).not.toBeInTheDocument();
     const compare = screen.getByRole('region', { name: '公寓兼容度' });
-    expect(within(compare).getByText('你: 今天也在冷场救场')).toBeInTheDocument();
+    expect(within(compare).getByText('你: 今天也在收房租')).toBeInTheDocument();
     expect(within(compare).getByText('Ta: 今天也在收房租')).toBeInTheDocument();
-    expect(within(compare).getByText('你们的公寓兼容度：54% 勉强能当邻居。'))
+    expect(within(compare).getByText('你们的公寓兼容度：100% 可以合租，试试吧。'))
       .toBeInTheDocument();
   });
 
   it('localizes an exact high compatibility score and bucket', async () => {
     saveOutcome();
-    renderResult('/en/result?inv=hame');
+    renderResult('/en/result?inv=yani');
 
     const compare = await screen.findByRole('region', { name: 'Apartment compatibility' });
-    expect(within(compare).getByText('You: Still Saving the Dead Chat')).toBeInTheDocument();
-    expect(within(compare).getByText('Them: Still Not Ending the Stream')).toBeInTheDocument();
-    expect(within(compare).getByText('Apartment compatibility: 88% Roommate material. Go for it.'))
+    expect(within(compare).getByText('You: Still Buried in Empty Cans')).toBeInTheDocument();
+    expect(within(compare).getByText('Them: Still Philosophizing by the Ashtray'))
+      .toBeInTheDocument();
+    expect(within(compare).getByText('Apartment compatibility: 92% Roommate material. Go for it.'))
       .toBeInTheDocument();
   });
 
@@ -140,7 +141,7 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result?inv=hacker&ref=keep');
 
-    await screen.findByRole('heading', { name: '今天也在冷场救场' });
+    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
     expect(screen.queryByRole('region', { name: '公寓兼容度' })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('hacker');
     expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。'))
@@ -158,14 +159,14 @@ describe('ResultPage content and comparison', () => {
 
     renderResult('/zh-CN/result');
 
-    await screen.findByRole('heading', { name: '今天也在冷场救场' });
+    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
     expect(useQuizStore.getState()).toMatchObject({
       answers: NORMAL_ANSWERS,
       index: 999,
       outcome: {
-        resultId: 'kansai',
+        resultId: 'aru',
         hidden: null,
-        first: 'kansai',
+        first: 'aru',
         second: 'hame',
         normalized: { D: 0, F: 0, E: 1, C: 0, B: -1, O: -1 },
       },
@@ -186,7 +187,7 @@ describe('ResultPage theme and share actions', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    await screen.findByRole('heading', { name: '今天也在冷场救场' });
+    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
     expect(screen.queryByRole('button', { name: '切换主题' })).not.toBeInTheDocument();
   });
 
@@ -223,7 +224,7 @@ describe('ResultPage theme and share actions', () => {
     await user.click(await screen.findByRole('button', { name: '复制文案' }));
 
     expect(share).toHaveBeenCalledWith({
-      text: '测了废宅公寓，我是「今天也在冷场救场」。 冷场不可怕，我先笑就行。 ' +
+      text: '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
         '差一点就是「今天也在不下播」 http://localhost:3000/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     });
@@ -242,7 +243,7 @@ describe('ResultPage theme and share actions', () => {
     await user.click(await screen.findByRole('button', { name: '复制文案' }));
 
     expect(writeText).toHaveBeenCalledWith(
-      '测了废宅公寓，我是「今天也在冷场救场」。 冷场不可怕，我先笑就行。 ' +
+      '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
         '差一点就是「今天也在不下播」 http://localhost:3000/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     );
@@ -262,8 +263,8 @@ describe('ResultPage theme and share actions', () => {
 
     expect(share).toHaveBeenCalledOnce();
     expect(writeText).toHaveBeenCalledWith(
-      'Took the apartment quiz — I\'m "Still Saving the Dead Chat". ' +
-        'Dead air is fine. I will laugh first. ' +
+      'Took the apartment quiz — I\'m "Still Buried in Empty Cans". ' +
+        'Today is tomorrow-me\'s problem. ' +
         'One step away from "Still Not Ending the Stream" http://localhost:3000/en/ ' +
         '#StillTrashyToday #ApartmentQuiz',
     );
@@ -271,8 +272,8 @@ describe('ResultPage theme and share actions', () => {
   });
 
   it.each([
-    [false, 'http://localhost:3000/zh-CN/?inv=kansai'],
-    [true, 'http://localhost:3000/zh-CN/?inv=kansai'],
+    [false, 'http://localhost:3000/zh-CN/?inv=aru'],
+    [true, 'http://localhost:3000/zh-CN/?inv=landlord'],
   ])('copies the exact %s hidden-corrected invite URL', async (hidden, expected) => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);

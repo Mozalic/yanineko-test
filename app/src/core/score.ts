@@ -3,7 +3,7 @@ import { match } from './match';
 import { accumulate, normalize } from './scoring';
 import type { Outcome } from './types';
 
-export const QUIZ_VERSION = '1.0.0';
+export const QUIZ_VERSION = '1.0.1';
 
 export function scoreQuiz(
   answers: number[],

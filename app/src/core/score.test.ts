@@ -21,14 +21,14 @@ describe('scoreQuiz', () => {
     expect(outcome.normalized.D === 0).toBe(true);
     expect(outcome.normalized.C === 0).toBe(true);
     expect(outcome).toMatchObject({
-      resultId: 'kansai',
+      resultId: 'aru',
       hidden: null,
-      first: 'kansai',
+      first: 'aru',
       second: 'hame',
-      firstDistance: 4,
-      gap: 1,
+      firstDistance: 7,
+      gap: 0,
       clarity: 'low',
-      version: '1.0.0',
+      version: '1.0.1',
     });
     expect(outcome.resultId).toBe(outcome.first);
   });
@@ -39,8 +39,8 @@ describe('scoreQuiz', () => {
     expect(outcome).toMatchObject({
       resultId: 'repeater',
       hidden: 'repeater',
-      first: 'kansai',
-      second: 'landlord',
+      first: 'landlord',
+      second: 'imoko',
     });
   });
 

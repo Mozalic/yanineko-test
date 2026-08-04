@@ -6,8 +6,8 @@ import type { ResultId, Scores } from './types';
 const zeroScores = (): Scores => ({ D: 0, F: 0, E: 0, C: 0, B: 0, O: 0 });
 
 describe('manhattan', () => {
-  it('returns 4 for the landlord and imoko profiles', () => {
-    expect(manhattan(RESULT_PROFILES.landlord, RESULT_PROFILES.imoko)).toBe(4);
+  it('returns 6 for the calibrated landlord and imoko profiles', () => {
+    expect(manhattan(RESULT_PROFILES.landlord, RESULT_PROFILES.imoko)).toBe(6);
   });
 });
 
@@ -18,7 +18,7 @@ describe('match', () => {
     expect(result.first).toBe('landlord');
     expect(result.firstDistance).toBe(0);
     expect(result.second).toBe('imoko');
-    expect(result.gap).toBe(4);
+    expect(result.gap).toBe(6);
     expect(result.clarity).toBe('high');
   });
 
