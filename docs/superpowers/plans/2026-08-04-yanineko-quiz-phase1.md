@@ -8,6 +8,20 @@
 
 **Tech Stack:** React 18 + TypeScript + Vite + Zustand + react-router-dom + Vitest + @testing-library/react
 
+## Approved execution corrections
+
+以下修正已由用户批准，在受影响任务正文完成同步更新前优先于后文：
+
+- 内容分级为 **18+**；所有日期型规则使用 **Asia/Shanghai** 时区。
+- Task 9 必须先出现由缺失翻译导致的真实 RED，再补齐 zh-TW、ja-JP、en 的完整翻译。
+- Task 10/11 分离草稿 hydration 与结果 hydration；reset 必须清除旧结果。
+- Task 13 创建最小可运行的 `ResultPage` 占位页，避免结果路由悬空。
+- 邀请参数必须在 home → quiz → result 全链路保留；隐藏结局参与邀请时使用其对应的首个常规结果。
+- 兼容度范围固定为 **0..100**。
+- 首页和结果页都必须显示 18+、吸烟/饮酒有害健康、非官方同人三条免责声明；分享卡也必须包含这三条。
+- 平衡检查使用 20,000 次 smoke、500,000 次 CI，并生成穷举 `4^12` 路径的 release 报告。
+- 本机以 PowerShell 兼容命令为准，不使用仅适用于 Bash 的命令写法。
+
 ## Global Constraints
 
 - 应用代码全部放在 `app/` 目录下（仓库根含 planning/ 与 reference/，不要混入）
