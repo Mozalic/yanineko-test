@@ -29,6 +29,57 @@ const DRAFT: Draft = {
 
 const ORIGINAL_SHARE = Object.getOwnPropertyDescriptor(window.navigator, 'share');
 const ORIGINAL_CLIPBOARD = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
+const ORIGINAL_GET_CONTEXT = Object.getOwnPropertyDescriptor(
+  HTMLCanvasElement.prototype,
+  'getContext',
+);
+const ORIGINAL_TO_BLOB = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'toBlob');
+const ORIGINAL_ANCHOR_CLICK = Object.getOwnPropertyDescriptor(HTMLAnchorElement.prototype, 'click');
+const ORIGINAL_CREATE_OBJECT_URL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+const ORIGINAL_REVOKE_OBJECT_URL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+
+type PaintStyle = string | CanvasGradient | CanvasPattern;
+
+interface CanvasCall {
+  fn: 'fillRect' | 'strokeRect' | 'fillText';
+  args: readonly unknown[];
+  fillStyle: PaintStyle;
+  strokeStyle: PaintStyle;
+}
+
+interface FakeCanvasContext {
+  calls: CanvasCall[];
+  fillStyle: PaintStyle;
+  strokeStyle: PaintStyle;
+  font: string;
+  textAlign: CanvasTextAlign;
+  lineWidth: number;
+  fillRect: (x: number, y: number, w: number, h: number) => void;
+  strokeRect: (x: number, y: number, w: number, h: number) => void;
+  fillText: (text: string, x: number, y: number) => void;
+  measureText: (text: string) => TextMetrics;
+}
+
+interface RenderedCanvas {
+  canvas: HTMLCanvasElement;
+  context: FakeCanvasContext;
+}
+
+interface BlobCall {
+  canvas: HTMLCanvasElement;
+  type: string | undefined;
+}
+
+interface DownloadClick {
+  download: string;
+  href: string;
+}
+
+let renderedCanvases: RenderedCanvas[] = [];
+let blobCalls: BlobCall[] = [];
+let downloadClicks: DownloadClick[] = [];
+let createdObjectUrls: Blob[] = [];
+let revokedObjectUrls: string[] = [];
 
 function restoreNavigatorProperty(name: 'share' | 'clipboard', descriptor?: PropertyDescriptor) {
   if (descriptor) {
@@ -36,6 +87,131 @@ function restoreNavigatorProperty(name: 'share' | 'clipboard', descriptor?: Prop
   } else {
     Reflect.deleteProperty(window.navigator, name);
   }
+}
+
+function restoreProperty(target: object, name: PropertyKey, descriptor?: PropertyDescriptor) {
+  if (descriptor) {
+    Object.defineProperty(target, name, descriptor);
+  } else {
+    Reflect.deleteProperty(target, name);
+  }
+}
+
+function textMetrics(width: number): TextMetrics {
+  return {
+    width,
+    actualBoundingBoxLeft: 0,
+    actualBoundingBoxRight: width,
+    fontBoundingBoxAscent: 0,
+    fontBoundingBoxDescent: 0,
+    actualBoundingBoxAscent: 0,
+    actualBoundingBoxDescent: 0,
+    emHeightAscent: 0,
+    emHeightDescent: 0,
+    hangingBaseline: 0,
+    alphabeticBaseline: 0,
+    ideographicBaseline: 0,
+  };
+}
+
+function fakeCanvasContext(): FakeCanvasContext {
+  const context: FakeCanvasContext = {
+    calls: [],
+    fillStyle: '',
+    strokeStyle: '',
+    font: '',
+    textAlign: 'start',
+    lineWidth: 1,
+    fillRect(x, y, w, h) {
+      context.calls.push({
+        fn: 'fillRect',
+        args: [x, y, w, h],
+        fillStyle: context.fillStyle,
+        strokeStyle: context.strokeStyle,
+      });
+    },
+    strokeRect(x, y, w, h) {
+      context.calls.push({
+        fn: 'strokeRect',
+        args: [x, y, w, h],
+        fillStyle: context.fillStyle,
+        strokeStyle: context.strokeStyle,
+      });
+    },
+    fillText(text, x, y) {
+      context.calls.push({
+        fn: 'fillText',
+        args: [text, x, y],
+        fillStyle: context.fillStyle,
+        strokeStyle: context.strokeStyle,
+      });
+    },
+    measureText(text) {
+      return textMetrics(text.length * 16);
+    },
+  };
+
+  return context;
+}
+
+function installCanvasDom(contextAvailable = true) {
+  renderedCanvases = [];
+  blobCalls = [];
+  downloadClicks = [];
+  createdObjectUrls = [];
+  revokedObjectUrls = [];
+
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    writable: true,
+    value(this: HTMLCanvasElement, contextId: string) {
+      if (contextId !== '2d' || !contextAvailable) return null;
+      const context = fakeCanvasContext();
+      renderedCanvases.push({ canvas: this, context });
+      return context;
+    },
+  });
+  Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
+    configurable: true,
+    writable: true,
+    value(
+      this: HTMLCanvasElement,
+      callback: BlobCallback,
+      type?: string,
+    ) {
+      blobCalls.push({ canvas: this, type });
+      callback(new Blob(['png'], { type: type ?? '' }));
+    },
+  });
+  Object.defineProperty(HTMLAnchorElement.prototype, 'click', {
+    configurable: true,
+    writable: true,
+    value(this: HTMLAnchorElement) {
+      downloadClicks.push({ download: this.download, href: this.href });
+    },
+  });
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    writable: true,
+    value(blob: Blob) {
+      createdObjectUrls.push(blob);
+      return `blob:yanineko-card-${createdObjectUrls.length}`;
+    },
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    configurable: true,
+    writable: true,
+    value(url: string) {
+      revokedObjectUrls.push(url);
+    },
+  });
+}
+
+function drawnText(context: FakeCanvasContext): string {
+  return context.calls
+    .filter((call) => call.fn === 'fillText')
+    .map((call) => String(call.args[0]))
+    .join(' ');
 }
 
 function installShare(share?: (data?: ShareData) => Promise<void>) {
@@ -74,12 +250,18 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/');
   installShare(undefined);
   installClipboard(vi.fn().mockRejectedValue(new Error('clipboard unavailable')));
+  installCanvasDom();
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
   restoreNavigatorProperty('share', ORIGINAL_SHARE);
   restoreNavigatorProperty('clipboard', ORIGINAL_CLIPBOARD);
+  restoreProperty(HTMLCanvasElement.prototype, 'getContext', ORIGINAL_GET_CONTEXT);
+  restoreProperty(HTMLCanvasElement.prototype, 'toBlob', ORIGINAL_TO_BLOB);
+  restoreProperty(HTMLAnchorElement.prototype, 'click', ORIGINAL_ANCHOR_CLICK);
+  restoreProperty(URL, 'createObjectURL', ORIGINAL_CREATE_OBJECT_URL);
+  restoreProperty(URL, 'revokeObjectURL', ORIGINAL_REVOKE_OBJECT_URL);
 });
 
 describe('ResultPage content and comparison', () => {
@@ -301,6 +483,98 @@ describe('ResultPage theme and share actions', () => {
     fireEvent.click(screen.getByRole('button', { name: '拉朋友一起摆烂' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
     expect(screen.queryByText('已复制')).not.toBeInTheDocument();
+  });
+
+  it('offers both localized card download formats', async () => {
+    saveOutcome();
+    renderResult('/zh-CN/result');
+
+    expect(await screen.findByRole('button', { name: '下载结果图 3:4' }))
+      .toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下载结果图 9:16' }))
+      .toBeInTheDocument();
+  });
+
+  it.each([
+    ['standard', '下载结果图 3:4', 1080, 1440, 'yanineko-aru-standard.png'],
+    ['story', '下载结果图 9:16', 1080, 1920, 'yanineko-aru-story.png'],
+  ])(
+    'downloads the exact %s canvas and filename',
+    async (_size, label, width, height, filename) => {
+      const user = userEvent.setup();
+      saveOutcome();
+      renderResult('/zh-CN/result');
+
+      await user.click(await screen.findByRole('button', { name: label }));
+
+      expect(renderedCanvases).toHaveLength(1);
+      expect(renderedCanvases[0].canvas).toMatchObject({ width, height });
+      expect(blobCalls).toHaveLength(1);
+      expect(blobCalls[0]).toMatchObject({ type: 'image/png' });
+      expect(downloadClicks).toEqual([{
+        download: filename,
+        href: 'blob:yanineko-card-1',
+      }]);
+      expect(createdObjectUrls).toHaveLength(1);
+      expect(revokedObjectUrls).toEqual(['blob:yanineko-card-1']);
+    },
+  );
+
+  it('draws with the current locale, theme, base URL and valid inviter', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    useThemeStore.setState({ theme: 'notice', noticeUnlocked: true });
+    renderResult('/en/result?inv=yani&ref=keep');
+
+    await user.click(await screen.findByRole('button', {
+      name: 'Download result card 3:4',
+    }));
+
+    const context = renderedCanvases[0].context;
+    expect(context.calls[0]).toMatchObject({
+      fn: 'fillRect',
+      args: [0, 0, 1080, 1440],
+      fillStyle: '#F3EEDC',
+    });
+    expect(drawnText(context)).toContain('Still Buried in Empty Cans');
+    expect(drawnText(context)).toContain('Apartment compatibility: 92%');
+    expect(drawnText(context)).toContain('http://localhost:3000/en/');
+  });
+
+  it('uses a hidden outcome regular profile for comparison but its hidden id in the filename', async () => {
+    const user = userEvent.setup();
+    saveOutcome(true);
+    renderResult('/zh-CN/result?inv=landlord');
+
+    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+
+    expect(downloadClicks[0].download).toBe('yanineko-repeater-standard.png');
+    expect(drawnText(renderedCanvases[0].context)).toContain('你们的公寓兼容度：100%');
+  });
+
+  it('omits an invalid inviter from the card', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    renderResult('/zh-CN/result?inv=hacker');
+
+    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+
+    expect(drawnText(renderedCanvases[0].context)).not.toMatch(/\d+%/);
+  });
+
+  it('returns safely without downloading or claiming a copy when 2d context is unavailable', async () => {
+    const user = userEvent.setup();
+    installCanvasDom(false);
+    saveOutcome();
+    renderResult('/zh-CN/result');
+
+    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+
+    expect(renderedCanvases).toHaveLength(0);
+    expect(blobCalls).toHaveLength(0);
+    expect(downloadClicks).toHaveLength(0);
+    expect(createdObjectUrls).toHaveLength(0);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
 

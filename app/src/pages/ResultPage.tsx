@@ -5,6 +5,7 @@ import { useLocale } from '../App';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
 import { t } from '../i18n';
+import { CARD_SIZES, downloadCard, drawShareCard } from '../share/card';
 import { buildInviteUrl, buildShareText } from '../share/text';
 import { useQuizStore } from '../store/quizStore';
 import { useThemeStore } from '../store/themeStore';
@@ -84,6 +85,25 @@ export function ResultPage() {
     await copyText(shareText);
   };
 
+  const download = (size: 'standard' | 'story') => {
+    const { w, h } = CARD_SIZES[size];
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext('2d');
+    if (context === null) return;
+
+    drawShareCard(context, {
+      size,
+      locale,
+      outcome,
+      theme,
+      url: shareUrl,
+      compareWith: inviter ?? undefined,
+    });
+    downloadCard(canvas, `yanineko-${outcome.resultId}-${size}.png`);
+  };
+
   return (
     <main className="page-shell">
       <section className="page-card">
@@ -138,6 +158,12 @@ export function ResultPage() {
             onClick={() => copyText(buildInviteUrl(window.location.origin, locale, outcome))}
           >
             {t(locale, 'share.invite')}
+          </button>
+          <button type="button" onClick={() => download('standard')}>
+            {t(locale, 'share.download')} 3:4
+          </button>
+          <button type="button" onClick={() => download('story')}>
+            {t(locale, 'share.download')} 9:16
           </button>
           <Link to={quizPath} onClick={() => useQuizStore.getState().reset()}>
             {t(locale, 'app.restart')}
