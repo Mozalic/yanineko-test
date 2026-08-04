@@ -153,24 +153,40 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
 
   ctx.fillStyle = colors.ink;
   ctx.font = '28px system-ui, sans-serif';
-  drawWrappedText(ctx, opts.url, w / 2, h - 370, SAFE_WIDTH, 34);
-
+  const urlLines = wrappedLines(ctx, opts.url, SAFE_WIDTH);
   ctx.font = '22px system-ui, sans-serif';
-  let disclosureY = h - 285;
-  for (const key of [
+  const disclosureGroups = ([
     'app.disclaimer.age',
     'app.disclaimer.health',
     'app.disclaimer.fan',
-  ] as const) {
-    disclosureY = drawWrappedText(
-      ctx,
-      t(opts.locale, key),
-      w / 2,
-      disclosureY,
-      SAFE_WIDTH,
-      28,
-    ) + 10;
-  }
+  ] as const).map((key) => wrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
+  const disclosureLineCount = disclosureGroups.reduce(
+    (total, lines) => total + lines.length,
+    0,
+  );
+  const disclosureGap = 10;
+  const disclosureLineHeight = 28;
+  const disclosureSpan =
+    (disclosureLineCount - 1) * disclosureLineHeight
+    + (disclosureGroups.length - 1) * disclosureGap;
+  let disclosureY = h - SAFE_X - disclosureSpan;
+
+  const urlLineHeight = 34;
+  const lastUrlY = disclosureY - 42;
+  const firstUrlY = lastUrlY - (urlLines.length - 1) * urlLineHeight;
+  ctx.font = '28px system-ui, sans-serif';
+  urlLines.forEach((line, index) => {
+    ctx.fillText(line, w / 2, firstUrlY + index * urlLineHeight);
+  });
+
+  ctx.font = '22px system-ui, sans-serif';
+  disclosureGroups.forEach((lines, groupIndex) => {
+    lines.forEach((line, lineIndex) => {
+      ctx.fillText(line, w / 2, disclosureY + lineIndex * disclosureLineHeight);
+    });
+    disclosureY += lines.length * disclosureLineHeight;
+    if (groupIndex < disclosureGroups.length - 1) disclosureY += disclosureGap;
+  });
 }
 
 export function downloadCard(canvas: HTMLCanvasElement, filename: string): void {

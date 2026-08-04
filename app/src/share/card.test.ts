@@ -149,6 +149,9 @@ describe('drawShareCard', () => {
     expect(drawnText(calls).join('')).toContain(
       t('ja-JP', `result.${HIDDEN_OUTCOME.resultId}.title`),
     );
+    expect(drawnText(calls).join('')).toContain(
+      t('ja-JP', `result.${HIDDEN_OUTCOME.resultId}.short`),
+    );
   });
 
   it('wraps every locale inside the inset safe area', () => {
@@ -174,6 +177,29 @@ describe('drawShareCard', () => {
         expect(context.measureText(String(text)).width).toBeLessThanOrEqual(952);
       }
     }
+  });
+
+  it('keeps a multi-line deployment URL above the disclosure block', () => {
+    const { calls, context } = fakeContext();
+
+    drawShareCard(context, {
+      size: 'standard',
+      locale: 'en',
+      outcome: NORMAL_OUTCOME,
+      theme: 'sticky',
+      url: 'x'.repeat(240),
+    });
+
+    const textCalls = calls.filter((call) => call.fn === 'fillText');
+    const urlCalls = textCalls.filter((call) => /^x+$/.test(String(call.args[0])));
+    const firstDisclosure = textCalls.find((call) =>
+      String(call.args[0]).startsWith('Fictional'),
+    );
+
+    expect(urlCalls.length).toBeGreaterThanOrEqual(4);
+    expect(firstDisclosure).toBeDefined();
+    const lastUrlBaseline = Math.max(...urlCalls.map((call) => Number(call.args[2])));
+    expect(Number(firstDisclosure?.args[2]) - lastUrlBaseline).toBeGreaterThanOrEqual(34);
   });
 
   it('draws six dimension rows with negative-left, positive-right and zero geometry', () => {
@@ -310,5 +336,23 @@ describe('downloadCard', () => {
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(click).not.toHaveBeenCalled();
     expect(revokeObjectURL).not.toHaveBeenCalled();
+  });
+
+  it('still revokes the object URL when the synthetic anchor click throws', () => {
+    const blob = new Blob(['png'], { type: 'image/png' });
+    const canvas = document.createElement('canvas');
+    vi.spyOn(canvas, 'toBlob').mockImplementation((callback) => callback(blob));
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: () => 'blob:throwing-card',
+      revokeObjectURL,
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+      throw new Error('synthetic click failure');
+    });
+
+    expect(() => downloadCard(canvas, 'throwing.png')).toThrow('synthetic click failure');
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:throwing-card');
   });
 });
