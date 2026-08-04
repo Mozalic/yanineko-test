@@ -1,14 +1,16 @@
+import en from './messages/en.json';
+import jaJP from './messages/ja-JP.json';
 import zhCN from './messages/zh-CN.json';
+import zhTW from './messages/zh-TW.json';
 
 export const LOCALES = ['zh-CN', 'zh-TW', 'ja-JP', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 
-// Task 9 replaces these temporary aliases with complete locale catalogs.
 export const MESSAGES: Record<Locale, Record<string, string>> = {
-  'zh-CN': zhCN as Record<string, string>,
-  'zh-TW': zhCN as Record<string, string>,
-  'ja-JP': zhCN as Record<string, string>,
-  en: zhCN as Record<string, string>,
+  'zh-CN': zhCN,
+  'zh-TW': zhTW,
+  'ja-JP': jaJP,
+  en,
 };
 
 export function t(locale: Locale, key: string): string {
