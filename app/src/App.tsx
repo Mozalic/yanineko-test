@@ -1,15 +1,75 @@
-import './App.css'
+import { useEffect, type ReactNode } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from 'react-router-dom';
 
-function App() {
-  return (
-    <main className="app-shell">
-      <section className="app-card" aria-labelledby="app-title">
-        <p className="app-kicker">Phase 1</p>
-        <h1 id="app-title">夜猫测验</h1>
-        <p>应用骨架已就绪。</p>
-      </section>
-    </main>
-  )
+import { detectLocale, LOCALES, t, type Locale } from './i18n';
+import { HomePage } from './pages/HomePage';
+import { QuizPage } from './pages/QuizPage';
+import { ResultPage } from './pages/ResultPage';
+import { useThemeStore } from './store/themeStore';
+
+function validatedLocale(value: string | undefined): Locale {
+  return LOCALES.find((locale) => locale === value) ?? 'zh-CN';
 }
 
-export default App
+// This hook is intentionally colocated with the route boundary that validates it.
+// eslint-disable-next-line react-refresh/only-export-components
+export function useLocale(): Locale {
+  const { locale } = useParams();
+  return validatedLocale(locale);
+}
+
+function RuntimeDocument({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const routeLocale = location.pathname.split('/')[1];
+  const locale = validatedLocale(routeLocale);
+  const theme = useThemeStore((state) => state.theme);
+
+  useEffect(() => {
+    useThemeStore.getState().hydrate();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t(locale, 'app.title');
+  }, [locale]);
+
+  return children;
+}
+
+function RootRedirect() {
+  const { search } = useLocation();
+  const browserLanguages = navigator.languages.length > 0
+    ? navigator.languages
+    : [navigator.language];
+  const locale = detectLocale(browserLanguages);
+
+  return <Navigate to={`/${locale}/${search}`} replace />;
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <RuntimeDocument>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/:locale/" element={<HomePage />} />
+          <Route path="/:locale/quiz" element={<QuizPage />} />
+          <Route path="/:locale/result" element={<ResultPage />} />
+        </Routes>
+      </RuntimeDocument>
+    </BrowserRouter>
+  );
+}
+
+export default App;
