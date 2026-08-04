@@ -1,8 +1,8 @@
-# Task 17 Claude Code review — Canvas share cards and download
+# Task 17 review — Claude blocked, authorized Codex substitute
 
 ## Review state
 
-- Status: `BLOCKED_EXTERNAL`
+- Status: `APPROVED_BY_AUTHORIZED_CODEX_SUBSTITUTE`
 - Requested reviewer: [@Claude Code](codeg://agent/claude_code)
 - Task brief: `.superpowers/sdd/2026-08-04-yanineko-quiz-phase1/task-17-brief.md`
 - Implementer report: `.superpowers/sdd/2026-08-04-yanineko-quiz-phase1/task-17-report.md`
@@ -12,7 +12,7 @@
 - Head: `5477eb0`
 - Review range: `dfffa70..5477eb0`
 - Diff package: `.superpowers/sdd/2026-08-04-yanineko-quiz-phase1/review-dfffa70..5477eb0.diff`
-- Gate: Task 18 must not start until Claude Code reviews this task, or the user explicitly authorizes a substitute review policy.
+- Gate: satisfied on 2026-08-05 after the user explicitly authorized the completed Codex independent review as the substitute policy and the reviewer approved the response commit.
 
 ## Binding requirements sent for review
 
@@ -65,7 +65,21 @@ This is explicitly an **INTERIM CODEX REVIEW**, not a Claude Code review.
 - Focused card + ResultPage: 33/33 passed. Fresh full suite: 187 passed, 1 release test skipped by default; ESLint, production build (49 modules), and diff check passed.
 - Fix commit: `5477eb0`.
 
+## Final authorized Codex substitute review
+
+- Verdict: `APPROVE`
+- Spec compliance: `PASS`
+- Critical: None.
+- Important: None.
+- Minor: None.
+- The reviewer confirmed `5477eb0` now measures URL/disclosure groups, bottom-anchors disclosures, places all URL lines above them with explicit separation, and covers the 4+ line URL collision.
+- Hidden short copy and click-throw object-URL revocation are now explicitly tested.
+- Final range `dfffa70..5477eb0` contains exactly the four authorized Task 17 files and preserves all prior ResultPage behavior.
+- Independent verification: focused Card + ResultPage 33/33, full 187 passed + 1 explicit skip, ESLint, TypeScript no-emit checks, and range diff check passed.
+- Limitation retained: no real-browser Canvas/font inspection or physical PNG download smoke was available.
+
 ## Codex disposition
 
-- Task 17 implementation, interim-feedback repair, and automated verification are complete, but the requested Claude Code gate is not satisfied because of external account balance state.
-- Task 18 remains unstarted pending either a successful Claude Code retry after account replenishment or explicit user authorization to accept the clearly labelled substitute review.
+- Claude Code itself remained unavailable because of the recorded external 403; this is not represented as a Claude approval.
+- The user explicitly authorized the Codex independent review as the substitute gate, and the final substitute verdict is APPROVE with no open findings.
+- Task 17 is released; Task 18 may start.
