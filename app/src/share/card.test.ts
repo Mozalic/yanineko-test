@@ -320,6 +320,73 @@ describe('drawShareCard', () => {
     );
   });
 
+  it('keeps every localized title and summary clear of dimensions and artwork', () => {
+    const violations: string[] = [];
+    const artwork = { id: 'artwork' } as unknown as CanvasImageSource;
+
+    for (const size of ['standard', 'story'] as const) {
+      const artworkBounds = {
+        left: 600,
+        top: size === 'standard' ? 230 : 260,
+        right: 900,
+        bottom: (size === 'standard' ? 230 : 260) + 400,
+      };
+      for (const locale of LOCALES) {
+        for (const resultId of ALL_OUTCOME_IDS) {
+          const { calls, context } = fakeContext();
+          drawShareCard(context, {
+            size,
+            locale,
+            outcome: { ...NORMAL_OUTCOME, resultId },
+            url: `https://example.test/${locale}/`,
+          }, { artwork });
+
+          const firstDimensionLabelIndex = calls.findIndex((call) => (
+            call.fn === 'fillText' && String(call.args[0]).startsWith('D ')
+          ));
+          const contentCalls = calls.slice(0, firstDimensionLabelIndex).filter((call) => (
+            call.fn === 'fillText'
+          ));
+          const firstDimensionBar = calls.find((call) => (
+            call.fn === 'strokeRect'
+            && Number(call.args[2]) === 300
+            && Number(call.args[3]) === 34
+          ));
+          const firstDimensionLabel = calls[firstDimensionLabelIndex];
+          const contentBottom = Math.max(...contentCalls.map((call) => textBounds(call).bottom));
+          const dimensionTop = Math.min(
+            Number(firstDimensionBar?.args[1]),
+            textBounds(firstDimensionLabel).top,
+          );
+
+          if (dimensionTop - contentBottom < 24) {
+            violations.push(
+              `${size}/${locale}/${resultId}: content-to-dimensions gap ${dimensionTop - contentBottom}`,
+            );
+          }
+
+          for (const call of contentCalls) {
+            const bounds = textBounds(call);
+            const overlapsArtworkVertically = (
+              bounds.top < artworkBounds.bottom && bounds.bottom > artworkBounds.top
+            );
+            if (!overlapsArtworkVertically) continue;
+            const x = Number(call.args[1]);
+            const width = measuredText(String(call.args[0]), call.font).width;
+            const right = call.textAlign === 'center' ? x + width / 2 : x + width;
+            if (artworkBounds.left - right < 24) {
+              violations.push(
+                `${size}/${locale}/${resultId}: content-to-artwork gap ${artworkBounds.left - right}`,
+              );
+            }
+          }
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
   it('wraps every locale inside the inset safe area', () => {
     const frame = { id: 'frame' } as unknown as CanvasImageSource;
     const artwork = { id: 'artwork' } as unknown as CanvasImageSource;
@@ -353,7 +420,7 @@ describe('drawShareCard', () => {
               const [text, rawX, rawY] = call.args;
               const x = Number(rawX);
               const baseline = Number(rawY);
-              const width = context.measureText(String(text)).width;
+              const width = measuredText(String(text), call.font).width;
               const fontSize = Number(/(\d+)px/.exec(call.font)?.[1] ?? 0);
               const left = call.textAlign === 'center' ? x - width / 2 : x;
               const right = call.textAlign === 'center' ? x + width / 2 : x + width;

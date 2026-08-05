@@ -175,10 +175,15 @@ function drawWrappedText(
   startY: number,
   maxWidth: number,
   lineHeight: number,
-): number {
+): { nextY: number; bottom: number } {
   const lines = contentWrappedLines(ctx, text, maxWidth);
   lines.forEach((line, index) => ctx.fillText(line, x, startY + index * lineHeight));
-  return startY + lines.length * lineHeight;
+  const lastLine = lines.at(-1) ?? '';
+  const lastBaseline = startY + (lines.length - 1) * lineHeight;
+  return {
+    nextY: startY + lines.length * lineHeight,
+    bottom: lastBaseline + textVerticalMetrics(ctx, lastLine).descent,
+  };
 }
 
 function signedValue(value: number): string {
@@ -218,7 +223,7 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
   ctx.textAlign = 'center';
   const title = t(opts.locale, `result.${opts.outcome.resultId}.title`);
   fitTitleFont(ctx, title);
-  const afterTitle = drawWrappedText(
+  const titleLayout = drawWrappedText(
     ctx,
     title,
     COPY_CENTER,
@@ -228,18 +233,19 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
   );
 
   ctx.font = '36px system-ui, sans-serif';
-  drawWrappedText(
+  const summaryLayout = drawWrappedText(
     ctx,
     t(opts.locale, `result.${opts.outcome.resultId}.short`),
     COPY_CENTER,
-    afterTitle + 10,
+    titleLayout.nextY + 10,
     COPY_WIDTH,
     46,
   );
 
+  const dimensionStart = Math.max(448, Math.ceil(summaryLayout.bottom + COMPARISON_GAP));
   let dimensionBottom = 0;
   DIMS.forEach((dimension, index) => {
-    const y = 448 + index * 90;
+    const y = dimensionStart + index * 90;
     const value = opts.outcome.normalized[dimension];
     const label = `${dimension} ${signedValue(value)}`;
     const labelBaseline = y + 28;
