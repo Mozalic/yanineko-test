@@ -4,7 +4,7 @@
   "app.start": "开始测试",
   "app.continue": "继续上次",
   "app.restart": "再测一次",
-  "app.disclaimer.age": "本测试含烟酒与粗俗笑料的虚构世界观引用，建议 16 岁以上游玩。",
+  "app.disclaimer.age": "本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。",
   "app.disclaimer.health": "吸烟与过量饮酒有害健康。本测试不询问你的真实烟酒使用情况。",
   "app.disclaimer.fan": "这是非官方同人娱乐测试，不是心理、人格或医学诊断。",
   "quiz.progress": "第 {n} / {total} 题",
@@ -135,6 +135,7 @@
   "home.stat.endings": "11 结局",
   "home.stats": "测试数据",
   "home.actions": "测试操作",
+  "home.languageNavigation": "语言选择",
 
   "dim.D": "生活打理",
   "dim.F": "投入程度",
@@ -158,13 +159,13 @@
 
   "art.home.alt": "廉价公寓走廊里的全员群像",
   "art.yani.alt": "尼古喵喵坐在凌乱房间里的插画",
-  "art.yaku.alt": "药猫低调站在公寓走廊里的插画",
+  "art.yaku.alt": "药猫蹲在洗衣角落解开缠绕电线的插画",
   "art.hame.alt": "哈妹猫面对直播设备的插画",
-  "art.kansai.alt": "关西猫在冷场里努力救场的插画",
+  "art.kansai.alt": "关西猫正在更换灯泡的插画",
   "art.aru.alt": "酒猫坐在待整理杯罐旁的插画",
   "art.imoko.alt": "妹子一边抱怨一边整理房间的插画",
   "art.tatsuro.alt": "丁丁达郎在截稿桌前赶工的插画",
-  "art.landlord.alt": "房东拿着催租资料站在走廊里的插画",
+  "art.landlord.alt": "房东跪在鞋架前扶正并修理鞋架的插画",
   "art.noSmokingDay.alt": "世界无烟日全楼开窗通风的群像插画",
   "art.rentPaid.alt": "住民们终于准时交租的群像插画",
   "art.repeater.alt": "住民们机械地指向同一选项的群像插画"

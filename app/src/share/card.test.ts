@@ -23,6 +23,35 @@ type DrawCall = {
   textAlign: CanvasTextAlign;
 };
 
+function fontSize(font: string): number {
+  return Number(/(\d+)px/.exec(font)?.[1] ?? 0);
+}
+
+function measuredText(text: string, font: string) {
+  const size = fontSize(font);
+  const width = Array.from(text).reduce((total, character) => {
+    if (/\s/.test(character)) return total + size * 0.32;
+    if (character.codePointAt(0)! > 0xff) return total + size;
+    if (/[A-Z0-9%+:./-]/.test(character)) return total + size * 0.62;
+    return total + size * 0.52;
+  }, 0);
+
+  return {
+    width,
+    actualBoundingBoxAscent: size * 0.78,
+    actualBoundingBoxDescent: size * 0.22,
+  };
+}
+
+function textBounds(call: DrawCall) {
+  const metrics = measuredText(String(call.args[0]), call.font);
+  const baseline = Number(call.args[2]);
+  return {
+    top: baseline - metrics.actualBoundingBoxAscent,
+    bottom: baseline + metrics.actualBoundingBoxDescent,
+  };
+}
+
 function fakeContext() {
   const calls: DrawCall[] = [];
   const context: Card2D = {
@@ -72,7 +101,7 @@ function fakeContext() {
       });
     },
     measureText(text) {
-      return { width: Array.from(text).length * 18 };
+      return measuredText(text, context.font);
     },
   };
 
@@ -377,6 +406,54 @@ describe('drawShareCard', () => {
     }, {});
     expect(drawnText(plain.calls).some((text) => /\d+%/.test(text))).toBe(false);
   });
+
+  it.each(['standard', 'story'] as const)(
+    'separates the %s comparison from the dimension block and following URL by rendered bounds',
+    (size) => {
+      const { calls, context } = fakeContext();
+
+      drawShareCard(context, {
+        size,
+        locale: 'en',
+        outcome: NORMAL_OUTCOME,
+        url: 'https://example.test/en/',
+        compareWith: 'yani',
+      }, {});
+
+      const lastDimensionBar = calls.filter((call) => (
+        call.fn === 'strokeRect'
+        && Number(call.args[2]) === 300
+        && Number(call.args[3]) === 34
+      )).at(-1);
+      const lastDimensionLabel = calls.find((call) => (
+        call.fn === 'fillText' && String(call.args[0]).startsWith('O ')
+      ));
+      const comparisonCalls = calls.filter((call) => (
+        call.fn === 'fillText' && call.fillStyle === '#9B4B36'
+      ));
+      const urlCalls = calls.filter((call) => (
+        call.fn === 'fillText' && String(call.args[0]).startsWith('https://')
+      ));
+
+      expect(lastDimensionBar).toBeDefined();
+      expect(lastDimensionLabel).toBeDefined();
+      expect(comparisonCalls.length).toBeGreaterThan(0);
+      expect(urlCalls.length).toBeGreaterThan(0);
+
+      const dimensionBottom = Math.max(
+        Number(lastDimensionBar?.args[1]) + Number(lastDimensionBar?.args[3]),
+        textBounds(lastDimensionLabel!).bottom,
+      );
+      const comparisonTop = Math.min(...comparisonCalls.map((call) => textBounds(call).top));
+      const comparisonBottom = Math.max(
+        ...comparisonCalls.map((call) => textBounds(call).bottom),
+      );
+      const urlTop = Math.min(...urlCalls.map((call) => textBounds(call).top));
+
+      expect(comparisonTop - dimensionBottom).toBeGreaterThanOrEqual(24);
+      expect(urlTop - comparisonBottom).toBeGreaterThanOrEqual(24);
+    },
+  );
 
   it('is deterministic for identical inputs', () => {
     const first = fakeContext();

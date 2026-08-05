@@ -14,6 +14,7 @@ const BASE_MESSAGE_IDS = [
   'home.stat.questions',
   'home.stat.dimensions',
   'home.stat.endings',
+  'home.languageNavigation',
   'app.disclaimer.age',
   'app.disclaimer.health',
   'app.disclaimer.fan',

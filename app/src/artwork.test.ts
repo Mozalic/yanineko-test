@@ -48,4 +48,25 @@ describe('ARTWORKS', () => {
       }
     }
   });
+
+  it('describes the yaku, kansai and landlord scenes accurately in every locale', () => {
+    expect(LOCALES.map((locale) => t(locale, ARTWORKS.yaku.altKey))).toEqual([
+      '药猫蹲在洗衣角落解开缠绕电线的插画',
+      '藥貓蹲在洗衣角落解開纏繞電線的插畫',
+      '洗濯スペースにしゃがみ、絡まったケーブルをほどくヤクねこのイラスト',
+      'Yaku-neko crouching in a laundry nook and untangling cables',
+    ]);
+    expect(LOCALES.map((locale) => t(locale, ARTWORKS.kansai.altKey))).toEqual([
+      '关西猫正在更换灯泡的插画',
+      '關西貓正在更換燈泡的插畫',
+      '電球を交換しているカンサイねこのイラスト',
+      'Kansai-neko replacing a light bulb',
+    ]);
+    expect(LOCALES.map((locale) => t(locale, ARTWORKS.landlord.altKey))).toEqual([
+      '房东跪在鞋架前扶正并修理鞋架的插画',
+      '房東跪在鞋架前扶正並修理鞋架的插畫',
+      '靴棚の前にひざまずき、位置を整えて修理する大家のイラスト',
+      'The landlord kneeling to align and repair a shoe rack',
+    ]);
+  });
 });

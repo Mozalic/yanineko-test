@@ -31,7 +31,7 @@ export function HomePage() {
         </div>
 
         <div className="page-card paper-sheet home-dossier">
-          <nav aria-label="language" className="locale-links">
+          <nav aria-label={t(locale, 'home.languageNavigation')} className="locale-links">
             {LOCALES.map((nextLocale) => (
               <Link
                 key={nextLocale}

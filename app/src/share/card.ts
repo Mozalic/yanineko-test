@@ -23,6 +23,7 @@ const COPY_WIDTH = 440;
 const BAR_CENTER = 330;
 const BAR_HALF_WIDTH = 150;
 const BAR_HEIGHT = 34;
+const COMPARISON_GAP = 24;
 
 const SHARE_FRAMES: Record<keyof typeof CARD_SIZES, string> = {
   standard: '/generated/ui/share-frame-standard.webp',
@@ -57,7 +58,10 @@ export interface Card2D {
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   fillText(text: string, x: number, y: number): void;
-  measureText(text: string): Pick<TextMetrics, 'width'>;
+  measureText(text: string): Pick<
+    TextMetrics,
+    'width' | 'actualBoundingBoxAscent' | 'actualBoundingBoxDescent'
+  >;
 }
 
 export interface CardOpts {
@@ -145,6 +149,15 @@ function signedValue(value: number): string {
   return value > 0 ? `+${value}` : String(value);
 }
 
+function textVerticalMetrics(ctx: Card2D, text: string) {
+  const metrics = ctx.measureText(text);
+  const size = Number(/(\d+)px/.exec(ctx.font)?.[1] ?? 0);
+  return {
+    ascent: metrics.actualBoundingBoxAscent || size * 0.8,
+    descent: metrics.actualBoundingBoxDescent || size * 0.2,
+  };
+}
+
 export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): void {
   const { w, h } = CARD_SIZES[opts.size];
   const colors = COLORS;
@@ -186,14 +199,23 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
     46,
   );
 
+  let dimensionBottom = 0;
   DIMS.forEach((dimension, index) => {
     const y = 448 + index * 90;
     const value = opts.outcome.normalized[dimension];
+    const label = `${dimension} ${signedValue(value)}`;
+    const labelBaseline = y + 28;
 
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'left';
     ctx.font = '30px ui-monospace, monospace';
-    ctx.fillText(`${dimension} ${signedValue(value)}`, 72, y + 28);
+    ctx.fillText(label, 72, labelBaseline);
+    const labelMetrics = textVerticalMetrics(ctx, label);
+    dimensionBottom = Math.max(
+      dimensionBottom,
+      y + BAR_HEIGHT,
+      labelBaseline + labelMetrics.descent,
+    );
 
     ctx.strokeStyle = colors.ink;
     ctx.lineWidth = 4;
@@ -211,13 +233,16 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
   ctx.textAlign = 'center';
   if (opts.compareWith !== undefined) {
     const score = compatibility(opts.outcome.first, opts.compareWith);
+    const comparison = fmt(t(opts.locale, 'compare.score'), { p: score });
     ctx.fillStyle = colors.warn;
     ctx.font = '700 42px system-ui, sans-serif';
+    const [firstComparisonLine] = wrappedLines(ctx, comparison, SAFE_WIDTH);
+    const comparisonMetrics = textVerticalMetrics(ctx, firstComparisonLine);
     drawWrappedText(
       ctx,
-      fmt(t(opts.locale, 'compare.score'), { p: score }),
+      comparison,
       w / 2,
-      h - 480,
+      Math.max(h - 480, dimensionBottom + COMPARISON_GAP + comparisonMetrics.ascent),
       SAFE_WIDTH,
       52,
     );

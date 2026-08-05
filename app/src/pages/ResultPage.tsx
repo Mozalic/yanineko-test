@@ -54,7 +54,11 @@ export function ResultPage() {
     return (
       <main className="page-shell">
         <section className="page-card">
-          <Link to={quizPath}>{t(locale, 'app.start')}</Link>
+          <div className="page-actions">
+            <Link to={quizPath} data-action="primary">
+              {t(locale, 'app.start')}
+            </Link>
+          </div>
         </section>
         <Disclosures locale={locale} />
       </main>
@@ -165,7 +169,9 @@ export function ResultPage() {
                 })}
               </p>
             )}
-            {outcome.clarity === 'low' && <p>{t(locale, 'result.lowClarity')}</p>}
+            {outcome.hidden === null && outcome.clarity === 'low' && (
+              <p>{t(locale, 'result.lowClarity')}</p>
+            )}
             <details open className="dimension-profile">
               <summary>{t(locale, 'result.dims')}</summary>
               <ul>

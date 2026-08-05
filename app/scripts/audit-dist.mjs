@@ -1,8 +1,30 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
 
 const distRoot = resolve(process.cwd(), 'dist');
+const requiredReleaseFiles = [
+  'index.html',
+  'generated/artwork/home-ensemble.webp',
+  'generated/artwork/yani.webp',
+  'generated/artwork/yaku.webp',
+  'generated/artwork/hame.webp',
+  'generated/artwork/kansai.webp',
+  'generated/artwork/aru.webp',
+  'generated/artwork/imoko.webp',
+  'generated/artwork/tatsuro.webp',
+  'generated/artwork/landlord.webp',
+  'generated/artwork/noSmokingDay.webp',
+  'generated/artwork/rentPaid.webp',
+  'generated/artwork/repeater.webp',
+  'generated/ui/decor-home.png',
+  'generated/ui/decor-quiz.png',
+  'generated/ui/decor-result.png',
+  'generated/ui/paper-crumple.webp',
+  'generated/ui/share-frame-standard.webp',
+  'generated/ui/share-frame-story.webp',
+  'generated/ui/wall-grime.webp',
+];
 const textExtensions = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '.webmanifest', '.xml']);
 const forbiddenText = [
   /reference[\\/]/i,
@@ -64,6 +86,12 @@ if (!existsSync(distRoot)) {
 
 const files = walk(distRoot);
 const failures = [];
+for (const requiredPath of requiredReleaseFiles) {
+  const path = resolve(distRoot, ...requiredPath.split('/'));
+  if (!existsSync(path) || !statSync(path).isFile()) {
+    failures.push(`${requiredPath}: missing required release file`);
+  }
+}
 for (const path of walkDirectories(distRoot)) {
   if (basename(path).toLowerCase() === 'reference') {
     failures.push(`${relative(distRoot, path).replaceAll('\\', '/')}: forbidden reference directory`);
@@ -100,4 +128,8 @@ if (failures.length > 0) {
   throw new Error(`Release asset audit failed:\n${failures.join('\n')}`);
 }
 
-console.log(`Release asset audit passed: ${files.length} dist files scanned; no research directories, domains, filenames, or hashes found.`);
+console.log(
+  `Release asset audit passed: ${files.length} dist files scanned; `
+  + `${requiredReleaseFiles.length} required files present; `
+  + 'no research directories, domains, filenames, or hashes found.',
+);

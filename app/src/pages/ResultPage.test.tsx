@@ -354,6 +354,8 @@ describe('ResultPage content and comparison', () => {
       '你连续选了同一个位置，像极了楼里那只复读的鹩哥。生活也许很机械，但至少你非常、非常稳定。',
     )).toBeInTheDocument();
     expect(screen.queryByText(/差一点就是/)).not.toBeInTheDocument();
+    expect(screen.queryByText('你跨在几种住民之间，第二候选也很像你。'))
+      .not.toBeInTheDocument();
     const compare = screen.getByRole('region', { name: '公寓兼容度' });
     expect(within(compare).getByText('你: 今天也在收房租')).toBeInTheDocument();
     expect(within(compare).getByText('Ta: 今天也在收房租')).toBeInTheDocument();
@@ -380,7 +382,7 @@ describe('ResultPage content and comparison', () => {
     await screen.findByRole('heading', { name: '今天也在杯子堆里' });
     expect(screen.queryByRole('region', { name: '公寓兼容度' })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('hacker');
-    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 16 岁以上游玩。'))
+    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。'))
       .toBeInTheDocument();
     expect(screen.getByText('吸烟与过量饮酒有害健康。本测试不询问你的真实烟酒使用情况。'))
       .toBeInTheDocument();
@@ -410,11 +412,13 @@ describe('ResultPage content and comparison', () => {
     expect(loadDraft()).toEqual(DRAFT);
   });
 
-  it('keeps the localized no-result fallback query-preserving', async () => {
+  it('keeps the localized no-result fallback query-preserving and on the shared 44px action contract', async () => {
     renderResult('/en/result?inv=missing&ref=a%20b');
 
     const start = await screen.findByRole('link', { name: 'Start' });
     expect(start).toHaveAttribute('href', '/en/quiz?inv=missing&ref=a%20b');
+    expect(start).toHaveAttribute('data-action', 'primary');
+    expect(start.parentElement).toHaveClass('page-actions');
   });
 });
 

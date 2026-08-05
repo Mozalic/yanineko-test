@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
+import { inflateSync } from 'node:zlib';
 
 import { describe, expect, it } from 'vitest';
 
@@ -42,6 +43,11 @@ const TRANSPARENT_DECORATIONS = [
   'ui/decor-quiz.png',
   'ui/decor-result.png',
 ] as const;
+
+const OPAQUE_RGBA_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPgEpH7r2Fk85/BLSDqf0pexX8AMtoHCdC1xmkAAAAASUVORK5CYII=',
+  'base64',
+);
 
 const RESEARCH_ASSET_HASHES = new Set([
   '7f8022fae799d131253ec8a922350caea8a715548085e7fa8dea842e79a631c1',
@@ -114,6 +120,117 @@ function readImageDimensions(buffer: Buffer): readonly [number, number] {
   throw new Error(`Unsupported WebP chunk: ${chunk}`);
 }
 
+function paethPredictor(left: number, above: number, upperLeft: number): number {
+  const estimate = left + above - upperLeft;
+  const leftDistance = Math.abs(estimate - left);
+  const aboveDistance = Math.abs(estimate - above);
+  const upperLeftDistance = Math.abs(estimate - upperLeft);
+  if (leftDistance <= aboveDistance && leftDistance <= upperLeftDistance) return left;
+  return aboveDistance <= upperLeftDistance ? above : upperLeft;
+}
+
+function decodeRgbaAlpha(buffer: Buffer) {
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (!buffer.subarray(0, 8).equals(pngSignature)) throw new Error('Expected a PNG image');
+
+  let width = 0;
+  let height = 0;
+  let bitDepth = -1;
+  let colourType = -1;
+  let compressionMethod = -1;
+  let filterMethod = -1;
+  let interlaceMethod = -1;
+  const compressedRows: Buffer[] = [];
+
+  for (let offset = 8; offset + 12 <= buffer.length;) {
+    const chunkLength = buffer.readUInt32BE(offset);
+    const type = buffer.toString('ascii', offset + 4, offset + 8);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + chunkLength;
+    if (dataEnd + 4 > buffer.length) throw new Error(`Truncated PNG ${type} chunk`);
+
+    if (type === 'IHDR') {
+      width = buffer.readUInt32BE(dataStart);
+      height = buffer.readUInt32BE(dataStart + 4);
+      bitDepth = buffer[dataStart + 8];
+      colourType = buffer[dataStart + 9];
+      compressionMethod = buffer[dataStart + 10];
+      filterMethod = buffer[dataStart + 11];
+      interlaceMethod = buffer[dataStart + 12];
+    } else if (type === 'IDAT') {
+      compressedRows.push(buffer.subarray(dataStart, dataEnd));
+    }
+
+    offset = dataEnd + 4;
+  }
+
+  if (width <= 0 || height <= 0) throw new Error('PNG is missing a valid IHDR chunk');
+  if (
+    bitDepth !== 8
+    || colourType !== 6
+    || compressionMethod !== 0
+    || filterMethod !== 0
+    || interlaceMethod !== 0
+  ) {
+    throw new Error('Expected a non-interlaced 8-bit RGBA PNG');
+  }
+  if (compressedRows.length === 0) throw new Error('PNG is missing IDAT data');
+
+  const bytesPerPixel = 4;
+  const rowLength = width * bytesPerPixel;
+  const inflated = inflateSync(Buffer.concat(compressedRows));
+  const expectedLength = (rowLength + 1) * height;
+  if (inflated.length !== expectedLength) {
+    throw new Error(`Unexpected PNG scanline length: ${inflated.length}`);
+  }
+
+  const alpha = new Uint8Array(width * height);
+  let previousRow = Buffer.alloc(rowLength);
+  for (let rowIndex = 0; rowIndex < height; rowIndex += 1) {
+    const sourceOffset = rowIndex * (rowLength + 1);
+    const filter = inflated[sourceOffset];
+    const row = Buffer.alloc(rowLength);
+
+    for (let byteIndex = 0; byteIndex < rowLength; byteIndex += 1) {
+      const filtered = inflated[sourceOffset + 1 + byteIndex];
+      const left = byteIndex >= bytesPerPixel ? row[byteIndex - bytesPerPixel] : 0;
+      const above = previousRow[byteIndex];
+      const upperLeft = byteIndex >= bytesPerPixel
+        ? previousRow[byteIndex - bytesPerPixel]
+        : 0;
+      let value: number;
+
+      if (filter === 0) value = filtered;
+      else if (filter === 1) value = filtered + left;
+      else if (filter === 2) value = filtered + above;
+      else if (filter === 3) value = filtered + Math.floor((left + above) / 2);
+      else if (filter === 4) value = filtered + paethPredictor(left, above, upperLeft);
+      else throw new Error(`Unsupported PNG row filter: ${filter}`);
+
+      row[byteIndex] = value & 0xff;
+    }
+
+    for (let column = 0; column < width; column += 1) {
+      alpha[rowIndex * width + column] = row[column * bytesPerPixel + 3];
+    }
+    previousRow = row;
+  }
+
+  return { width, height, alpha };
+}
+
+function hasTransparentBackgroundAndSubject(buffer: Buffer): boolean {
+  const { width, height, alpha } = decodeRgbaAlpha(buffer);
+  const corners = [
+    alpha[0],
+    alpha[width - 1],
+    alpha[(height - 1) * width],
+    alpha[height * width - 1],
+  ];
+  return corners.every((value) => value === 0)
+    && alpha.some((value) => value > 0);
+}
+
 function productionSourceFiles(): string[] {
   return [resolve(APP_ROOT, 'index.html'), ...walkFiles(resolve(APP_ROOT, 'src'))].filter((path) => {
     const normalized = relativePosix(APP_ROOT, path);
@@ -148,8 +265,16 @@ describe('release asset boundary', () => {
 
     for (const relativePath of TRANSPARENT_DECORATIONS) {
       const buffer = readFileSync(resolve(GENERATED_ROOT, relativePath));
-      expect(buffer[25], `${relativePath} must use PNG RGBA colour type`).toBe(6);
+      expect(
+        hasTransparentBackgroundAndSubject(buffer),
+        `${relativePath} must have transparent corners and a visible subject`,
+      ).toBe(true);
     }
+  });
+
+  it('rejects a fully opaque PNG even when it uses RGBA colour type 6', () => {
+    expect(OPAQUE_RGBA_PNG[25]).toBe(6);
+    expect(hasTransparentBackgroundAndSubject(OPAQUE_RGBA_PNG)).toBe(false);
   });
 
   it('keeps every public file under generated and every runtime media URL backed by that directory', () => {

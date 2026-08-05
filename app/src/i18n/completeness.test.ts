@@ -7,6 +7,8 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
   'zh-TW': {
     'app.title': '今天也在擺爛',
     'app.tagline': '廢宅公寓生存測驗：12 題測出你是哪種活法',
+    'app.disclaimer.age': '本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。',
+    'home.languageNavigation': '語言選擇',
     'quiz.finish': '看我會住進哪一間',
     'result.yani.title': '今天也在菸灰缸旁哲學',
     'result.aru.title': '今天也在杯子堆裡',
@@ -24,7 +26,8 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': '続きから',
     'app.restart': 'もう一回',
     'app.disclaimer.age':
-      'タバコ・酒・下品なネタを含むフィクションです。16歳以上推奨。',
+      'タバコ・酒・下品なネタを含むフィクションです。18歳以上推奨。',
+    'home.languageNavigation': '言語選択',
     'app.disclaimer.health':
       '喫煙と過度の飲酒は健康に害を及ぼします。実際の使用状況は質問しません。',
     'app.disclaimer.fan':
@@ -67,7 +70,8 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': 'Continue',
     'app.restart': 'Retake',
     'app.disclaimer.age':
-      'Fictional world with smoking, drinking and crude jokes. 16+ recommended.',
+      'Fictional world with smoking, drinking and crude jokes. 18+ recommended.',
+    'home.languageNavigation': 'Language selection',
     'app.disclaimer.health':
       'Smoking and excessive drinking harm your health. We never ask about your real habits.',
     'app.disclaimer.fan':
@@ -110,9 +114,9 @@ function placeholderNames(value: string): string[] {
 }
 
 describe('locale completeness', () => {
-  it('has exactly the same 160 message IDs in every locale', () => {
+  it('has exactly the same 161 message IDs in every locale', () => {
     const base = Object.keys(MESSAGES['zh-CN']).sort();
-    expect(base).toHaveLength(160);
+    expect(base).toHaveLength(161);
 
     for (const locale of LOCALES) {
       expect(Object.keys(MESSAGES[locale]).sort(), locale).toEqual(base);

@@ -259,7 +259,7 @@ describe('HomePage and ResultPage routing', () => {
 
     expect(await screen.findByRole('heading', { name: '今天也在摆烂' })).toBeInTheDocument();
     expect(screen.getByText('废宅公寓生存测试：12 题测出你是哪种活法')).toBeInTheDocument();
-    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 16 岁以上游玩。'))
+    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。'))
       .toBeInTheDocument();
     expect(screen.getByText('吸烟与过量饮酒有害健康。本测试不询问你的真实烟酒使用情况。'))
       .toBeInTheDocument();
@@ -267,7 +267,7 @@ describe('HomePage and ResultPage routing', () => {
       .toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '继续上次' })).not.toBeInTheDocument();
 
-    const localeLinks = within(screen.getByRole('navigation', { name: 'language' }))
+    const localeLinks = within(screen.getByRole('navigation', { name: '语言选择' }))
       .getAllByRole('link');
     expect(localeLinks).toHaveLength(4);
     expect(localeLinks.map((link) => link.getAttribute('href'))).toEqual([
@@ -308,7 +308,7 @@ describe('HomePage and ResultPage routing', () => {
 
     expect(await screen.findByRole('heading', { name: '今天也在冷場救場' }))
       .toBeInTheDocument();
-    expect(screen.getByText('本測驗含菸酒與低俗笑料等虛構內容，建議年滿 16 歲再遊玩。'))
+    expect(screen.getByText('本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。'))
       .toBeInTheDocument();
     expect(screen.getByText('吸菸與過量飲酒有害健康。本測驗不會詢問你實際的吸菸或飲酒情形。'))
       .toBeInTheDocument();
@@ -329,7 +329,7 @@ describe('HomePage and ResultPage routing', () => {
 
     const fallback = await screen.findByRole('link', { name: 'Start' });
     expect(fallback).toHaveAttribute('href', '/en/quiz?inv=missing&ref=keep');
-    expect(screen.getByText('Fictional world with smoking, drinking and crude jokes. 16+ recommended.'))
+    expect(screen.getByText('Fictional world with smoking, drinking and crude jokes. 18+ recommended.'))
       .toBeInTheDocument();
     expect(screen.getByText('Smoking and excessive drinking harm your health. We never ask about your real habits.'))
       .toBeInTheDocument();

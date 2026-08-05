@@ -25,11 +25,11 @@ it('presents the localized apartment dossier with artwork, facts and visible not
   expect(screen.getByText('11 结局')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: '开始测试' })).toBeVisible();
 
-  const languageNavigation = screen.getByRole('navigation', { name: 'language' });
+  const languageNavigation = screen.getByRole('navigation', { name: '语言选择' });
   expect(within(languageNavigation).getAllByRole('link')).toHaveLength(4);
 
   const notices = screen.getByRole('contentinfo');
-  expect(within(notices).getByText(/建议 16 岁以上游玩/)).toBeVisible();
+  expect(within(notices).getByText(/建议 18 岁以上游玩/)).toBeVisible();
   expect(within(notices).getByText(/吸烟与过量饮酒有害健康/)).toBeVisible();
   expect(within(notices).getByText(/非官方同人娱乐测试/)).toBeVisible();
 });
@@ -54,7 +54,7 @@ it('keeps the saved-draft continuation as the primary home action', async () => 
 it('marks only the active locale link as the current page', async () => {
   render(<App />);
 
-  const navigation = await screen.findByRole('navigation', { name: 'language' });
+  const navigation = await screen.findByRole('navigation', { name: '语言选择' });
   const links = within(navigation).getAllByRole('link');
 
   expect(links.find((link) => link.textContent === 'zh-CN')).toHaveAttribute(
@@ -62,4 +62,17 @@ it('marks only the active locale link as the current page', async () => {
     'page',
   );
   expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(1);
+});
+
+it.each([
+  ['/zh-CN/', '语言选择'],
+  ['/zh-TW/', '語言選擇'],
+  ['/ja-JP/', '言語選択'],
+  ['/en/', 'Language selection'],
+])('localizes the language navigation name at %s', async (path, accessibleName) => {
+  window.history.replaceState({}, '', path);
+
+  render(<App />);
+
+  expect(await screen.findByRole('navigation', { name: accessibleName })).toBeInTheDocument();
 });

@@ -4,7 +4,7 @@
   "app.start": "開始測驗",
   "app.continue": "繼續上次進度",
   "app.restart": "再測一次",
-  "app.disclaimer.age": "本測驗含菸酒與低俗笑料等虛構內容，建議年滿 16 歲再遊玩。",
+  "app.disclaimer.age": "本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。",
   "app.disclaimer.health": "吸菸與過量飲酒有害健康。本測驗不會詢問你實際的吸菸或飲酒情形。",
   "app.disclaimer.fan": "這是非官方同人娛樂測驗，不是心理、人格或醫學診斷。",
   "quiz.progress": "第 {n} / {total} 題",
@@ -135,6 +135,7 @@
   "home.stat.endings": "11 結局",
   "home.stats": "測驗資料",
   "home.actions": "測驗操作",
+  "home.languageNavigation": "語言選擇",
 
   "dim.D": "生活打理",
   "dim.F": "投入程度",
@@ -158,13 +159,13 @@
 
   "art.home.alt": "廉價公寓走廊裡的全員群像",
   "art.yani.alt": "尼古喵喵坐在凌亂房間裡的插畫",
-  "art.yaku.alt": "藥貓低調站在公寓走廊裡的插畫",
+  "art.yaku.alt": "藥貓蹲在洗衣角落解開纏繞電線的插畫",
   "art.hame.alt": "哈妹貓面對直播設備的插畫",
-  "art.kansai.alt": "關西貓在冷場裡努力救場的插畫",
+  "art.kansai.alt": "關西貓正在更換燈泡的插畫",
   "art.aru.alt": "酒貓坐在待整理杯罐旁的插畫",
   "art.imoko.alt": "妹子一邊抱怨一邊整理房間的插畫",
   "art.tatsuro.alt": "丁丁達郎在截稿桌前趕工的插畫",
-  "art.landlord.alt": "房東拿著催租資料站在走廊裡的插畫",
+  "art.landlord.alt": "房東跪在鞋架前扶正並修理鞋架的插畫",
   "art.noSmokingDay.alt": "世界無菸日全棟開窗通風的群像插畫",
   "art.rentPaid.alt": "住民們終於準時交租的群像插畫",
   "art.repeater.alt": "住民們機械地指向同一選項的群像插畫"
