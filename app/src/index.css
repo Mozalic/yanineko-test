@@ -21,10 +21,11 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
-  background-color: var(--paper);
-  background-image: url('/generated/ui/wall-grime.webp');
+  background-color: var(--wall);
+  background-image: var(--wall-art-image, none);
   background-position: center top;
-  background-size: cover;
+  background-size: 78.375rem 78.375rem;
+  background-repeat: repeat;
   background-attachment: fixed;
 }
 
@@ -44,6 +45,7 @@ button {
   border: 2px solid var(--ink);
   border-radius: var(--card-radius);
   background: var(--accent);
+  color: var(--accent-ink);
   box-shadow: 3px 3px 0 var(--ink);
   font: inherit;
   font-weight: 800;
@@ -53,6 +55,17 @@ button {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+button:not(:disabled):hover,
+a[data-action]:hover {
+  filter: brightness(1.08);
+}
+
+button:not(:disabled):active,
+a[data-action]:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 img {
@@ -194,12 +207,14 @@ img {
 
 [data-action='primary'] {
   background: var(--accent) !important;
+  color: var(--accent-ink);
   box-shadow: 4px 4px 0 var(--ink);
   font-weight: 900;
 }
 
 [data-action='secondary'] {
   background: var(--selected);
+  color: var(--ink);
 }
 
 [data-action='tertiary'] {
@@ -237,7 +252,8 @@ img {
   min-width: 0;
   padding: 1rem;
   border: 3px solid var(--ink);
-  background: var(--accent);
+  background: var(--selected);
+  color: var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
 }
 
@@ -320,7 +336,8 @@ label.option input {
   height: 2.3rem;
   place-items: center;
   border: 2px solid var(--ink);
-  background: var(--accent);
+  background: var(--selected);
+  color: var(--ink);
   font-weight: 900;
 }
 
@@ -353,7 +370,8 @@ label.option input {
   margin: 0;
   padding: 0.65rem 0.9rem;
   border-top: 3px solid var(--ink);
-  background: var(--accent);
+  background: var(--selected);
+  color: var(--ink);
   font-size: clamp(1.25rem, 3vw, 2rem);
   font-weight: 900;
 }
@@ -421,7 +439,8 @@ label.option input {
 
 .compare-ticket {
   margin-top: 1.4rem;
-  background: var(--accent);
+  background: var(--selected);
+  color: var(--ink);
 }
 
 .compare-ticket h2,

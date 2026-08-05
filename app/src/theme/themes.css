@@ -1,11 +1,14 @@
 :root {
-  --paper: #f3eedc;
+  --wall: #74745e;
+  --wall-shadow: #4c4f3d;
+  --wall-highlight: #9b987d;
+  --wood: #49372c;
+  --paper: #e8dfc8;
   --ink: #171a16;
-  --accent: #e7dd53;
-  --selected: #b9d7c7;
-  --warn: #9b4b36;
-  --bg: var(--paper);
-  --bg-alt: var(--paper);
+  --accent: #6f452f;
+  --accent-ink: #fff2de;
+  --selected: #b0a589;
+  --warn: #49372c;
   --card-radius: 2px;
 }
 
@@ -25,7 +28,12 @@ button,
   min-width: 44px;
 }
 
-:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+:focus-visible,
+label.option:has(input:focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
 
 label.option {
   border: 2px solid var(--ink);
@@ -35,11 +43,6 @@ label.option {
 label.option:has(input:checked) {
   background: var(--selected);
   border-width: 4px;
-}
-
-label.option:has(input:focus-visible) {
-  outline: 3px solid var(--warn);
-  outline-offset: 2px;
 }
 
 .selection-stamp {

@@ -9,23 +9,20 @@ const themesCss = readFileSync(resolve(process.cwd(), 'src/theme/themes.css'), '
 const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 describe('single-theme CSS contract', () => {
-  it('keeps only the approved ashtray-scene palette as root color tokens', () => {
+  it('keeps only the approved dirty-olive and roasted-brown semantic tokens', () => {
     expect(themesCss).toMatch(
-      /:root \{[\s\S]*?--paper: #f3eedc;[\s\S]*?--ink: #171a16;[\s\S]*?--accent: #e7dd53;[\s\S]*?--selected: #b9d7c7;[\s\S]*?--warn: #9b4b36;[\s\S]*?\}/,
+      /:root \{[\s\S]*?--wall: #74745e;[\s\S]*?--wall-shadow: #4c4f3d;[\s\S]*?--wall-highlight: #9b987d;[\s\S]*?--wood: #49372c;[\s\S]*?--paper: #e8dfc8;[\s\S]*?--ink: #171a16;[\s\S]*?--accent: #6f452f;[\s\S]*?--accent-ink: #fff2de;[\s\S]*?--selected: #b0a589;[\s\S]*?--warn: #49372c;[\s\S]*?--card-radius: 2px;[\s\S]*?\}/,
     );
-    expect(themesCss).not.toContain('#FFF4B3');
+    expect(`${themesCss}\n${indexCss}`).not.toMatch(/#e7dd53|#fff4b3/i);
   });
 
   it('keeps every interactive control at least 44px tall', () => {
     expect(themesCss).toMatch(/button,[\s\S]*?label\.option,[\s\S]*?summary[\s\S]*?min-height: 44px;/);
   });
 
-  it('keeps a visible keyboard focus outline with separation', () => {
+  it('keeps a light keyboard outline separated by a dark outer ring', () => {
     expect(themesCss).toMatch(
-      /:focus-visible \{ outline: 3px solid var\(--warn\); outline-offset: 2px; \}/,
-    );
-    expect(themesCss).toMatch(
-      /label\.option:has\(input:focus-visible\)[\s\S]*?outline: 3px solid var\(--warn\);[\s\S]*?outline-offset: 2px;/,
+      /:focus-visible,[\s\S]*?label\.option:has\(input:focus-visible\)[\s\S]*?outline: 3px solid var\(--paper\);[\s\S]*?outline-offset: 2px;[\s\S]*?box-shadow: 0 0 0 5px var\(--ink\);/,
     );
   });
 
@@ -45,11 +42,42 @@ describe('single-theme CSS contract', () => {
   });
 
   it('uses generated scene textures and responsive one-to-two-column page layouts', () => {
-    expect(indexCss).toContain("url('/generated/ui/wall-grime.webp')");
+    expect(indexCss).toContain('background-color: var(--wall);');
+    expect(indexCss).toContain('background-image: var(--wall-art-image, none);');
+    expect(indexCss).not.toMatch(/wall-olive-apartment-v2\.webp/);
     expect(indexCss).toContain("url('/generated/ui/paper-crumple.webp')");
     expect(indexCss).toMatch(/\.home-scene,[\s\S]*?\.result-layout[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/);
     expect(indexCss).toMatch(/@media \(min-width: 56rem\)[\s\S]*?\.home-scene[\s\S]*?grid-template-columns: minmax\(0, 1\.05fr\) minmax\(0, 0\.95fr\);/);
     expect(indexCss).toContain('overflow-x: clip;');
+  });
+
+  it('uses approved interactive and noninteractive semantic colors', () => {
+    expect(indexCss).toMatch(
+      /\[data-action='primary'\][\s\S]*?background: var\(--accent\)[\s\S]*?color: var\(--accent-ink\)/,
+    );
+    expect(indexCss).toMatch(
+      /\[data-action='secondary'\][\s\S]*?background: var\(--selected\)[\s\S]*?color: var\(--ink\)/,
+    );
+    for (const selector of [
+      '.quiz-progress-ticket',
+      '.option-mark',
+      '.character-name',
+      '.compare-ticket',
+    ]) {
+      expect(indexCss).toMatch(
+        new RegExp(`${selector.replace('.', '[.]')} \\{[\\s\\S]*?background: var\\(--selected\\);[\\s\\S]*?color: var\\(--ink\\);`),
+      );
+    }
+  });
+
+  it('adds hover and pressed feedback only to enabled controls', () => {
+    expect(indexCss).toMatch(
+      /button:not\(:disabled\):hover,[\s\S]*?a\[data-action\]:hover[\s\S]*?filter: brightness\(/,
+    );
+    expect(indexCss).toMatch(
+      /button:not\(:disabled\):active,[\s\S]*?a\[data-action\]:active[\s\S]*?transform: translate\(2px, 2px\);[\s\S]*?box-shadow: 2px 2px 0 var\(--ink\);/,
+    );
+    expect(indexCss).not.toMatch(/button:hover|button:active/);
   });
 
   it('balances every result heading and can break long localized words without overflow', () => {

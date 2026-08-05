@@ -47,6 +47,11 @@ const RETIRED_DECORATIONS = [
   'ui/decor-result.png',
 ] as const;
 
+const RETIRED_UI_ASSETS = [
+  ...RETIRED_DECORATIONS,
+  'ui/wall-grime.webp',
+] as const;
+
 const OPAQUE_RGBA_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPgEpH7r2Fk85/BLSDqf0pexX8AMtoHCdC1xmkAAAAASUVORK5CYII=',
   'base64',
@@ -285,8 +290,8 @@ describe('release asset boundary', () => {
     }
   });
 
-  it('does not ship retired scene decorations', () => {
-    for (const retiredPath of RETIRED_DECORATIONS) {
+  it('does not ship retired UI assets', () => {
+    for (const retiredPath of RETIRED_UI_ASSETS) {
       expect(() => statSync(resolve(GENERATED_ROOT, retiredPath)), retiredPath).toThrow();
     }
   });

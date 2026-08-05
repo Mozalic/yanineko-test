@@ -59,6 +59,7 @@ beforeEach(() => {
   });
   document.documentElement.removeAttribute('lang');
   delete document.documentElement.dataset.theme;
+  document.documentElement.style.removeProperty('--wall-art-image');
   document.title = '';
   window.history.replaceState({}, '', '/');
 });
@@ -358,6 +359,8 @@ describe('runtime document effects', () => {
 
     expect(await screen.findByRole('heading', { name: '今日もダメ人間' })).toBeInTheDocument();
     await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-theme'));
+    expect(document.documentElement.style.getPropertyValue('--wall-art-image'))
+      .toBe(`url("${UI_ASSETS.wall}")`);
     expect(window.location.pathname).toBe('/ja-JP/');
     expect(window.location.search).toBe('?inv=cat&ref=a%20b');
     expect(document.documentElement.lang).toBe('ja-JP');

@@ -12,6 +12,7 @@ import { detectLocale, LOCALES, t, type Locale } from './i18n';
 import { HomePage } from './pages/HomePage';
 import { QuizPage } from './pages/QuizPage';
 import { ResultPage } from './pages/ResultPage';
+import { UI_ASSETS } from './uiAssets';
 
 function validatedLocale(value: string | undefined): Locale {
   return LOCALES.find((locale) => locale === value) ?? 'zh-CN';
@@ -33,6 +34,14 @@ function RuntimeDocument({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
     document.title = t(locale, 'app.title');
   }, [locale]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--wall-art-image', `url("${UI_ASSETS.wall}")`);
+    return () => {
+      root.style.removeProperty('--wall-art-image');
+    };
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });

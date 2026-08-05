@@ -23,7 +23,7 @@ const requiredReleaseFiles = [
   'generated/ui/paper-crumple.webp',
   'generated/ui/share-frame-standard.webp',
   'generated/ui/share-frame-story.webp',
-  'generated/ui/wall-grime.webp',
+  'generated/ui/wall-olive-apartment-v2.webp',
 ];
 const textExtensions = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '.webmanifest', '.xml']);
 const forbiddenText = [
