@@ -8,6 +8,7 @@ import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 import { ARTWORKS } from './artwork';
+import { UI_ASSETS } from './uiAssets';
 
 const APP_ROOT = resolve(process.cwd());
 const PUBLIC_ROOT = resolve(APP_ROOT, 'public');
@@ -28,21 +29,17 @@ const ARTWORK_IDS = [
   'repeater',
 ] as const;
 
-const UI_ASSETS = {
-  'ui/decor-home.png': [1254, 1254],
-  'ui/decor-quiz.png': [1024, 1536],
-  'ui/decor-result.png': [1536, 1024],
-  'ui/paper-crumple.webp': [1024, 1536],
-  'ui/share-frame-standard.webp': [1080, 1440],
-  'ui/share-frame-story.webp': [1080, 1920],
-  'ui/wall-grime.webp': [1254, 1254],
-} as const;
+const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
+  [UI_ASSETS.wall, [1254, 1254]],
+  [UI_ASSETS.decor.home, [1254, 1254]],
+  [UI_ASSETS.decor.quiz, [1024, 1536]],
+  [UI_ASSETS.decor.result, [1536, 1024]],
+  [UI_ASSETS.shareFrames.standard, [1080, 1440]],
+  [UI_ASSETS.shareFrames.story, [1080, 1920]],
+  ['/generated/ui/paper-crumple.webp', [1024, 1536]],
+]);
 
-const TRANSPARENT_DECORATIONS = [
-  'ui/decor-home.png',
-  'ui/decor-quiz.png',
-  'ui/decor-result.png',
-] as const;
+const TRANSPARENT_DECORATIONS = Object.values(UI_ASSETS.decor);
 
 const OPAQUE_RGBA_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPgEpH7r2Fk85/BLSDqf0pexX8AMtoHCdC1xmkAAAAASUVORK5CYII=',
@@ -71,6 +68,7 @@ const RESEARCH_ASSET_HASHES = new Set([
   'db7152125a9ad072ba6edf075d709daa25dbe8403fca134e13fdfaa3f88d5996',
   '9ea8735c6be2bc9b328e16c90c69c79039c5b16e3c5ad475c51726949e61ad76',
   'e7e5973217629732042609a26537d1a1392e2b970907aa9a814ed2d3c6fd37e8',
+  'c74210fa8dd87682812ec88f87c70024d43d36a61404909ab931aebbce0b0ac2',
 ]);
 
 const FORBIDDEN_SOURCE_PATTERNS = [
@@ -129,7 +127,7 @@ function paethPredictor(left: number, above: number, upperLeft: number): number 
   return aboveDistance <= upperLeftDistance ? above : upperLeft;
 }
 
-function decodeRgbaAlpha(buffer: Buffer) {
+function decodeRgbaPixels(buffer: Buffer) {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (!buffer.subarray(0, 8).equals(pngSignature)) throw new Error('Expected a PNG image');
 
@@ -184,7 +182,7 @@ function decodeRgbaAlpha(buffer: Buffer) {
     throw new Error(`Unexpected PNG scanline length: ${inflated.length}`);
   }
 
-  const alpha = new Uint8Array(width * height);
+  const pixels = new Uint8Array(width * height * 4);
   let previousRow = Buffer.alloc(rowLength);
   for (let rowIndex = 0; rowIndex < height; rowIndex += 1) {
     const sourceOffset = rowIndex * (rowLength + 1);
@@ -210,25 +208,33 @@ function decodeRgbaAlpha(buffer: Buffer) {
       row[byteIndex] = value & 0xff;
     }
 
-    for (let column = 0; column < width; column += 1) {
-      alpha[rowIndex * width + column] = row[column * bytesPerPixel + 3];
-    }
+    pixels.set(row, rowIndex * rowLength);
     previousRow = row;
   }
 
-  return { width, height, alpha };
+  return { width, height, pixels };
 }
 
 function hasTransparentBackgroundAndSubject(buffer: Buffer): boolean {
-  const { width, height, alpha } = decodeRgbaAlpha(buffer);
+  const { width, height, pixels } = decodeRgbaPixels(buffer);
   const corners = [
-    alpha[0],
-    alpha[width - 1],
-    alpha[(height - 1) * width],
-    alpha[height * width - 1],
+    pixels[3],
+    pixels[(width - 1) * 4 + 3],
+    pixels[((height - 1) * width) * 4 + 3],
+    pixels[(height * width - 1) * 4 + 3],
   ];
   return corners.every((value) => value === 0)
-    && alpha.some((value) => value > 0);
+    && pixels.some((value, offset) => offset % 4 === 3 && value > 0);
+}
+
+function visibleGreenSpillCount(buffer: Buffer): number {
+  const { pixels } = decodeRgbaPixels(buffer);
+  let count = 0;
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    const [red, green, blue, alpha] = pixels.subarray(offset, offset + 4);
+    if (alpha > 0 && green > 100 && green > red + 40 && green > blue + 40) count += 1;
+  }
+  return count;
 }
 
 function productionSourceFiles(): string[] {
@@ -256,19 +262,20 @@ describe('release asset boundary', () => {
   });
 
   it('ships both textures, three transparent decorations, and both share frames at key dimensions', () => {
-    for (const [relativePath, expectedDimensions] of Object.entries(UI_ASSETS)) {
-      const path = resolve(GENERATED_ROOT, relativePath);
+    for (const [publicUrl, expectedDimensions] of UI_ASSET_DIMENSIONS) {
+      const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
       const buffer = readFileSync(path);
-      expect(statSync(path).size, relativePath).toBeGreaterThan(1024);
-      expect(readImageDimensions(buffer), relativePath).toEqual(expectedDimensions);
+      expect(statSync(path).size, publicUrl).toBeGreaterThan(1024);
+      expect(readImageDimensions(buffer), publicUrl).toEqual(expectedDimensions);
     }
 
-    for (const relativePath of TRANSPARENT_DECORATIONS) {
-      const buffer = readFileSync(resolve(GENERATED_ROOT, relativePath));
+    for (const publicUrl of TRANSPARENT_DECORATIONS) {
+      const buffer = readFileSync(resolve(PUBLIC_ROOT, publicUrl.slice(1)));
       expect(
         hasTransparentBackgroundAndSubject(buffer),
-        `${relativePath} must have transparent corners and a visible subject`,
+        `${publicUrl} must have transparent corners and a visible subject`,
       ).toBe(true);
+      expect(visibleGreenSpillCount(buffer), `${publicUrl} must not leak visible key green`).toBe(0);
     }
   });
 

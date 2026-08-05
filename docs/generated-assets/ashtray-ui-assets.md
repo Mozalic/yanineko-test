@@ -1,11 +1,85 @@
 # Ashtray UI Generated Assets
 
-Generated: 2026-08-05
-Method: built-in ImageGen (one prompt per asset); chroma-key removal for transparent assets with `remove_chroma_key.py`.
+Generated: 2026-08-05 (legacy pack); 2026-08-06 (current V2 pack)
+Method: built-in ImageGen only, one independent call per candidate; chroma-key removal for transparent assets with `remove_chroma_key.py`. No API-key CLI or native-transparency fallback was used.
 
 The UI assets below are original artwork and contain no reference source image, logo, brand mark, protected character, or readable text. Green-screen source images remain outside the repository and are not part of the release package. The character/ending artwork recorded below is original image-generation output that uses official images only as non-published identity references; it remains **internal-only pending an explicit character/derivative-art rights decision**.
 
-## Release files
+## Current V2 release files
+
+| File | Dimensions | Format / alpha | Intended use |
+| --- | ---: | --- | --- |
+| `app/public/generated/ui/wall-olive-apartment-v2.webp` | 1254 x 1254 | WebP / opaque | Olive apartment wall background texture |
+| `app/public/generated/ui/decor-home-anime-v2.png` | 1254 x 1254 | PNG / RGBA | Home-screen lower-right prop cluster |
+| `app/public/generated/ui/decor-quiz-anime-v2.png` | 1024 x 1536 | PNG / RGBA | Quiz-screen tall left-side prop cluster |
+| `app/public/generated/ui/decor-result-anime-v2.png` | 1536 x 1024 | PNG / RGBA | Result-screen bottom-right ceramic ashtray |
+| `app/public/generated/ui/share-frame-standard-anime-v2.webp` | 1080 x 1440 | WebP / opaque | Complete 3:4 share-card frame |
+| `app/public/generated/ui/share-frame-story-anime-v2.webp` | 1080 x 1920 | WebP / opaque | Complete 9:16 story share-card frame |
+
+### V2 final prompt record
+
+The prompts below are the exact built-in prompts that produced the selected sources. The three decoration prompts include the single aspect-ratio correction needed before `ImageOps.fit`; the story prompt includes the safe-zone correction that replaced a rejected first candidate. The wall and standard-frame prompts are the approved prompts without added creative requirements.
+
+#### `wall-olive-apartment-v2.webp`
+
+```text
+Use case: stylized-concept
+Asset type: seamless website apartment-wall texture
+Input image: official episode still, material and color reference only
+Create an original front-facing seamless anime apartment wall texture, not a copy of the reference composition. Dirty olive plaster #74745e, deep olive water and nicotine shadows #4c4f3d, sparse faded highlights #9b987d, dark brown wooden battens #49372c, water streaks, scraped repairs, soot smears, low-frequency quiet center, thick hand-painted anime background shapes, subtle risograph grain and slight print misregistration. No characters, furniture, cigarette objects, text, logo, brand, watermark, camera perspective, or recognizable copied marks.
+```
+
+#### `decor-home-anime-v2.png`
+
+```text
+Use case: stylized-concept
+Asset type: transparent-ready home-page anime prop overlay on an exact square 1:1 canvas
+HOME ASPECT-RATIO REGENERATION: Original lower-right anime prop cluster: three extinguished generic cigarette butts, cool gray ash, a faded cup-bottom ring, a torn old-paper corner, thick black outlines, simplified cel-shaded geometry, dirty olive #74745e, roasted brown #6f452f, old paper #e8dfc8, slight risograph grain and color misregistration. Keep the complete compact cluster in the lower-right with generous padding on the exact square 1:1 canvas. Completely flat #00ff00 background. No characters, hands, brands, readable text, flame, ember, realism, photography, metal reflections, or ground shadow.
+```
+
+#### `decor-quiz-anime-v2.png`
+
+```text
+Use case: stylized-concept
+Asset type: transparent-ready quiz-page anime prop overlay on an exact tall 2:3 canvas
+QUIZ ASPECT-RATIO REGENERATION: Original tall left-side anime prop cluster: one crushed extinguished generic cigarette butt, crescent ash, two simple scorch rings and torn blank receipt scraps, thick black outlines, simplified cel-shaded geometry, dirty olive #74745e, roasted brown #6f452f, old paper #e8dfc8, slight risograph grain and color misregistration. Keep the complete narrow cluster along the left side with generous padding on the exact tall 2:3 canvas. Completely flat #00ff00 background. No characters, hands, brands, readable text, flame, ember, realism, photography, reflections, or ground shadow.
+```
+
+#### `decor-result-anime-v2.png`
+
+```text
+Use case: stylized-concept
+Asset type: transparent-ready result-page anime ashtray overlay on an exact wide 3:2 canvas
+RESULT ASPECT-RATIO REGENERATION: Original compact bottom-right exaggerated cheap ceramic anime ashtray, chunky asymmetrical silhouette, two extinguished generic cigarette butts and cool ash, one flat cup stain, thick black outlines, simplified cel shading and deliberately non-realistic highlights, dirty olive #74745e, roasted brown #6f452f, old paper #e8dfc8, slight risograph grain and color misregistration. Anchor the complete prop cluster in the lower-right portion with broad empty green space across the upper-left and generous padding on the exact wide 3:2 canvas. Completely flat #00ff00 background. No characters, hands, brands, readable text, flame, ember, metal realism, photography, reflections, or ground shadow.
+```
+
+#### `share-frame-standard-anime-v2.webp`
+
+```text
+Use case: stylized-concept
+Asset type: complete 3:4 share-card raster frame
+STANDARD 3:4: Original complete 1080x1440 anime share-card frame. Dirty olive apartment plaster edge #74745e, dark brown wooden batten accents #49372c, old-paper central sheet #e8dfc8, roasted-brown #6f452f stamps without letters, thick-outline cel-art extinguished butts, cool ash, cup rings and one tiny exaggerated ceramic ashtray restricted to the outer edges. Keep the title, dimension bars, artwork slot, URL and bottom disclaimer zones calm and empty. Risograph grain and slight misregistration. No characters, readable text, logo, brand, watermark, burning cigarette, photo realism, or copied official composition.
+```
+
+#### `share-frame-story-anime-v2.webp`
+
+```text
+Use case: stylized-concept
+Asset type: complete 9:16 story share-card raster frame
+STORY 9:16 TARGETED REGENERATION: Original complete 1080x1920 anime story share-card frame using dirty olive apartment plaster, dark wood, old paper, roasted-brown unlettered stamps, thick-outline cel-art extinguished butts, ash, cup rings and one tiny exaggerated ceramic ashtray restricted strictly to the outermost edge. Keep the central 65 percent calm and empty. Keep the entire bottom 30 percent as one continuous calm old-paper field for localized text and disclaimers: no props, wood, stamps, borders, panels, texture breaks, lines, or seams may enter that bottom zone. No horizontal seam anywhere. Risograph grain and slight misregistration. No characters, readable text, logo, brand, watermark, burning cigarette, photo realism, or copied official composition.
+```
+
+### V2 research reference and verification
+
+- `reference/yanineko/assets/yanineko_01-05.jpg` is the official episode-1 fifth still, downloaded from `https://yanineko-anime.com/wp/wp-content/uploads/2026/07/yanineko_01-05.jpg` on 2026-08-06. It is ignored, research-only, and was inspected once at original detail before use as a wall material/color reference. It was never an edit target, composition template, or published file.
+- All six final files were inspected with `view_image` at original detail after conversion. The wall has a quiet readable center and structural battens/stains without literal copying. The transparent props have complete silhouettes, page-appropriate side placement, no flame/ember, text, brand-like marks, realistic metal, or visible green fringe.
+- Raw selected aspect ratios were 1:1 (wall/home), 2:3 (quiz), 3:2 (result), 3:4 (standard), and a pixel-rounded 9:16 source of 941 x 1672 (story; the exact 9:16 width is 940.5 pixels). No candidate with an incompatible composition ratio was stretched into a final slot.
+- Final alpha checks: all four corner alpha values are `0`; transparent coverage is 90.05% (`home`), 89.77% (`quiz`), and 79.20% (`result`); visible subject pixel counts are 156407, 160894, and 327204 respectively. The release-test green-spill predicate reports `0` for every transparent V2 decoration.
+- Standard-frame inspection found the title, dimension-bar, artwork, URL, and disclaimer zones calm and empty. Story-frame inspection found the central 65% and bottom 30% available for localized content; decoration remains at the upper/side outer edges, and the transition into the bottom old-paper field is soft rather than a structural horizontal seam.
+
+## Legacy UI release files (superseded pending removal in Tasks 5–7)
+
+The six unversioned wall/decor/share-frame files below remain in the repository until their consumers migrate in Tasks 5–7. `paper-crumple.webp` is unchanged shared release art and is not superseded by this pack.
 
 | File | Dimensions | Format / alpha | Intended use |
 | --- | ---: | --- | --- |

@@ -25,6 +25,7 @@
 | yanineko/assets/chara-face07.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face07.webp | 2026-08-05 | 12892 | db7152125a9ad072ba6edf075d709daa25dbe8403fca134e13fdfaa3f88d5996 |
 | yanineko/assets/chara-pic08.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic08.webp | 2026-08-05 | 41018 | 9ea8735c6be2bc9b328e16c90c69c79039c5b16e3c5ad475c51726949e61ad76 |
 | yanineko/assets/chara-face08.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face08.webp | 2026-08-05 | 18518 | e7e5973217629732042609a26537d1a1392e2b970907aa9a814ed2d3c6fd37e8 |
+| yanineko/assets/yanineko_01-05.jpg | https://yanineko-anime.com/wp/wp-content/uploads/2026/07/yanineko_01-05.jpg | 2026-08-06 | 1679922 | c74210fa8dd87682812ec88f87c70024d43d36a61404909ab931aebbce0b0ac2 |
 
 动态构建文件可能在参考站更新后失效；本清单保留了审阅当日文件的哈希，便于确认研究对象没有被无意替换。
 
