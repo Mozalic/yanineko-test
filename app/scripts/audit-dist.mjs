@@ -21,10 +21,18 @@ const requiredReleaseFiles = [
   'generated/ui/decor-quiz-anime-v2.png',
   'generated/ui/decor-result-anime-v2.png',
   'generated/ui/paper-crumple.webp',
-  'generated/ui/share-frame-standard.webp',
-  'generated/ui/share-frame-story.webp',
+  'generated/ui/share-frame-standard-anime-v2.webp',
+  'generated/ui/share-frame-story-anime-v2.webp',
   'generated/ui/wall-olive-apartment-v2.webp',
 ];
+const retiredLegacyUiPaths = new Set([
+  'generated/ui/wall-grime.webp',
+  'generated/ui/decor-home.png',
+  'generated/ui/decor-quiz.png',
+  'generated/ui/decor-result.png',
+  'generated/ui/share-frame-standard.webp',
+  'generated/ui/share-frame-story.webp',
+]);
 const textExtensions = new Set(['.css', '.html', '.js', '.json', '.map', '.svg', '.txt', '.webmanifest', '.xml']);
 const forbiddenText = [
   /reference[\\/]/i,
@@ -102,6 +110,9 @@ for (const path of files) {
   const displayPath = relative(distRoot, path).replaceAll('\\', '/');
   if (displayPath.split('/').some((segment) => segment.toLowerCase() === 'reference')) {
     failures.push(`${displayPath}: contains a reference directory segment`);
+  }
+  if (retiredLegacyUiPaths.has(displayPath)) {
+    failures.push(`${displayPath}: retired legacy UI asset`);
   }
 
   const name = basename(path);

@@ -5,6 +5,7 @@ import { scoreQuiz } from '../core/score';
 import { RESULT_IDS, type Outcome } from '../core/types';
 import { LOCALES, t } from '../i18n';
 import { ARTWORKS } from '../artwork';
+import { UI_ASSETS } from '../uiAssets';
 import {
   CARD_SIZES,
   downloadCard,
@@ -207,8 +208,15 @@ describe('drawShareCard', () => {
     expect(calls[0]).toMatchObject({
       fn: 'fillRect',
       args: [0, 0, 1080, 1440],
-      fillStyle: '#FFF4B3',
+      fillStyle: '#74745E',
     });
+    expect(calls[1]).toMatchObject({
+      fn: 'fillRect',
+      args: [40, 40, 1000, 1360],
+      fillStyle: '#E8DFC8',
+    });
+    expect(calls.some((call) => call.fillStyle === '#B0A589')).toBe(true);
+    expect(calls.every((call) => call.fillStyle !== '#E7DD53')).toBe(true);
     expect(calls).toContainEqual(expect.objectContaining({
       fn: 'strokeRect',
       args: [24, 24, 1032, 1392],
@@ -237,9 +245,10 @@ describe('drawShareCard', () => {
     expect(calls[0]).toMatchObject({
       fn: 'fillRect',
       args: [0, 0, 1080, 1920],
-      fillStyle: '#FFF4B3',
+      fillStyle: '#74745E',
     });
-    expect(calls.some((call) => call.fillStyle === '#E7DD53')).toBe(true);
+    expect(calls.some((call) => call.fillStyle === '#B0A589')).toBe(true);
+    expect(calls.every((call) => call.fillStyle !== '#E7DD53')).toBe(true);
     expect(drawnText(calls).join('')).toContain(
       t('ja-JP', `result.${HIDDEN_OUTCOME.resultId}.title`),
     );
@@ -364,7 +373,7 @@ describe('drawShareCard', () => {
     expect(labels).toEqual(['D -2', 'F -1', 'E 0', 'C +1', 'B +2', 'O 0']);
 
     const accentBars = calls.filter(
-      (call) => call.fn === 'fillRect' && call.fillStyle === '#E7DD53',
+      (call) => call.fn === 'fillRect' && call.fillStyle === '#B0A589',
     );
     expect(accentBars.map((call) => call.args.slice(0, 4))).toEqual([
       [180, 448, 150, 34],
@@ -429,7 +438,7 @@ describe('drawShareCard', () => {
         call.fn === 'fillText' && String(call.args[0]).startsWith('O ')
       ));
       const comparisonCalls = calls.filter((call) => (
-        call.fn === 'fillText' && call.fillStyle === '#9B4B36'
+        call.fn === 'fillText' && call.fillStyle === '#6F452F'
       ));
       const urlCalls = calls.filter((call) => (
         call.fn === 'fillText' && String(call.args[0]).startsWith('https://')
@@ -474,6 +483,28 @@ describe('drawShareCard', () => {
 });
 
 describe('loadCardAssets', () => {
+  it('keeps artwork when its frame fails to load', async () => {
+    class ArtworkOnlyImage {
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+
+      set src(value: string) {
+        queueMicrotask(() => {
+          if (value === UI_ASSETS.shareFrames.story) this.onerror?.();
+          else this.onload?.();
+        });
+      }
+    }
+
+    vi.stubGlobal('Image', ArtworkOnlyImage);
+    vi.resetModules();
+    const { loadCardAssets: loadFreshCardAssets } = await import('./card');
+
+    const assets = await loadFreshCardAssets('yaku', 'story');
+
+    expect(assets).toEqual({ artwork: expect.any(ArtworkOnlyImage) });
+  });
+
   it('loads the explicit frame for the requested size and the Task 3 result artwork', async () => {
     const requestedSources: string[] = [];
 
@@ -492,7 +523,7 @@ describe('loadCardAssets', () => {
     const assets = await loadCardAssets('aru', 'story');
 
     expect(requestedSources).toEqual([
-      '/generated/ui/share-frame-story.webp',
+      UI_ASSETS.shareFrames.story,
       ARTWORKS.aru.src,
     ]);
     expect(assets.frame).toBeInstanceOf(SuccessfulImage);
@@ -501,7 +532,7 @@ describe('loadCardAssets', () => {
 
   it('keeps successful items cached while retrying only an item that failed', async () => {
     const attempts = new Map<string, number>();
-    const framePath = '/generated/ui/share-frame-standard.webp';
+    const framePath = UI_ASSETS.shareFrames.standard;
 
     class RetryableImage {
       onload: null | (() => void) = null;
@@ -529,6 +560,29 @@ describe('loadCardAssets', () => {
     });
     expect(attempts.get(framePath)).toBe(2);
     expect(attempts.get(ARTWORKS.yani.src)).toBe(1);
+  });
+
+  it('keeps a fulfilled frame when its artwork fails to load', async () => {
+    class FrameOnlyImage {
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+
+      set src(value: string) {
+        queueMicrotask(() => {
+          if (value === ARTWORKS.tatsuro.src) this.onerror?.();
+          else this.onload?.();
+        });
+      }
+    }
+
+    vi.stubGlobal('Image', FrameOnlyImage);
+    vi.resetModules();
+    const { loadCardAssets: loadFreshCardAssets } = await import('./card');
+
+    const assets = await loadFreshCardAssets('tatsuro', 'standard');
+
+    expect(assets.frame).toBeInstanceOf(FrameOnlyImage);
+    expect(assets.artwork).toBeUndefined();
   });
 });
 

@@ -21,7 +21,17 @@
 | 8 个常规结局 | `yani`、`yaku`、`hame`、`kansai`、`aru`、`imoko`、`tatsuro`、`landlord` → 同名 `.webp` |
 | 3 个隐藏结局 | `noSmokingDay` → `noSmokingDay.webp`；`rentPaid` → `rentPaid.webp`；`repeater` → `repeater.webp` |
 
-所有映射路径都必须位于 `/generated/artwork/`。另有 7 个 UI 资产：`wall-grime.webp`、`paper-crumple.webp` 两张纹理，`decor-home.png`、`decor-quiz.png`、`decor-result.png` 三张透明装饰板，以及 `share-frame-standard.webp`、`share-frame-story.webp` 两张分享框。
+所有映射路径都必须位于 `/generated/artwork/`。`public/generated/ui/` 只发布以下 7 个文件：
+
+- `decor-home-anime-v2.png`
+- `decor-quiz-anime-v2.png`
+- `decor-result-anime-v2.png`
+- `paper-crumple.webp`
+- `share-frame-standard-anime-v2.webp`
+- `share-frame-story-anime-v2.webp`
+- `wall-olive-apartment-v2.webp`
+
+`src/uiAssets.ts` 导出的 `UI_ASSETS` 是墙面、三张场景装饰和两张分享框的唯一路径权威；皱纸纹理是 CSS 使用的固定共享文件。不要在页面、组件或分享卡模块另建资产路径常量。
 
 ## 开发、测试与构建
 
@@ -49,7 +59,42 @@ npm run audit:dist
 ## 分享卡与失败回退
 
 - 标准版为 1080×1440（3:4），故事版为 1080×1920（9:16）。两种尺寸都使用对应的生成框架、结果插图、结果文字和三条免责声明。
-- 分享优先调用 Web Share；不可用或失败时回退到复制文本。图片下载在素材或框架加载失败时回退为不含失败图层的文字卡；编码或下载失败时按钮恢复，复制、邀请和重新测试等其他操作保持可用，且不会误报成功。
+- 场景装饰加载失败时只隐藏该装饰，不占布局、不影响页面文案和操作。分享框与角色图独立加载：任一项失败仍保留另一项；成功项缓存，失败项可在下一次下载重试。
+- 分享框失败时 Canvas 先绘制脏橄榄底色、可读旧纸内层和深色边框，再绘制仍可用的角色图，保证 fallback 纸张不会盖住角色；角色图也失败时仍输出完整本地化文字、维度、URL 和三条免责声明。
+- 分享优先调用 Web Share；不可用或失败时回退到复制文本。编码或下载失败时按钮恢复，复制、邀请和重新测试等其他操作保持可用，且不会误报成功。
+
+## Task 8 最终验收命令
+
+以下命令必须从 `app` 目录按 Task 8 原样运行。先执行合并的 targeted suites：
+
+```powershell
+npm test -- src/debug/resultPreview.test.ts src/debug/ResultDebugPanel.test.tsx src/pages/ResultPage.test.tsx src/uiAssets.test.ts src/components/DecorativeSceneImage.test.tsx src/pages/HomePage.test.tsx src/pages/QuizPage.test.tsx src/share/card.test.ts src/theme/themes.test.ts src/i18n/i18n.test.ts src/i18n/completeness.test.ts src/release-assets.test.ts scripts/audit-dist.test.mjs
+```
+
+再执行全部自动化门禁：
+
+```powershell
+npm test
+npm run lint
+npm run build
+npm run audit:dist
+git diff --check
+$implementationBase = git log -1 --format=%H -- ':(top)docs/superpowers/plans/2026-08-06-debug-art-refresh.md'
+git diff --check "$implementationBase..HEAD"
+```
+
+浏览器验收前启动严格端口的生产预览：
+
+```powershell
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+验收结束后检查分支范围：
+
+```powershell
+git status --short --branch
+git log --oneline --decorate -12
+```
 
 ## 发布前人工门禁
 

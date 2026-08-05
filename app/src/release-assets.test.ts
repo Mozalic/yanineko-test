@@ -50,6 +50,18 @@ const RETIRED_DECORATIONS = [
 const RETIRED_UI_ASSETS = [
   ...RETIRED_DECORATIONS,
   'ui/wall-grime.webp',
+  'ui/share-frame-standard.webp',
+  'ui/share-frame-story.webp',
+] as const;
+
+const FINAL_UI_FILES = [
+  'decor-home-anime-v2.png',
+  'decor-quiz-anime-v2.png',
+  'decor-result-anime-v2.png',
+  'paper-crumple.webp',
+  'share-frame-standard-anime-v2.webp',
+  'share-frame-story-anime-v2.webp',
+  'wall-olive-apartment-v2.webp',
 ] as const;
 
 const OPAQUE_RGBA_PNG = Buffer.from(
@@ -288,6 +300,12 @@ describe('release asset boundary', () => {
       ).toBe(true);
       expect(visibleGreenSpillCount(buffer), `${publicUrl} must not leak visible key green`).toBe(0);
     }
+  });
+
+  it('publishes exactly the seven approved UI release files', () => {
+    const uiFiles = readdirSync(resolve(GENERATED_ROOT, 'ui')).sort();
+
+    expect(uiFiles).toEqual(FINAL_UI_FILES);
   });
 
   it('does not ship retired UI assets', () => {

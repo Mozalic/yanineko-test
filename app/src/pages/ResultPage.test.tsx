@@ -795,7 +795,7 @@ describe('ResultPage share actions', () => {
     expect(context.calls[0]).toMatchObject({
       fn: 'fillRect',
       args: [0, 0, 1080, 1440],
-      fillStyle: '#FFF4B3',
+      fillStyle: '#74745E',
     });
     expect(drawnText(context)).toContain('Still Buried in Empty Cans');
     expect(drawnText(context)).toContain('Apartment compatibility: 92%');

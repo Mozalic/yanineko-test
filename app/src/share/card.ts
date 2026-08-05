@@ -2,6 +2,7 @@ import { ARTWORKS } from '../artwork';
 import { compatibility } from '../core/compare';
 import { DIMS, type Outcome, type ResultId } from '../core/types';
 import { t, type Locale } from '../i18n';
+import { UI_ASSETS } from '../uiAssets';
 import { fmt } from '../utils/format';
 
 export const CARD_SIZES = Object.freeze({
@@ -10,10 +11,11 @@ export const CARD_SIZES = Object.freeze({
 });
 
 const COLORS = {
-  bg: '#FFF4B3',
+  bg: '#74745E',
+  paper: '#E8DFC8',
   ink: '#171A16',
-  accent: '#E7DD53',
-  warn: '#9B4B36',
+  accent: '#B0A589',
+  warn: '#6F452F',
 } as const;
 
 const SAFE_X = 64;
@@ -24,11 +26,6 @@ const BAR_CENTER = 330;
 const BAR_HALF_WIDTH = 150;
 const BAR_HEIGHT = 34;
 const COMPARISON_GAP = 24;
-
-const SHARE_FRAMES: Record<keyof typeof CARD_SIZES, string> = {
-  standard: '/generated/ui/share-frame-standard.webp',
-  story: '/generated/ui/share-frame-story.webp',
-};
 
 const ARTWORK_SLOTS: Record<keyof typeof CARD_SIZES, {
   x: number;
@@ -100,7 +97,7 @@ export async function loadCardAssets(
   size: keyof typeof CARD_SIZES,
 ): Promise<CardAssets> {
   const [frame, artwork] = await Promise.allSettled([
-    loadImage(SHARE_FRAMES[size]),
+    loadImage(UI_ASSETS.shareFrames[size]),
     loadImage(ARTWORKS[resultId].src),
   ]);
   const assets: CardAssets = {};
@@ -166,15 +163,16 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
   ctx.fillRect(0, 0, w, h);
   if (assets.frame !== undefined) {
     ctx.drawImage(assets.frame, 0, 0, w, h);
+  } else {
+    ctx.fillStyle = colors.paper;
+    ctx.fillRect(40, 40, w - 80, h - 80);
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
   }
   if (assets.artwork !== undefined) {
     const slot = ARTWORK_SLOTS[opts.size];
     ctx.drawImage(assets.artwork, slot.x, slot.y, slot.w, slot.h);
-  }
-  if (assets.frame === undefined) {
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 8;
-    ctx.strokeRect(24, 24, w - 48, h - 48);
   }
 
   ctx.fillStyle = colors.ink;
