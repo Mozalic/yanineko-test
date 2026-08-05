@@ -1,3 +1,4 @@
+import { ARTWORKS } from '../artwork';
 import { compatibility } from '../core/compare';
 import { DIMS, type Outcome, type ResultId } from '../core/types';
 import { t, type Locale } from '../i18n';
@@ -17,9 +18,28 @@ const COLORS = {
 
 const SAFE_X = 64;
 const SAFE_WIDTH = CARD_SIZES.standard.w - SAFE_X * 2;
-const BAR_CENTER = CARD_SIZES.standard.w / 2;
-const BAR_HALF_WIDTH = 200;
+const COPY_CENTER = 320;
+const COPY_WIDTH = 440;
+const BAR_CENTER = 330;
+const BAR_HALF_WIDTH = 150;
 const BAR_HEIGHT = 34;
+
+const SHARE_FRAMES: Record<keyof typeof CARD_SIZES, string> = {
+  standard: '/generated/ui/share-frame-standard.webp',
+  story: '/generated/ui/share-frame-story.webp',
+};
+
+const ARTWORK_SLOTS: Record<keyof typeof CARD_SIZES, {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}> = {
+  standard: { x: 600, y: 230, w: 300, h: 400 },
+  story: { x: 600, y: 260, w: 300, h: 400 },
+};
+
+const successfulImageLoads = new Map<string, Promise<HTMLImageElement>>();
 
 export interface Card2D {
   fillStyle: CanvasRenderingContext2D['fillStyle'];
@@ -27,6 +47,13 @@ export interface Card2D {
   font: string;
   textAlign: CanvasTextAlign;
   lineWidth: number;
+  drawImage(
+    image: CanvasImageSource,
+    dx: number,
+    dy: number,
+    dWidth: number,
+    dHeight: number,
+  ): void;
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   fillText(text: string, x: number, y: number): void;
@@ -39,6 +66,45 @@ export interface CardOpts {
   outcome: Outcome;
   url: string;
   compareWith?: ResultId;
+}
+
+export type CardAssets = {
+  frame?: CanvasImageSource;
+  artwork?: CanvasImageSource;
+};
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  const cached = successfulImageLoads.get(src);
+  if (cached !== undefined) return cached;
+
+  const pending = new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Unable to load card asset: ${src}`));
+    image.src = src;
+  }).catch((error: unknown) => {
+    successfulImageLoads.delete(src);
+    throw error;
+  });
+
+  successfulImageLoads.set(src, pending);
+  return pending;
+}
+
+export async function loadCardAssets(
+  resultId: Outcome['resultId'],
+  size: keyof typeof CARD_SIZES,
+): Promise<CardAssets> {
+  const [frame, artwork] = await Promise.allSettled([
+    loadImage(SHARE_FRAMES[size]),
+    loadImage(ARTWORKS[resultId].src),
+  ]);
+  const assets: CardAssets = {};
+
+  if (frame.status === 'fulfilled') assets.frame = frame.value;
+  if (artwork.status === 'fulfilled') assets.artwork = artwork.value;
+
+  return assets;
 }
 
 function wrappedLines(ctx: Card2D, text: string, maxWidth: number): string[] {
@@ -79,15 +145,24 @@ function signedValue(value: number): string {
   return value > 0 ? `+${value}` : String(value);
 }
 
-export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
+export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): void {
   const { w, h } = CARD_SIZES[opts.size];
   const colors = COLORS;
 
   ctx.fillStyle = colors.bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = colors.ink;
-  ctx.lineWidth = 8;
-  ctx.strokeRect(24, 24, w - 48, h - 48);
+  if (assets.frame !== undefined) {
+    ctx.drawImage(assets.frame, 0, 0, w, h);
+  }
+  if (assets.artwork !== undefined) {
+    const slot = ARTWORK_SLOTS[opts.size];
+    ctx.drawImage(assets.artwork, slot.x, slot.y, slot.w, slot.h);
+  }
+  if (assets.frame === undefined) {
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+  }
 
   ctx.fillStyle = colors.ink;
   ctx.textAlign = 'center';
@@ -95,9 +170,9 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
   const afterTitle = drawWrappedText(
     ctx,
     t(opts.locale, `result.${opts.outcome.resultId}.title`),
-    w / 2,
+    COPY_CENTER,
     140,
-    SAFE_WIDTH,
+    COPY_WIDTH,
     74,
   );
 
@@ -105,9 +180,9 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
   drawWrappedText(
     ctx,
     t(opts.locale, `result.${opts.outcome.resultId}.short`),
-    w / 2,
+    COPY_CENTER,
     afterTitle + 10,
-    SAFE_WIDTH,
+    COPY_WIDTH,
     46,
   );
 
@@ -118,7 +193,7 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'left';
     ctx.font = '30px ui-monospace, monospace';
-    ctx.fillText(`${dimension} ${signedValue(value)}`, 112, y + 28);
+    ctx.fillText(`${dimension} ${signedValue(value)}`, 72, y + 28);
 
     ctx.strokeStyle = colors.ink;
     ctx.lineWidth = 4;
@@ -186,19 +261,41 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
   });
 }
 
-export function downloadCard(canvas: HTMLCanvasElement, filename: string): void {
-  canvas.toBlob((blob) => {
-    if (blob === null) return;
+export function downloadCard(canvas: HTMLCanvasElement, filename: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob === null) {
+        reject(new Error('Unable to encode share card'));
+        return;
+      }
 
-    const objectUrl = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = filename;
+      let objectUrl: string | undefined;
+      let failed = false;
+      let failure: unknown;
+      try {
+        objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = objectUrl;
+        anchor.download = filename;
+        anchor.click();
+      } catch (error) {
+        failed = true;
+        failure = error;
+      }
 
-    try {
-      anchor.click();
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  }, 'image/png');
+      if (objectUrl !== undefined) {
+        try {
+          URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          if (!failed) {
+            failed = true;
+            failure = error;
+          }
+        }
+      }
+
+      if (failed) reject(failure);
+      else resolve();
+    }, 'image/png');
+  });
 }

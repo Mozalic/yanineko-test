@@ -2,18 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { compatibility } from '../core/compare';
 import { scoreQuiz } from '../core/score';
-import type { Outcome } from '../core/types';
+import { RESULT_IDS, type Outcome } from '../core/types';
 import { LOCALES, t } from '../i18n';
+import { ARTWORKS } from '../artwork';
 import {
   CARD_SIZES,
   downloadCard,
   drawShareCard,
+  loadCardAssets,
   type Card2D,
+  type CardOpts,
 } from './card';
 
 type DrawCall = {
-  fn: 'fillRect' | 'strokeRect' | 'fillText';
-  args: readonly (number | string)[];
+  fn: 'drawImage' | 'fillRect' | 'strokeRect' | 'fillText';
+  args: readonly (CanvasImageSource | number | string)[];
   fillStyle: Card2D['fillStyle'];
   strokeStyle: Card2D['strokeStyle'];
   font: string;
@@ -28,6 +31,16 @@ function fakeContext() {
     font: '',
     textAlign: 'left',
     lineWidth: 1,
+    drawImage(image, dx, dy, dWidth, dHeight) {
+      calls.push({
+        fn: 'drawImage',
+        args: [image, dx, dy, dWidth, dHeight],
+        fillStyle: context.fillStyle,
+        strokeStyle: context.strokeStyle,
+        font: context.font,
+        textAlign: context.textAlign,
+      });
+    },
     fillRect(x, y, width, height) {
       calls.push({
         fn: 'fillRect',
@@ -78,6 +91,12 @@ const NORMAL_OUTCOME = scoreQuiz(
   NORMAL_TIME,
 );
 const HIDDEN_OUTCOME = scoreQuiz(Array<number>(12).fill(0), NORMAL_TIME);
+const ALL_OUTCOME_IDS: Outcome['resultId'][] = [
+  ...RESULT_IDS,
+  'noSmokingDay',
+  'rentPaid',
+  'repeater',
+];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -97,6 +116,54 @@ describe('CARD_SIZES', () => {
 });
 
 describe('drawShareCard', () => {
+  it('accepts options without a theme and draws frame then artwork before localized content', () => {
+    const { calls, context } = fakeContext();
+    const frame = { id: 'standard-frame' } as unknown as CanvasImageSource;
+    const artwork = { id: 'aru-artwork' } as unknown as CanvasImageSource;
+    const options: CardOpts = {
+      size: 'standard',
+      locale: 'zh-CN',
+      outcome: NORMAL_OUTCOME,
+      url: 'https://example.test/zh-CN/',
+    };
+
+    drawShareCard(context, options, { frame, artwork });
+
+    const imageCalls = calls.filter((call) => call.fn === 'drawImage');
+    expect(imageCalls.map((call) => call.args)).toEqual([
+      [frame, 0, 0, 1080, 1440],
+      [artwork, 600, 230, 300, 400],
+    ]);
+    const firstTextIndex = calls.findIndex((call) => call.fn === 'fillText');
+    expect(calls.indexOf(imageCalls[1])).toBeLessThan(firstTextIndex);
+    expect(drawnText(calls).join('')).toContain(
+      t('zh-CN', `result.${NORMAL_OUTCOME.resultId}.title`),
+    );
+  });
+
+  it('draws a complete readable fallback when every image is missing', () => {
+    const { calls, context } = fakeContext();
+    const url = 'https://example.test/en/';
+
+    drawShareCard(context, {
+      size: 'story',
+      locale: 'en',
+      outcome: NORMAL_OUTCOME,
+      url,
+    }, {});
+
+    expect(calls.some((call) => call.fn === 'drawImage')).toBe(false);
+    const text = drawnText(calls).join('');
+    expect(text).toContain(t('en', `result.${NORMAL_OUTCOME.resultId}.title`));
+    expect(text).toContain(t('en', `result.${NORMAL_OUTCOME.resultId}.short`));
+    expect(text).toContain('D 0');
+    expect(text).toContain('O -1');
+    expect(text).toContain(url);
+    expect(text).toContain(t('en', 'app.disclaimer.age'));
+    expect(text).toContain(t('en', 'app.disclaimer.health'));
+    expect(text).toContain(t('en', 'app.disclaimer.fan'));
+  });
+
   it('draws a standard sticky card with localized result, URL and all disclosures', () => {
     const { calls, context } = fakeContext();
     const url = 'https://example.test/zh-CN/';
@@ -106,7 +173,7 @@ describe('drawShareCard', () => {
       locale: 'zh-CN',
       outcome: NORMAL_OUTCOME,
       url,
-    });
+    }, {});
 
     expect(calls[0]).toMatchObject({
       fn: 'fillRect',
@@ -136,7 +203,7 @@ describe('drawShareCard', () => {
       locale: 'ja-JP',
       outcome: HIDDEN_OUTCOME,
       url: 'https://example.test/ja-JP/',
-    });
+    }, {});
 
     expect(calls[0]).toMatchObject({
       fn: 'fillRect',
@@ -153,25 +220,77 @@ describe('drawShareCard', () => {
   });
 
   it('wraps every locale inside the inset safe area', () => {
-    for (const locale of LOCALES) {
-      const { calls, context } = fakeContext();
+    const frame = { id: 'frame' } as unknown as CanvasImageSource;
+    const artwork = { id: 'artwork' } as unknown as CanvasImageSource;
 
-      drawShareCard(context, {
-        size: 'standard',
-        locale,
-        outcome: NORMAL_OUTCOME,
-        url: `https://example.test/${locale}/a-very-long-share-address`,
-      });
+    for (const size of ['standard', 'story'] as const) {
+      const { h } = CARD_SIZES[size];
+      const artworkTop = size === 'standard' ? 230 : 260;
+      const artworkBounds = {
+        left: 600,
+        top: artworkTop,
+        right: 900,
+        bottom: artworkTop + 400,
+      };
 
-      const textCalls = calls.filter((call) => call.fn === 'fillText');
-      expect(textCalls.length).toBeGreaterThanOrEqual(12);
-      for (const call of textCalls) {
-        const [text, x, y] = call.args;
-        expect(Number(x)).toBeGreaterThanOrEqual(64);
-        expect(Number(x)).toBeLessThanOrEqual(1016);
-        expect(Number(y)).toBeGreaterThanOrEqual(64);
-        expect(Number(y)).toBeLessThanOrEqual(1376);
-        expect(context.measureText(String(text)).width).toBeLessThanOrEqual(952);
+      for (const locale of LOCALES) {
+        for (const resultId of ALL_OUTCOME_IDS) {
+          for (const assets of [{ frame }, { artwork }, { frame, artwork }, {}]) {
+            const { calls, context } = fakeContext();
+            const outcome: Outcome = { ...NORMAL_OUTCOME, resultId };
+
+            drawShareCard(context, {
+              size,
+              locale,
+              outcome,
+              url: `https://example.test/${locale}/a-very-long-share-address`,
+            }, assets);
+
+            const textCalls = calls.filter((call) => call.fn === 'fillText');
+            expect(textCalls.length).toBeGreaterThanOrEqual(12);
+            for (const call of textCalls) {
+              const [text, rawX, rawY] = call.args;
+              const x = Number(rawX);
+              const baseline = Number(rawY);
+              const width = context.measureText(String(text)).width;
+              const fontSize = Number(/(\d+)px/.exec(call.font)?.[1] ?? 0);
+              const left = call.textAlign === 'center' ? x - width / 2 : x;
+              const right = call.textAlign === 'center' ? x + width / 2 : x + width;
+              const top = baseline - fontSize;
+
+              expect(left).toBeGreaterThanOrEqual(64);
+              expect(right).toBeLessThanOrEqual(1016);
+              expect(top).toBeGreaterThanOrEqual(64);
+              expect(baseline).toBeLessThanOrEqual(h - 64);
+
+              const overlapsArtworkVertically = (
+                top < artworkBounds.bottom && baseline > artworkBounds.top
+              );
+              if (assets.artwork !== undefined && overlapsArtworkVertically) {
+                expect(right).toBeLessThanOrEqual(540);
+              }
+            }
+
+            const artworkCall = calls.find((call) => (
+              call.fn === 'drawImage' && call.args[0] === artwork
+            ));
+            if (assets.artwork !== undefined) {
+              expect(artworkCall?.args).toEqual([
+                artwork,
+                artworkBounds.left,
+                artworkBounds.top,
+                300,
+                400,
+              ]);
+              expect(artworkBounds.left).toBeGreaterThanOrEqual(96);
+              expect(artworkBounds.top).toBeGreaterThanOrEqual(220);
+              expect(artworkBounds.right).toBeLessThanOrEqual(900);
+              expect(artworkBounds.bottom).toBeLessThanOrEqual(h - 96);
+            } else {
+              expect(artworkCall).toBeUndefined();
+            }
+          }
+        }
       }
     }
   });
@@ -184,7 +303,7 @@ describe('drawShareCard', () => {
       locale: 'en',
       outcome: NORMAL_OUTCOME,
       url: 'x'.repeat(240),
-    });
+    }, {});
 
     const textCalls = calls.filter((call) => call.fn === 'fillText');
     const urlCalls = textCalls.filter((call) => /^x+$/.test(String(call.args[0])));
@@ -210,7 +329,7 @@ describe('drawShareCard', () => {
       locale: 'en',
       outcome,
       url: 'https://example.test/en/',
-    });
+    }, {});
 
     const labels = drawnText(calls).filter((text) => /^[DFECBO] [-+]?\d$/.test(text));
     expect(labels).toEqual(['D -2', 'F -1', 'E 0', 'C +1', 'B +2', 'O 0']);
@@ -219,10 +338,10 @@ describe('drawShareCard', () => {
       (call) => call.fn === 'fillRect' && call.fillStyle === '#E7DD53',
     );
     expect(accentBars.map((call) => call.args.slice(0, 4))).toEqual([
-      [340, 448, 200, 34],
-      [440, 538, 100, 34],
-      [540, 718, 100, 34],
-      [540, 808, 200, 34],
+      [180, 448, 150, 34],
+      [255, 538, 75, 34],
+      [330, 718, 75, 34],
+      [330, 808, 150, 34],
     ]);
   });
 
@@ -234,7 +353,7 @@ describe('drawShareCard', () => {
       outcome: NORMAL_OUTCOME,
       url: 'https://example.test/en/',
       compareWith: 'yani',
-    });
+    }, {});
     expect(drawnText(normal.calls).join('')).toContain(
       `${compatibility(NORMAL_OUTCOME.first, 'yani')}%`,
     );
@@ -246,7 +365,7 @@ describe('drawShareCard', () => {
       outcome: HIDDEN_OUTCOME,
       url: 'https://example.test/en/',
       compareWith: HIDDEN_OUTCOME.first,
-    });
+    }, {});
     expect(drawnText(hidden.calls).join('')).toContain('100%');
 
     const plain = fakeContext();
@@ -255,7 +374,7 @@ describe('drawShareCard', () => {
       locale: 'en',
       outcome: NORMAL_OUTCOME,
       url: 'https://example.test/en/',
-    });
+    }, {});
     expect(drawnText(plain.calls).some((text) => /\d+%/.test(text))).toBe(false);
   });
 
@@ -270,15 +389,74 @@ describe('drawShareCard', () => {
       compareWith: 'landlord' as const,
     };
 
-    drawShareCard(first.context, options);
-    drawShareCard(second.context, options);
+    drawShareCard(first.context, options, {});
+    drawShareCard(second.context, options, {});
 
     expect(second.calls).toEqual(first.calls);
   });
 });
 
+describe('loadCardAssets', () => {
+  it('loads the explicit frame for the requested size and the Task 3 result artwork', async () => {
+    const requestedSources: string[] = [];
+
+    class SuccessfulImage {
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+
+      set src(value: string) {
+        requestedSources.push(value);
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+
+    vi.stubGlobal('Image', SuccessfulImage);
+
+    const assets = await loadCardAssets('aru', 'story');
+
+    expect(requestedSources).toEqual([
+      '/generated/ui/share-frame-story.webp',
+      ARTWORKS.aru.src,
+    ]);
+    expect(assets.frame).toBeInstanceOf(SuccessfulImage);
+    expect(assets.artwork).toBeInstanceOf(SuccessfulImage);
+  });
+
+  it('keeps successful items cached while retrying only an item that failed', async () => {
+    const attempts = new Map<string, number>();
+    const framePath = '/generated/ui/share-frame-standard.webp';
+
+    class RetryableImage {
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+
+      set src(value: string) {
+        const attempt = (attempts.get(value) ?? 0) + 1;
+        attempts.set(value, attempt);
+        queueMicrotask(() => {
+          if (value === framePath && attempt === 1) this.onerror?.();
+          else this.onload?.();
+        });
+      }
+    }
+
+    vi.stubGlobal('Image', RetryableImage);
+
+    const first = await loadCardAssets('yani', 'standard');
+    const second = await loadCardAssets('yani', 'standard');
+
+    expect(first).toEqual({ artwork: expect.any(RetryableImage) });
+    expect(second).toEqual({
+      frame: expect.any(RetryableImage),
+      artwork: first.artwork,
+    });
+    expect(attempts.get(framePath)).toBe(2);
+    expect(attempts.get(ARTWORKS.yani.src)).toBe(1);
+  });
+});
+
 describe('downloadCard', () => {
-  it('downloads one PNG and revokes the created object URL', () => {
+  it('downloads one PNG and revokes the created object URL', async () => {
     const blob = new Blob(['png'], { type: 'image/png' });
     const canvas = document.createElement('canvas');
     const toBlob = vi.spyOn(canvas, 'toBlob').mockImplementation((callback, type) => {
@@ -299,7 +477,7 @@ describe('downloadCard', () => {
       clickedAnchors.push(this);
     });
 
-    downloadCard(canvas, 'yanineko-aru-standard.png');
+    await downloadCard(canvas, 'yanineko-aru-standard.png');
 
     expect(toBlob).toHaveBeenCalledOnce();
     expect(createObjectURL).toHaveBeenCalledWith(blob);
@@ -311,7 +489,7 @@ describe('downloadCard', () => {
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:yanineko-card');
   });
 
-  it('does nothing when canvas encoding returns a null blob', () => {
+  it('rejects when canvas encoding returns a null blob', async () => {
     const canvas = document.createElement('canvas');
     vi.spyOn(canvas, 'toBlob').mockImplementation((callback) => callback(null));
     const createObjectURL = vi.fn();
@@ -323,13 +501,15 @@ describe('downloadCard', () => {
     });
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    expect(() => downloadCard(canvas, 'unused.png')).not.toThrow();
+    await expect(downloadCard(canvas, 'unused.png')).rejects.toThrow(
+      'Unable to encode share card',
+    );
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(click).not.toHaveBeenCalled();
     expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 
-  it('still revokes the object URL when the synthetic anchor click throws', () => {
+  it('still revokes the object URL when the synthetic anchor click throws', async () => {
     const blob = new Blob(['png'], { type: 'image/png' });
     const canvas = document.createElement('canvas');
     vi.spyOn(canvas, 'toBlob').mockImplementation((callback) => callback(blob));
@@ -343,7 +523,27 @@ describe('downloadCard', () => {
       throw new Error('synthetic click failure');
     });
 
-    expect(() => downloadCard(canvas, 'throwing.png')).toThrow('synthetic click failure');
+    await expect(downloadCard(canvas, 'throwing.png')).rejects.toThrow(
+      'synthetic click failure',
+    );
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:throwing-card');
+  });
+
+  it('rejects instead of leaking an uncaught error when object URL cleanup fails', async () => {
+    const blob = new Blob(['png'], { type: 'image/png' });
+    const canvas = document.createElement('canvas');
+    vi.spyOn(canvas, 'toBlob').mockImplementation((callback) => callback(blob));
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: () => 'blob:cleanup-failure',
+      revokeObjectURL: () => {
+        throw new Error('synthetic revoke failure');
+      },
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await expect(downloadCard(canvas, 'cleanup-failure.png')).rejects.toThrow(
+      'synthetic revoke failure',
+    );
   });
 });

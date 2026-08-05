@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '../App';
@@ -6,7 +6,13 @@ import { ARTWORKS } from '../artwork';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
 import { t } from '../i18n';
-import { CARD_SIZES, downloadCard, drawShareCard } from '../share/card';
+import {
+  CARD_SIZES,
+  downloadCard,
+  drawShareCard,
+  loadCardAssets,
+  type CardAssets,
+} from '../share/card';
 import { buildInviteUrl, buildShareText } from '../share/text';
 import { useQuizStore } from '../store/quizStore';
 import { fmt } from '../utils/format';
@@ -31,10 +37,17 @@ export function ResultPage() {
   const [params] = useSearchParams();
   const outcome = useQuizStore((state) => state.outcome);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const downloadLock = useRef(false);
+  const mounted = useRef(true);
   const quizPath = `/${locale}/quiz${search}`;
 
   useEffect(() => {
+    mounted.current = true;
     useQuizStore.getState().hydrateResult();
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   if (!outcome) {
@@ -57,13 +70,14 @@ export function ResultPage() {
   const resultArtwork = ARTWORKS[outcome.resultId];
 
   const copyText = async (text: string) => {
+    if (!mounted.current) return;
     setCopied(false);
     const clipboard = navigator.clipboard;
     if (typeof clipboard?.writeText !== 'function') return;
 
     try {
       await clipboard.writeText(text);
-      setCopied(true);
+      if (mounted.current) setCopied(true);
     } catch {
       // Clipboard denial is a recoverable browser limitation.
     }
@@ -83,22 +97,41 @@ export function ResultPage() {
     await copyText(shareText);
   };
 
-  const download = (size: 'standard' | 'story') => {
-    const { w, h } = CARD_SIZES[size];
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const context = canvas.getContext('2d');
-    if (context === null) return;
+  const download = async (size: 'standard' | 'story') => {
+    if (downloadLock.current) return;
+    downloadLock.current = true;
+    setDownloading(true);
 
-    drawShareCard(context, {
-      size,
-      locale,
-      outcome,
-      url: shareUrl,
-      compareWith: inviter ?? undefined,
-    });
-    downloadCard(canvas, `yanineko-${outcome.resultId}-${size}.png`);
+    const { w, h } = CARD_SIZES[size];
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const context = canvas.getContext('2d');
+      if (context === null) return;
+
+      let assets: CardAssets = {};
+      try {
+        assets = await loadCardAssets(outcome.resultId, size);
+      } catch {
+        // Unexpected loader failures still fall back to the complete text card.
+      }
+      if (!mounted.current) return;
+
+      drawShareCard(context, {
+        size,
+        locale,
+        outcome,
+        url: shareUrl,
+        compareWith: inviter ?? undefined,
+      }, assets);
+      await downloadCard(canvas, `yanineko-${outcome.resultId}-${size}.png`);
+    } catch {
+      // Download failures leave the rest of the result actions available.
+    } finally {
+      downloadLock.current = false;
+      if (mounted.current) setDownloading(false);
+    }
   };
 
   return (
@@ -173,10 +206,22 @@ export function ResultPage() {
               <button type="button" data-action="primary" onClick={share}>
                 {t(locale, 'share.copy')}
               </button>
-              <button type="button" data-action="primary" onClick={() => download('standard')}>
+              <button
+                type="button"
+                data-action="primary"
+                disabled={downloading}
+                aria-busy={downloading || undefined}
+                onClick={() => void download('standard')}
+              >
                 {t(locale, 'share.download')} 3:4
               </button>
-              <button type="button" data-action="primary" onClick={() => download('story')}>
+              <button
+                type="button"
+                data-action="primary"
+                disabled={downloading}
+                aria-busy={downloading || undefined}
+                onClick={() => void download('story')}
+              >
                 {t(locale, 'share.download')} 9:16
               </button>
             </div>

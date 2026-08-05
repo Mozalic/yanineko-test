@@ -1,6 +1,15 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const cardMocks = vi.hoisted(() => ({
+  loadCardAssets: vi.fn(),
+}));
+
+vi.mock('../share/card', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../share/card')>();
+  return { ...actual, loadCardAssets: cardMocks.loadCardAssets };
+});
 
 import App from '../App';
 import { scoreQuiz } from '../core/score';
@@ -40,7 +49,7 @@ const ORIGINAL_REVOKE_OBJECT_URL = Object.getOwnPropertyDescriptor(URL, 'revokeO
 type PaintStyle = string | CanvasGradient | CanvasPattern;
 
 interface CanvasCall {
-  fn: 'fillRect' | 'strokeRect' | 'fillText';
+  fn: 'drawImage' | 'fillRect' | 'strokeRect' | 'fillText';
   args: readonly unknown[];
   fillStyle: PaintStyle;
   strokeStyle: PaintStyle;
@@ -53,6 +62,13 @@ interface FakeCanvasContext {
   font: string;
   textAlign: CanvasTextAlign;
   lineWidth: number;
+  drawImage: (
+    image: CanvasImageSource,
+    dx: number,
+    dy: number,
+    dWidth: number,
+    dHeight: number,
+  ) => void;
   fillRect: (x: number, y: number, w: number, h: number) => void;
   strokeRect: (x: number, y: number, w: number, h: number) => void;
   fillText: (text: string, x: number, y: number) => void;
@@ -121,6 +137,14 @@ function fakeCanvasContext(): FakeCanvasContext {
     font: '',
     textAlign: 'start',
     lineWidth: 1,
+    drawImage(image, dx, dy, dWidth, dHeight) {
+      context.calls.push({
+        fn: 'drawImage',
+        args: [image, dx, dy, dWidth, dHeight],
+        fillStyle: context.fillStyle,
+        strokeStyle: context.strokeStyle,
+      });
+    },
     fillRect(x, y, w, h) {
       context.calls.push({
         fn: 'fillRect',
@@ -249,6 +273,8 @@ beforeEach(() => {
   installShare(undefined);
   installClipboard(vi.fn().mockRejectedValue(new Error('clipboard unavailable')));
   installCanvasDom();
+  cardMocks.loadCardAssets.mockReset();
+  cardMocks.loadCardAssets.mockResolvedValue({});
 });
 
 afterEach(() => {
@@ -452,6 +478,29 @@ describe('ResultPage share actions', () => {
     expect(await screen.findByText('Copied')).toBeInTheDocument();
   });
 
+  it('does not enter the clipboard fallback when native share rejects after unmount', async () => {
+    let rejectShare: ((reason?: unknown) => void) | undefined;
+    const share = vi.fn(() => new Promise<void>((_resolve, reject) => {
+      rejectShare = reject;
+    }));
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    installShare(share);
+    installClipboard(writeText);
+    saveOutcome();
+    const view = renderResult('/en/result');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy text' }));
+    expect(share).toHaveBeenCalledOnce();
+    view.unmount();
+
+    await act(async () => {
+      rejectShare?.(new Error('share rejected after unmount'));
+      await Promise.resolve();
+    });
+
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
   it.each([
     [false, 'http://localhost:3000/zh-CN/?inv=aru'],
     [true, 'http://localhost:3000/zh-CN/?inv=landlord'],
@@ -518,6 +567,84 @@ describe('ResultPage share actions', () => {
       expect(revokedObjectUrls).toEqual(['blob:yanineko-card-1']);
     },
   );
+
+  it('locks both download formats while assets load and ignores a concurrent request', async () => {
+    let resolveAssets: ((assets: object) => void) | undefined;
+    cardMocks.loadCardAssets.mockReturnValueOnce(new Promise((resolve) => {
+      resolveAssets = resolve;
+    }));
+    saveOutcome();
+    renderResult('/zh-CN/result');
+    const standard = await screen.findByRole('button', { name: '下载结果图 3:4' });
+    const story = screen.getByRole('button', { name: '下载结果图 9:16' });
+
+    act(() => {
+      standard.click();
+      story.click();
+    });
+
+    expect(cardMocks.loadCardAssets).toHaveBeenCalledOnce();
+    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('aru', 'standard');
+    expect(standard).toBeDisabled();
+    expect(story).toBeDisabled();
+    expect(standard).toHaveAttribute('aria-busy', 'true');
+    expect(story).toHaveAttribute('aria-busy', 'true');
+
+    resolveAssets?.({});
+
+    await waitFor(() => expect(downloadClicks).toHaveLength(1));
+    expect(standard).toBeEnabled();
+    expect(story).toBeEnabled();
+    expect(standard).not.toHaveAttribute('aria-busy');
+    expect(story).not.toHaveAttribute('aria-busy');
+  });
+
+  it('falls back to a complete text card when the asset loader rejects', async () => {
+    const user = userEvent.setup();
+    cardMocks.loadCardAssets.mockRejectedValueOnce(new Error('images unavailable'));
+    saveOutcome();
+    renderResult('/en/result');
+
+    await user.click(await screen.findByRole('button', {
+      name: 'Download result card 3:4',
+    }));
+
+    await waitFor(() => expect(downloadClicks).toHaveLength(1));
+    expect(drawnText(renderedCanvases[0].context)).toContain('Still Buried in Empty Cans');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Fictional world with smoking');
+    expect(screen.getByRole('button', { name: 'Download result card 3:4' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download result card 9:16' })).toBeEnabled();
+  });
+
+  it('recovers from encoding failure without disabling copy, invite, or restart', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    installClipboard(writeText);
+    Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
+      configurable: true,
+      writable: true,
+      value(_callback: BlobCallback) {
+        _callback(null);
+      },
+    });
+    saveOutcome();
+    renderResult('/zh-CN/result?ref=keep');
+    const standard = await screen.findByRole('button', { name: '下载结果图 3:4' });
+
+    await user.click(standard);
+
+    await waitFor(() => expect(standard).toBeEnabled());
+    expect(screen.getByRole('button', { name: '下载结果图 9:16' })).toBeEnabled();
+    expect(downloadClicks).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: '复制文案' }));
+    await user.click(screen.getByRole('button', { name: '拉朋友一起摆烂' }));
+    expect(writeText).toHaveBeenCalledTimes(2);
+
+    await user.click(screen.getByRole('link', { name: '再测一次' }));
+    await waitFor(() => expect(window.location.pathname).toBe('/zh-CN/quiz'));
+    expect(window.location.search).toBe('?ref=keep');
+  });
 
   it('draws with the current locale, single palette, base URL and valid inviter', async () => {
     const user = userEvent.setup();
