@@ -263,6 +263,36 @@ afterEach(() => {
 });
 
 describe('ResultPage content and comparison', () => {
+  it('builds a localized resident dossier from the outcome artwork and plain-language dimensions', async () => {
+    saveOutcome();
+    const { container } = renderResult('/zh-CN/result');
+
+    expect(await screen.findByRole('img', { name: '酒猫坐在待整理杯罐旁的插画' }))
+      .toHaveAttribute('src', '/generated/artwork/aru.webp');
+    expect(screen.getByText('酒猫')).toBeVisible();
+    expect(screen.getByText('差一点就是「今天也在不下播」')).toBeVisible();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '生活打理0',
+      '投入程度0',
+      '表达方式1',
+      '照顾倾向0',
+      '边界反应-1',
+      '秩序偏好-1',
+    ]);
+
+    const primaryActions = screen.getByRole('group', { name: '分享与下载' });
+    expect(within(primaryActions).getByRole('button', { name: '复制文案' }))
+      .toHaveAttribute('data-action', 'primary');
+    expect(within(primaryActions).getAllByRole('button', { name: /下载结果图/ }))
+      .toHaveLength(2);
+    expect(screen.getByRole('button', { name: '拉朋友一起摆烂' }))
+      .toHaveAttribute('data-action', 'secondary');
+    expect(screen.getByRole('link', { name: '再测一次' }))
+      .toHaveAttribute('data-action', 'tertiary');
+    expect(container.querySelector('img[src="/generated/ui/decor-result.png"]'))
+      .toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('renders the normal title, body, why details, runner-up, low clarity and six dimensions', async () => {
     saveOutcome();
     renderResult('/zh-CN/result');
@@ -279,12 +309,12 @@ describe('ResultPage content and comparison', () => {
       .toBeInTheDocument();
     expect(screen.getByText('六维画像')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'D: 0',
-      'F: 0',
-      'E: 1',
-      'C: 0',
-      'B: -1',
-      'O: -1',
+      '生活打理0',
+      '投入程度0',
+      '表达方式1',
+      '照顾倾向0',
+      '边界反应-1',
+      '秩序偏好-1',
     ]);
   });
 
@@ -324,7 +354,7 @@ describe('ResultPage content and comparison', () => {
     await screen.findByRole('heading', { name: '今天也在杯子堆里' });
     expect(screen.queryByRole('region', { name: '公寓兼容度' })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('hacker');
-    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。'))
+    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 16 岁以上游玩。'))
       .toBeInTheDocument();
     expect(screen.getByText('吸烟与过量饮酒有害健康。本测试不询问你的真实烟酒使用情况。'))
       .toBeInTheDocument();

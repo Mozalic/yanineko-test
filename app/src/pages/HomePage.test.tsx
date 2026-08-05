@@ -1,0 +1,52 @@
+import { render, screen, within } from '@testing-library/react';
+import { beforeEach, expect, it } from 'vitest';
+
+import App from '../App';
+import { useQuizStore } from '../store/quizStore';
+import { saveDraft } from '../utils/storage';
+
+beforeEach(() => {
+  localStorage.clear();
+  useQuizStore.setState({
+    answers: Array<number | null>(12).fill(null),
+    index: 0,
+    outcome: null,
+  });
+  window.history.replaceState({}, '', '/zh-CN/');
+});
+
+it('presents the localized apartment dossier with artwork, facts and visible notices', async () => {
+  render(<App />);
+
+  expect(await screen.findByRole('img', { name: '廉价公寓走廊里的全员群像' }))
+    .toHaveAttribute('src', '/generated/artwork/home-ensemble.webp');
+  expect(screen.getByText('12 题')).toBeInTheDocument();
+  expect(screen.getByText('6 维')).toBeInTheDocument();
+  expect(screen.getByText('11 结局')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '开始测试' })).toBeVisible();
+
+  const languageNavigation = screen.getByRole('navigation', { name: 'language' });
+  expect(within(languageNavigation).getAllByRole('link')).toHaveLength(4);
+
+  const notices = screen.getByRole('contentinfo');
+  expect(within(notices).getByText(/建议 16 岁以上游玩/)).toBeVisible();
+  expect(within(notices).getByText(/吸烟与过量饮酒有害健康/)).toBeVisible();
+  expect(within(notices).getByText(/非官方同人娱乐测试/)).toBeVisible();
+});
+
+it('keeps the saved-draft continuation as the primary home action', async () => {
+  saveDraft({
+    schemaVersion: 1,
+    answers: [0, 1, null, null, null, null, null, null, null, null, null, null],
+    index: 2,
+    updatedAt: '2026-08-05T00:00:00.000Z',
+  });
+
+  render(<App />);
+
+  const actions = await screen.findByRole('group', { name: '测试操作' });
+  expect(within(actions).getByRole('link', { name: '继续上次' }))
+    .toHaveAttribute('data-action', 'primary');
+  expect(within(actions).getByRole('link', { name: '开始测试' }))
+    .toHaveAttribute('data-action', 'secondary');
+});

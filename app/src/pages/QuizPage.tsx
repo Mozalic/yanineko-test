@@ -39,41 +39,63 @@ export function QuizPage() {
   };
 
   return (
-    <main className="page-shell">
-      <section className="page-card quiz-card">
-        <p aria-live="polite">{progress}</p>
-        <progress aria-label={progress} value={answeredCount} max={QUESTIONS.length} />
+    <main className="page-shell quiz-page">
+      <div className="quiz-layout">
+        <aside className="quiz-progress-ticket" aria-label={t(locale, 'quiz.progressRegion')}>
+          <p aria-live="polite">{progress}</p>
+          <progress aria-label={progress} value={answeredCount} max={QUESTIONS.length} />
+          <span className="progress-count">{answeredCount} / {QUESTIONS.length}</span>
+          <img
+            className="scene-decor quiz-decor"
+            src="/generated/ui/decor-quiz.png"
+            alt=""
+            aria-hidden="true"
+          />
+        </aside>
 
-        <fieldset>
-          <legend>{t(locale, `q.${question.id}.text`)}</legend>
-          {OPTION_KEYS.map((optionKey, optionIndex) => (
-            <label className="option" key={optionKey}>
-              <input
-                type="radio"
-                name={question.id}
-                checked={answers[index] === optionIndex}
-                onChange={() => answer(optionIndex)}
-              />
-              {t(locale, `q.${question.id}.${optionKey}`)}
-            </label>
-          ))}
-        </fieldset>
+        <section className="page-card paper-sheet quiz-card">
+          <fieldset>
+            <legend>{t(locale, `q.${question.id}.text`)}</legend>
+            <div className="option-list">
+              {OPTION_KEYS.map((optionKey, optionIndex) => {
+                const selected = answers[index] === optionIndex;
+                return (
+                  <label className="option" key={optionKey}>
+                    <input
+                      type="radio"
+                      name={question.id}
+                      checked={selected}
+                      onChange={() => answer(optionIndex)}
+                    />
+                    <span className="option-mark" aria-hidden="true">
+                      {optionKey.toUpperCase()}
+                    </span>
+                    <span className="option-copy">{t(locale, `q.${question.id}.${optionKey}`)}</span>
+                    {selected && (
+                      <span className="selection-stamp">✓ {t(locale, 'quiz.selected')}</span>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
 
-        <div className="page-actions">
-          <button type="button" onClick={prev} disabled={index === 0}>
-            {t(locale, 'quiz.prev')}
-          </button>
-          {isLast ? (
-            <button type="button" onClick={finish} disabled={!allAnswered}>
-              {t(locale, 'quiz.finish')}
+          <div className="page-actions quiz-actions">
+            <button type="button" onClick={prev} disabled={index === 0}>
+              {t(locale, 'quiz.prev')}
             </button>
-          ) : (
-            <button type="button" onClick={next} disabled={answers[index] === null}>
-              {t(locale, 'quiz.next')}
-            </button>
-          )}
-        </div>
-      </section>
+            {isLast ? (
+              <button type="button" onClick={finish} disabled={!allAnswered}>
+                {t(locale, 'quiz.finish')}
+              </button>
+            ) : (
+              <button type="button" onClick={next} disabled={answers[index] === null}>
+                {t(locale, 'quiz.next')}
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

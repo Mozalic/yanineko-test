@@ -1,24 +1,51 @@
 :root {
-  --bg: #FFF4B3;          /* 便签黄 */
-  --bg-alt: #F3EEDC;
-  --ink: #171A16;         /* 圆珠笔黑 */
-  --accent: #E7DD53;      /* 烟草黄：行动/进度/盖章 */
-  --selected: #B9D7C7;    /* 薄荷灰绿：选中态 */
-  --warn: #9B4B36;        /* 锈红 */
-  --card-radius: 4px;
-  --stamp-content: '✓';
+  --paper: #f3eedc;
+  --ink: #171a16;
+  --accent: #e7dd53;
+  --selected: #b9d7c7;
+  --warn: #9b4b36;
+  --bg: var(--paper);
+  --bg-alt: var(--paper);
+  --card-radius: 2px;
 }
 
-/* 全局交互约束 */
-button, label.option { min-width: 44px; min-height: 44px; }
+button,
+.page-actions > a,
+.result-actions > a,
+label.option,
+.locale-links > a,
+summary {
+  min-height: 44px;
+}
+
+button,
+.page-actions > a,
+.result-actions > a,
+.locale-links > a {
+  min-width: 44px;
+}
+
 :focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
 
-/* 选中态：颜色 + 粗边 + 盖章，不只靠颜色 */
-label.option { display: block; border: 2px solid var(--ink); background: var(--bg-alt);
-  padding: 12px; margin: 8px 0; cursor: pointer; border-radius: var(--card-radius); }
-label.option:has(input:checked) { background: var(--selected); border-width: 4px; }
-label.option:has(input:checked)::after { content: var(--stamp-content);
-  color: var(--warn); font-weight: bold; float: right; }
+label.option {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+label.option:has(input:checked) {
+  background: var(--selected);
+  border-width: 4px;
+}
+
+label.option:has(input:focus-visible) {
+  outline: 3px solid var(--warn);
+  outline-offset: 2px;
+}
+
+.selection-stamp {
+  color: var(--ink);
+  font-weight: 900;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: opacity 0.15s !important; }

@@ -24,7 +24,7 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': '続きから',
     'app.restart': 'もう一回',
     'app.disclaimer.age':
-      'タバコ・酒・下品なネタを含むフィクションです。18歳以上推奨。',
+      'タバコ・酒・下品なネタを含むフィクションです。16歳以上推奨。',
     'app.disclaimer.health':
       '喫煙と過度の飲酒は健康に害を及ぼします。実際の使用状況は質問しません。',
     'app.disclaimer.fan':
@@ -67,7 +67,7 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': 'Continue',
     'app.restart': 'Retake',
     'app.disclaimer.age':
-      'Fictional world with smoking, drinking and crude jokes. 18+ recommended.',
+      'Fictional world with smoking, drinking and crude jokes. 16+ recommended.',
     'app.disclaimer.health':
       'Smoking and excessive drinking harm your health. We never ask about your real habits.',
     'app.disclaimer.fan':
@@ -110,9 +110,9 @@ function placeholderNames(value: string): string[] {
 }
 
 describe('locale completeness', () => {
-  it('has exactly the same 155 message IDs in every locale', () => {
+  it('has exactly the same 160 message IDs in every locale', () => {
     const base = Object.keys(MESSAGES['zh-CN']).sort();
-    expect(base).toHaveLength(155);
+    expect(base).toHaveLength(160);
 
     for (const locale of LOCALES) {
       expect(Object.keys(MESSAGES[locale]).sort(), locale).toEqual(base);
