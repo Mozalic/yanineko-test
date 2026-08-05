@@ -2,15 +2,29 @@
 
 所有文件状态均为“内部研究参考，不可进入发布包”。
 
-| 本地文件 | 原始 URL | 字节 | SHA-256 |
-| --- | --- | ---: | --- |
-| bird-endings/assets/base.css | https://bird-endings.umiko.moe/_next/static/chunks/00g2ytnhn_136.css | 688 | 7f8022fae799d131253ec8a922350caea8a715548085e7fa8dea842e79a631c1 |
-| bird-endings/assets/page.css | https://bird-endings.umiko.moe/_next/static/chunks/1rw8hugwx6-82.css | 11102 | f86062df25a95c72419f875ef070fd8f7da266d5e1bf4060abf7df1e11ce9106 |
-| bird-endings/assets/ending-example-myna.png | https://bird-endings.umiko.moe/endings/023.png | 897103 | 52c386b53e751ec3b5f8c53724e21fcdfaad8f5fbfe277b8ff6adb489955497c |
-| yanineko/assets/official-logo.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/logo.webp | 12778 | 7b705104ac4fce3e6c963fa949c8170b478fc8908112f7182c51e43feda417b3 |
-| yanineko/assets/official-key-visual.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/kv01.webp | 146654 | 52cb27ee536d9d0b3bba94d67b4998f6afde1f5dbe25034b15501c4cfde7d2a8 |
-| yanineko/assets/official-yanineko-character.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic01.webp | 44512 | a3e5dccbdf5466ca7d59eae4bef1dedb00c02a8a1c6f357547e6ea8b1605bcee |
-| yanineko/assets/official-yanineko-expressions.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face01.webp | 18370 | 7862dbf1d49a8d3706179149f48080b82fce925c7aa74d7f356dc01df7d4f1ad |
+| 本地文件 | 原始 URL | 访问日期 | 字节 | SHA-256 |
+| --- | --- | --- | ---: | --- |
+| bird-endings/assets/base.css | https://bird-endings.umiko.moe/_next/static/chunks/00g2ytnhn_136.css | — | 688 | 7f8022fae799d131253ec8a922350caea8a715548085e7fa8dea842e79a631c1 |
+| bird-endings/assets/page.css | https://bird-endings.umiko.moe/_next/static/chunks/1rw8hugwx6-82.css | — | 11102 | f86062df25a95c72419f875ef070fd8f7da266d5e1bf4060abf7df1e11ce9106 |
+| bird-endings/assets/ending-example-myna.png | https://bird-endings.umiko.moe/endings/023.png | — | 897103 | 52c386b53e751ec3b5f8c53724e21fcdfaad8f5fbfe277b8ff6adb489955497c |
+| yanineko/assets/official-logo.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/logo.webp | — | 12778 | 7b705104ac4fce3e6c963fa949c8170b478fc8908112f7182c51e43feda417b3 |
+| yanineko/assets/official-key-visual.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/kv01.webp | — | 146654 | 52cb27ee536d9d0b3bba94d67b4998f6afde1f5dbe25034b15501c4cfde7d2a8 |
+| yanineko/assets/chara-pic01.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic01.webp | 2026-08-05 | 44512 | a3e5dccbdf5466ca7d59eae4bef1dedb00c02a8a1c6f357547e6ea8b1605bcee |
+| yanineko/assets/chara-face01.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face01.webp | 2026-08-05 | 18370 | 7862dbf1d49a8d3706179149f48080b82fce925c7aa74d7f356dc01df7d4f1ad |
+| yanineko/assets/chara-pic02.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic02.webp | 2026-08-05 | 40570 | 9672d0deb9f34b59bf364d1fe6de63d0a9d91d84faf1a86336aeb71f9d205ce5 |
+| yanineko/assets/chara-face02.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face02.webp | 2026-08-05 | 18448 | 57fc18929b2dd03041fef2e77b4fab2186ae1394d273608730928741c4cf1ce1 |
+| yanineko/assets/chara-pic03.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic03.webp | 2026-08-05 | 43076 | cd7374dd62136eb991fd0b7337a25da3c7b14da43a1dd6a81a75706fdfd715dc |
+| yanineko/assets/chara-face03.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face03.webp | 2026-08-05 | 18020 | 6b716e6751c0926a330822073db62039d6a12130626f4ca6ef50040acd7c698f |
+| yanineko/assets/chara-pic04.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic04.webp | 2026-08-05 | 44390 | 4f2d3bb1df0bb17502c695b532a9cedf487979f461d7dc88be3c2fc470524986 |
+| yanineko/assets/chara-face04.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face04.webp | 2026-08-05 | 17408 | 685ad6f473d56e394c34d3c9463ed821237351719b1ef9e7289ad0928e55f4d5 |
+| yanineko/assets/chara-pic05.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic05.webp | 2026-08-05 | 48576 | 6c00ca77a34ab9de58173b9f13b6a874bc24af6ace4367275587b9393ed63646 |
+| yanineko/assets/chara-face05.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face05.webp | 2026-08-05 | 19160 | c3a057974820f6a87086dc2d2da8a692257bd83c92947436f6b0ccde946b4a70 |
+| yanineko/assets/chara-pic06.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic06.webp | 2026-08-05 | 38832 | dae446465fe4808a1042f22c3bc5d8ef8879a0473535ea69504481c7b155cd93 |
+| yanineko/assets/chara-face06.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face06.webp | 2026-08-05 | 16646 | 74888206fe3bebd835383d46d68bd41606785c3cf3d2c426dccbe1000f02237d |
+| yanineko/assets/chara-pic07.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic07.webp | 2026-08-05 | 35400 | 9f84eccfccc0bb1ecf9192d63004b7f2d413a6ff67f8d58011b1224bb88d9dcd |
+| yanineko/assets/chara-face07.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face07.webp | 2026-08-05 | 12892 | db7152125a9ad072ba6edf075d709daa25dbe8403fca134e13fdfaa3f88d5996 |
+| yanineko/assets/chara-pic08.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-pic08.webp | 2026-08-05 | 41018 | 9ea8735c6be2bc9b328e16c90c69c79039c5b16e3c5ad475c51726949e61ad76 |
+| yanineko/assets/chara-face08.webp | https://yanineko-anime.com/wp/wp-content/themes/yanineko-theme/images/chara-face08.webp | 2026-08-05 | 18518 | e7e5973217629732042609a26537d1a1392e2b970907aa9a814ed2d3c6fd37e8 |
 
 动态构建文件可能在参考站更新后失效；本清单保留了审阅当日文件的哈希，便于确认研究对象没有被无意替换。
 
