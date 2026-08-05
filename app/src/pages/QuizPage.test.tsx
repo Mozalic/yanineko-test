@@ -150,6 +150,46 @@ describe('locale routing and QuizPage', () => {
     expect(useQuizStore.getState().index).toBe(11);
   });
 
+  it('completes all twelve native-radio questions with Tab, Space, and Enter', async () => {
+    const user = userEvent.setup();
+    renderApp('/zh-CN/quiz?inv=keyboard');
+
+    for (let questionIndex = 0; questionIndex < 12; questionIndex += 1) {
+      const radios = await screen.findAllByRole('radio');
+      expect(radios).toHaveLength(4);
+      expect(radios[0]).not.toBeChecked();
+
+      await user.tab();
+      expect(radios[0]).toHaveFocus();
+      await user.keyboard('[Space]');
+      expect(radios[0]).toBeChecked();
+      expect(useQuizStore.getState().answers[questionIndex]).toBe(0);
+
+      await user.tab();
+      if (questionIndex > 0) {
+        expect(screen.getByRole('button', { name: '上一题' })).toHaveFocus();
+        await user.tab();
+      }
+
+      const action = screen.getByRole('button', {
+        name: questionIndex === 11 ? '看我会住进哪一间' : '下一题',
+      });
+      expect(action).toBeEnabled();
+      expect(action).toHaveFocus();
+      await user.keyboard('[Enter]');
+
+      if (questionIndex < 11) {
+        await waitFor(() => expect(useQuizStore.getState().index).toBe(questionIndex + 1));
+      }
+    }
+
+    await waitFor(() => expect(window.location.pathname).toBe('/zh-CN/result'));
+    expect(window.location.search).toBe('?inv=keyboard');
+    expect(await screen.findByRole('main')).toBeInTheDocument();
+    expect(useQuizStore.getState().answers).toEqual(Array(12).fill(0));
+    expect(useQuizStore.getState().outcome).not.toBeNull();
+  });
+
   it('hydrates only a coexisting draft on Quiz and leaves the saved result untouched', async () => {
     saveDraft(DRAFT);
     saveResult(RESULT);

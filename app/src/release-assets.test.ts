@@ -1,0 +1,198 @@
+/// <reference types="node" />
+
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { basename, extname, relative, resolve } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { ARTWORKS } from './artwork';
+
+const APP_ROOT = resolve(process.cwd());
+const PUBLIC_ROOT = resolve(APP_ROOT, 'public');
+const GENERATED_ROOT = resolve(PUBLIC_ROOT, 'generated');
+
+const ARTWORK_IDS = [
+  'home',
+  'yani',
+  'yaku',
+  'hame',
+  'kansai',
+  'aru',
+  'imoko',
+  'tatsuro',
+  'landlord',
+  'noSmokingDay',
+  'rentPaid',
+  'repeater',
+] as const;
+
+const UI_ASSETS = {
+  'ui/decor-home.png': [1254, 1254],
+  'ui/decor-quiz.png': [1024, 1536],
+  'ui/decor-result.png': [1536, 1024],
+  'ui/paper-crumple.webp': [1024, 1536],
+  'ui/share-frame-standard.webp': [1080, 1440],
+  'ui/share-frame-story.webp': [1080, 1920],
+  'ui/wall-grime.webp': [1254, 1254],
+} as const;
+
+const TRANSPARENT_DECORATIONS = [
+  'ui/decor-home.png',
+  'ui/decor-quiz.png',
+  'ui/decor-result.png',
+] as const;
+
+const RESEARCH_ASSET_HASHES = new Set([
+  '7f8022fae799d131253ec8a922350caea8a715548085e7fa8dea842e79a631c1',
+  'f86062df25a95c72419f875ef070fd8f7da266d5e1bf4060abf7df1e11ce9106',
+  '52c386b53e751ec3b5f8c53724e21fcdfaad8f5fbfe277b8ff6adb489955497c',
+  '7b705104ac4fce3e6c963fa949c8170b478fc8908112f7182c51e43feda417b3',
+  '52cb27ee536d9d0b3bba94d67b4998f6afde1f5dbe25034b15501c4cfde7d2a8',
+  'a3e5dccbdf5466ca7d59eae4bef1dedb00c02a8a1c6f357547e6ea8b1605bcee',
+  '7862dbf1d49a8d3706179149f48080b82fce925c7aa74d7f356dc01df7d4f1ad',
+  '9672d0deb9f34b59bf364d1fe6de63d0a9d91d84faf1a86336aeb71f9d205ce5',
+  '57fc18929b2dd03041fef2e77b4fab2186ae1394d273608730928741c4cf1ce1',
+  'cd7374dd62136eb991fd0b7337a25da3c7b14da43a1dd6a81a75706fdfd715dc',
+  '6b716e6751c0926a330822073db62039d6a12130626f4ca6ef50040acd7c698f',
+  '4f2d3bb1df0bb17502c695b532a9cedf487979f461d7dc88be3c2fc470524986',
+  '685ad6f473d56e394c34d3c9463ed821237351719b1ef9e7289ad0928e55f4d5',
+  '6c00ca77a34ab9de58173b9f13b6a874bc24af6ace4367275587b9393ed63646',
+  'c3a057974820f6a87086dc2d2da8a692257bd83c92947436f6b0ccde946b4a70',
+  'dae446465fe4808a1042f22c3bc5d8ef8879a0473535ea69504481c7b155cd93',
+  '74888206fe3bebd835383d46d68bd41606785c3cf3d2c426dccbe1000f02237d',
+  '9f84eccfccc0bb1ecf9192d63004b7f2d413a6ff67f8d58011b1224bb88d9dcd',
+  'db7152125a9ad072ba6edf075d709daa25dbe8403fca134e13fdfaa3f88d5996',
+  '9ea8735c6be2bc9b328e16c90c69c79039c5b16e3c5ad475c51726949e61ad76',
+  'e7e5973217629732042609a26537d1a1392e2b970907aa9a814ed2d3c6fd37e8',
+]);
+
+const FORBIDDEN_SOURCE_PATTERNS = [
+  /reference[\\/]/i,
+  /yanineko-anime\.com/i,
+  /chara-(?:pic|face)\d*\.webp/i,
+  /official-(?:logo|key-visual)\.webp/i,
+  /(?:^|[\\/])(?:logo|kv\d+)\.webp/i,
+];
+
+const TEXT_EXTENSIONS = new Set(['.css', '.html', '.json', '.ts', '.tsx']);
+const MEDIA_URL_PATTERN = /\/[\w@%+.,~!$&'()*;=:/-]+\.(?:avif|gif|jpe?g|png|svg|webp|woff2?)/gi;
+
+function walkFiles(root: string): string[] {
+  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(root, entry.name);
+    return entry.isDirectory() ? walkFiles(path) : [path];
+  });
+}
+
+function relativePosix(root: string, path: string): string {
+  return relative(root, path).replaceAll('\\', '/');
+}
+
+function readImageDimensions(buffer: Buffer): readonly [number, number] {
+  if (buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+    return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
+  }
+
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') {
+    throw new Error('Expected a PNG or WebP image');
+  }
+
+  const chunk = buffer.toString('ascii', 12, 16);
+  if (chunk === 'VP8 ') {
+    expect(buffer.subarray(23, 26)).toEqual(Buffer.from([0x9d, 0x01, 0x2a]));
+    return [buffer.readUInt16LE(26) & 0x3fff, buffer.readUInt16LE(28) & 0x3fff];
+  }
+  if (chunk === 'VP8X') {
+    return [buffer.readUIntLE(24, 3) + 1, buffer.readUIntLE(27, 3) + 1];
+  }
+  if (chunk === 'VP8L') {
+    expect(buffer[20]).toBe(0x2f);
+    const packed = buffer.readUInt32LE(21);
+    return [(packed & 0x3fff) + 1, ((packed >>> 14) & 0x3fff) + 1];
+  }
+  throw new Error(`Unsupported WebP chunk: ${chunk}`);
+}
+
+function productionSourceFiles(): string[] {
+  return [resolve(APP_ROOT, 'index.html'), ...walkFiles(resolve(APP_ROOT, 'src'))].filter((path) => {
+    const normalized = relativePosix(APP_ROOT, path);
+    return TEXT_EXTENSIONS.has(extname(path))
+      && !normalized.includes('.test.')
+      && !normalized.startsWith('src/test/');
+  });
+}
+
+describe('release asset boundary', () => {
+  it('publishes home plus all eleven ARTWORKS entries as real 1080x1440 WebP files', () => {
+    expect(Object.keys(ARTWORKS).sort()).toEqual([...ARTWORK_IDS].sort());
+
+    for (const id of ARTWORK_IDS) {
+      const artwork = ARTWORKS[id];
+      expect(artwork.src, id).toMatch(/^\/generated\/artwork\/[\w-]+\.webp$/);
+
+      const path = resolve(PUBLIC_ROOT, artwork.src.slice(1));
+      const buffer = readFileSync(path);
+      expect(statSync(path).size, artwork.src).toBeGreaterThan(1024);
+      expect(readImageDimensions(buffer), artwork.src).toEqual([1080, 1440]);
+    }
+  });
+
+  it('ships both textures, three transparent decorations, and both share frames at key dimensions', () => {
+    for (const [relativePath, expectedDimensions] of Object.entries(UI_ASSETS)) {
+      const path = resolve(GENERATED_ROOT, relativePath);
+      const buffer = readFileSync(path);
+      expect(statSync(path).size, relativePath).toBeGreaterThan(1024);
+      expect(readImageDimensions(buffer), relativePath).toEqual(expectedDimensions);
+    }
+
+    for (const relativePath of TRANSPARENT_DECORATIONS) {
+      const buffer = readFileSync(resolve(GENERATED_ROOT, relativePath));
+      expect(buffer[25], `${relativePath} must use PNG RGBA colour type`).toBe(6);
+    }
+  });
+
+  it('keeps every public file under generated and every runtime media URL backed by that directory', () => {
+    const publicFiles = walkFiles(PUBLIC_ROOT);
+    expect(publicFiles.length).toBeGreaterThan(0);
+    for (const path of publicFiles) {
+      expect(relativePosix(PUBLIC_ROOT, path), path).toMatch(/^generated\//);
+    }
+
+    const mediaUrls = new Set<string>();
+    for (const path of productionSourceFiles()) {
+      const source = readFileSync(path, 'utf8');
+      for (const match of source.matchAll(MEDIA_URL_PATTERN)) {
+        mediaUrls.add(match[0]);
+      }
+    }
+
+    expect(mediaUrls.size).toBeGreaterThan(0);
+    for (const mediaUrl of mediaUrls) {
+      expect(mediaUrl, 'runtime media must use the generated release boundary').toMatch(/^\/generated\//);
+      expect(() => statSync(resolve(PUBLIC_ROOT, mediaUrl.slice(1))), mediaUrl).not.toThrow();
+    }
+  });
+
+  it('does not reference research inputs or official site originals from production entry and source', () => {
+    for (const path of productionSourceFiles()) {
+      const source = readFileSync(path, 'utf8');
+      for (const pattern of FORBIDDEN_SOURCE_PATTERNS) {
+        expect(source, `${relativePosix(APP_ROOT, path)} matched ${pattern}`).not.toMatch(pattern);
+      }
+    }
+  });
+
+  it('does not publish known research filenames or byte-identical research assets', () => {
+    for (const path of walkFiles(GENERATED_ROOT)) {
+      const name = basename(path);
+      expect(name).not.toMatch(/^(?:base|page)\.css$/i);
+      expect(name).not.toMatch(/^ending-example-myna\.png$/i);
+      expect(name).not.toMatch(/^chara-(?:pic|face)\d*\.webp$/i);
+      expect(name).not.toMatch(/^(?:official-(?:logo|key-visual)|logo|kv\d+)\.webp$/i);
+
+      const digest = createHash('sha256').update(readFileSync(path)).digest('hex');
+      expect(RESEARCH_ASSET_HASHES.has(digest), relativePosix(GENERATED_ROOT, path)).toBe(false);
+    }
+  });
+});
