@@ -1,4 +1,4 @@
-:root, [data-theme='sticky'] {
+:root {
   --bg: #FFF4B3;          /* 便签黄 */
   --bg-alt: #F3EEDC;
   --ink: #171A16;         /* 圆珠笔黑 */
@@ -7,16 +7,6 @@
   --warn: #9B4B36;        /* 锈红 */
   --card-radius: 4px;
   --stamp-content: '✓';
-}
-[data-theme='notice'] {
-  --bg: #F3EEDC;          /* 旧纸 */
-  --bg-alt: #E8E0C8;
-  --ink: #171A16;
-  --accent: #9B4B36;      /* 催缴章锈红为主行动色 */
-  --selected: #E7DD53;
-  --warn: #9B4B36;
-  --card-radius: 0px;
-  --stamp-content: '印';
 }
 
 /* 全局交互约束 */

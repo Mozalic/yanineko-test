@@ -11,6 +11,9 @@ const BASE_MESSAGE_IDS = [
   'app.start',
   'app.continue',
   'app.restart',
+  'home.stat.questions',
+  'home.stat.dimensions',
+  'home.stat.endings',
   'app.disclaimer.age',
   'app.disclaimer.health',
   'app.disclaimer.fan',
@@ -22,6 +25,12 @@ const BASE_MESSAGE_IDS = [
   'result.almost',
   'result.lowClarity',
   'result.dims',
+  'dim.D',
+  'dim.F',
+  'dim.E',
+  'dim.C',
+  'dim.B',
+  'dim.O',
   'share.template',
   'share.hashtags',
   'share.invite',
@@ -35,8 +44,6 @@ const BASE_MESSAGE_IDS = [
   'compare.high',
   'compare.you',
   'compare.them',
-  'theme.toggle',
-  'theme.unlocked',
 ] as const;
 
 describe('i18n catalog contract', () => {

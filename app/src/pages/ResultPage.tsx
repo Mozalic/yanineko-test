@@ -8,7 +8,6 @@ import { t } from '../i18n';
 import { CARD_SIZES, downloadCard, drawShareCard } from '../share/card';
 import { buildInviteUrl, buildShareText } from '../share/text';
 import { useQuizStore } from '../store/quizStore';
-import { useThemeStore } from '../store/themeStore';
 import { fmt } from '../utils/format';
 
 function isResultId(value: string | null): value is ResultId {
@@ -30,9 +29,6 @@ export function ResultPage() {
   const { search } = useLocation();
   const [params] = useSearchParams();
   const outcome = useQuizStore((state) => state.outcome);
-  const theme = useThemeStore((state) => state.theme);
-  const noticeUnlocked = useThemeStore((state) => state.noticeUnlocked);
-  const setTheme = useThemeStore((state) => state.setTheme);
   const [copied, setCopied] = useState(false);
   const quizPath = `/${locale}/quiz${search}`;
 
@@ -97,7 +93,6 @@ export function ResultPage() {
       size,
       locale,
       outcome,
-      theme,
       url: shareUrl,
       compareWith: inviter ?? undefined,
     });
@@ -107,15 +102,6 @@ export function ResultPage() {
   return (
     <main className="page-shell">
       <section className="page-card">
-        {noticeUnlocked && (
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'sticky' ? 'notice' : 'sticky')}
-          >
-            {t(locale, 'theme.toggle')}
-          </button>
-        )}
-
         <h1>{t(locale, `result.${outcome.resultId}.title`)}</h1>
         <p>{t(locale, `result.${outcome.resultId}.body`)}</p>
 

@@ -1,7 +1,6 @@
 import { compatibility } from '../core/compare';
 import { DIMS, type Outcome, type ResultId } from '../core/types';
 import { t, type Locale } from '../i18n';
-import type { ThemeId } from '../store/themeStore';
 import { fmt } from '../utils/format';
 
 export const CARD_SIZES = Object.freeze({
@@ -9,13 +8,12 @@ export const CARD_SIZES = Object.freeze({
   story: Object.freeze({ w: 1080, h: 1920 }),
 });
 
-const THEME_COLORS: Record<
-  ThemeId,
-  { bg: string; ink: string; accent: string; warn: string }
-> = {
-  sticky: { bg: '#FFF4B3', ink: '#171A16', accent: '#E7DD53', warn: '#9B4B36' },
-  notice: { bg: '#F3EEDC', ink: '#171A16', accent: '#9B4B36', warn: '#9B4B36' },
-};
+const COLORS = {
+  bg: '#FFF4B3',
+  ink: '#171A16',
+  accent: '#E7DD53',
+  warn: '#9B4B36',
+} as const;
 
 const SAFE_X = 64;
 const SAFE_WIDTH = CARD_SIZES.standard.w - SAFE_X * 2;
@@ -39,7 +37,6 @@ export interface CardOpts {
   size: keyof typeof CARD_SIZES;
   locale: Locale;
   outcome: Outcome;
-  theme: ThemeId;
   url: string;
   compareWith?: ResultId;
 }
@@ -84,7 +81,7 @@ function signedValue(value: number): string {
 
 export function drawShareCard(ctx: Card2D, opts: CardOpts): void {
   const { w, h } = CARD_SIZES[opts.size];
-  const colors = THEME_COLORS[opts.theme];
+  const colors = COLORS;
 
   ctx.fillStyle = colors.bg;
   ctx.fillRect(0, 0, w, h);

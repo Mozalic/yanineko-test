@@ -59,7 +59,6 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'compare.low': '追い出されます。',
     'compare.mid': 'ギリギリ隣人ならOK。',
     'compare.high': 'ルームシェアいけます。',
-    'theme.unlocked': '先延ばし魔が解錠：掲示板テーマ',
   },
   en: {
     'app.title': 'Still Trashy Today',
@@ -103,7 +102,6 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'compare.low': "You'd get evicted.",
     'compare.mid': 'Barely neighbor material.',
     'compare.high': 'Roommate material. Go for it.',
-    'theme.unlocked': 'Procrastinator unlock: Notice Board theme',
   },
 };
 
@@ -112,9 +110,9 @@ function placeholderNames(value: string): string[] {
 }
 
 describe('locale completeness', () => {
-  it('has exactly the same 124 message IDs in every locale', () => {
+  it('has exactly the same 155 message IDs in every locale', () => {
     const base = Object.keys(MESSAGES['zh-CN']).sort();
-    expect(base).toHaveLength(124);
+    expect(base).toHaveLength(155);
 
     for (const locale of LOCALES) {
       expect(Object.keys(MESSAGES[locale]).sort(), locale).toEqual(base);

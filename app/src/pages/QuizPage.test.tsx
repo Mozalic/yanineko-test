@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import type { Outcome } from '../core/types';
 import { useQuizStore } from '../store/quizStore';
-import { useThemeStore } from '../store/themeStore';
 import {
   loadDraft,
   loadResult,
@@ -57,7 +56,6 @@ beforeEach(() => {
     index: 0,
     outcome: null,
   });
-  useThemeStore.setState({ theme: 'sticky', noticeUnlocked: false });
   document.documentElement.removeAttribute('lang');
   delete document.documentElement.dataset.theme;
   document.title = '';
@@ -154,14 +152,17 @@ describe('locale routing and QuizPage', () => {
     expect(loadResult()).toEqual(RESULT);
   });
 
-  it('unlocks notice on Q12-D, submits at fixed time, clears draft, and preserves the query', async () => {
+  it('submits Q12-D without touching legacy theme storage and preserves the query', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-05-31T04:00:00.000Z'));
+    const legacyTheme = JSON.stringify({ theme: 'notice', noticeUnlocked: true });
+    localStorage.setItem('yanineko.theme.v1', legacyTheme);
     saveDraft({
       ...DRAFT,
       answers: [...MIXED_ANSWERS.slice(0, 11), null],
       index: 11,
     });
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
     renderApp('/zh-CN/quiz?inv=roommate&ref=a%20b');
     await screen.findByRole('group', { name: '结果马上出现，最真实的想法？' });
 
@@ -176,7 +177,8 @@ describe('locale routing and QuizPage', () => {
     expect(window.location.search).toBe('?inv=roommate&ref=a%20b');
     expect(await screen.findByRole('heading', { name: '今天也在世界无烟日通风' }))
       .toBeInTheDocument();
-    expect(useThemeStore.getState().noticeUnlocked).toBe(true);
+    expect(localStorage.getItem('yanineko.theme.v1')).toBe(legacyTheme);
+    expect(setItem).not.toHaveBeenCalledWith('yanineko.theme.v1', expect.any(String));
     expect(loadDraft()).toBeNull();
     expect(loadResult()).toMatchObject({
       schemaVersion: 1,
@@ -274,7 +276,7 @@ describe('HomePage and ResultPage routing', () => {
 });
 
 describe('runtime document effects', () => {
-  it('detects the root locale, preserves the complete query, and hydrates document theme metadata', async () => {
+  it('detects the root locale, preserves the query, and ignores legacy theme metadata', async () => {
     vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['ja-JP', 'en-US']);
     localStorage.setItem(
       'yanineko.theme.v1',
@@ -284,7 +286,7 @@ describe('runtime document effects', () => {
     renderApp('/?inv=cat&ref=a%20b');
 
     expect(await screen.findByRole('heading', { name: '今日もダメ人間' })).toBeInTheDocument();
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('notice'));
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-theme'));
     expect(window.location.pathname).toBe('/ja-JP/');
     expect(window.location.search).toBe('?inv=cat&ref=a%20b');
     expect(document.documentElement.lang).toBe('ja-JP');

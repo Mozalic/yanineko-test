@@ -127,6 +127,40 @@
   "compare.you": "你",
   "compare.them": "對方",
 
-  "theme.toggle": "切換主題",
-  "theme.unlocked": "拖延魔解鎖：公寓佈告欄主題"
+  "home.stat.questions": "12 題",
+  "home.stat.dimensions": "6 維",
+  "home.stat.endings": "11 結局",
+
+  "dim.D": "生活打理",
+  "dim.F": "投入程度",
+  "dim.E": "表達方式",
+  "dim.C": "照顧傾向",
+  "dim.B": "界線反應",
+  "dim.O": "秩序偏好",
+
+  "character.home.name": "公寓全員",
+  "character.yani.name": "尼古喵喵",
+  "character.yaku.name": "藥貓",
+  "character.hame.name": "哈妹貓",
+  "character.kansai.name": "關西貓",
+  "character.aru.name": "酒貓",
+  "character.imoko.name": "妹子",
+  "character.tatsuro.name": "丁丁達郎",
+  "character.landlord.name": "房東",
+  "character.noSmokingDay.name": "全棟通風隊",
+  "character.rentPaid.name": "準時交租住民",
+  "character.repeater.name": "重複住民",
+
+  "art.home.alt": "廉價公寓走廊裡的全員群像",
+  "art.yani.alt": "尼古喵喵坐在凌亂房間裡的插畫",
+  "art.yaku.alt": "藥貓低調站在公寓走廊裡的插畫",
+  "art.hame.alt": "哈妹貓面對直播設備的插畫",
+  "art.kansai.alt": "關西貓在冷場裡努力救場的插畫",
+  "art.aru.alt": "酒貓坐在待整理杯罐旁的插畫",
+  "art.imoko.alt": "妹子一邊抱怨一邊整理房間的插畫",
+  "art.tatsuro.alt": "丁丁達郎在截稿桌前趕工的插畫",
+  "art.landlord.alt": "房東拿著催租資料站在走廊裡的插畫",
+  "art.noSmokingDay.alt": "世界無菸日全棟開窗通風的群像插畫",
+  "art.rentPaid.alt": "住民們終於準時交租的群像插畫",
+  "art.repeater.alt": "住民們機械地指向同一選項的群像插畫"
 }

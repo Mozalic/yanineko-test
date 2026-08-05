@@ -12,7 +12,6 @@ import { detectLocale, LOCALES, t, type Locale } from './i18n';
 import { HomePage } from './pages/HomePage';
 import { QuizPage } from './pages/QuizPage';
 import { ResultPage } from './pages/ResultPage';
-import { useThemeStore } from './store/themeStore';
 
 function validatedLocale(value: string | undefined): Locale {
   return LOCALES.find((locale) => locale === value) ?? 'zh-CN';
@@ -29,15 +28,6 @@ function RuntimeDocument({ children }: { children: ReactNode }) {
   const location = useLocation();
   const routeLocale = location.pathname.split('/')[1];
   const locale = validatedLocale(routeLocale);
-  const theme = useThemeStore((state) => state.theme);
-
-  useEffect(() => {
-    useThemeStore.getState().hydrate();
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = locale;

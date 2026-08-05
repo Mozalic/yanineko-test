@@ -5,7 +5,6 @@ import { useLocale } from '../App';
 import { QUESTIONS } from '../core/questions';
 import { t } from '../i18n';
 import { useQuizStore } from '../store/quizStore';
-import { useThemeStore } from '../store/themeStore';
 import { fmt } from '../utils/format';
 
 const OPTION_KEYS = ['a', 'b', 'c', 'd'] as const;
@@ -35,9 +34,6 @@ export function QuizPage() {
   });
 
   const finish = () => {
-    if (answers[11] === 3) {
-      useThemeStore.getState().unlockNotice();
-    }
     submit();
     navigate(`/${locale}/result${search}`);
   };

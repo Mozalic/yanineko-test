@@ -127,6 +127,40 @@
   "compare.you": "あなた",
   "compare.them": "相手",
 
-  "theme.toggle": "テーマ切替",
-  "theme.unlocked": "先延ばし魔が解錠：掲示板テーマ"
+  "home.stat.questions": "12問",
+  "home.stat.dimensions": "6軸",
+  "home.stat.endings": "11エンディング",
+
+  "dim.D": "暮らし力",
+  "dim.F": "ハマり度",
+  "dim.E": "表現スタイル",
+  "dim.C": "世話焼き度",
+  "dim.B": "境界線",
+  "dim.O": "段取り力",
+
+  "character.home.name": "アパートの住人たち",
+  "character.yani.name": "ヤニねこ",
+  "character.yaku.name": "ヤクねこ",
+  "character.hame.name": "ハメねこ",
+  "character.kansai.name": "カンサイねこ",
+  "character.aru.name": "アルねこ",
+  "character.imoko.name": "妹子",
+  "character.tatsuro.name": "おちんぽ達郎",
+  "character.landlord.name": "大家",
+  "character.noSmokingDay.name": "全棟換気チーム",
+  "character.rentPaid.name": "家賃完納住人",
+  "character.repeater.name": "リピート住人",
+
+  "art.home.alt": "格安アパートの廊下に集まった住人たちのイラスト",
+  "art.yani.alt": "散らかった部屋に座るヤニねこのイラスト",
+  "art.yaku.alt": "アパートの廊下に静かに立つヤクねこのイラスト",
+  "art.hame.alt": "配信機材に向かうハメねこのイラスト",
+  "art.kansai.alt": "滑っても場をつなぐカンサイねこのイラスト",
+  "art.aru.alt": "片づけ前のカップと缶のそばに座るアルねこのイラスト",
+  "art.imoko.alt": "文句を言いながら部屋を片づける妹子のイラスト",
+  "art.tatsuro.alt": "締切前の机で作業するおちんぽ達郎のイラスト",
+  "art.landlord.alt": "家賃資料を持って廊下に立つ大家のイラスト",
+  "art.noSmokingDay.alt": "世界禁煙デーに全棟で窓を開ける群像イラスト",
+  "art.rentPaid.alt": "住人たちがついに家賃を完納した群像イラスト",
+  "art.repeater.alt": "住人たちが同じ選択肢を機械的に指す群像イラスト"
 }

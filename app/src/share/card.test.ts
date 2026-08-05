@@ -105,7 +105,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'zh-CN',
       outcome: NORMAL_OUTCOME,
-      theme: 'sticky',
       url,
     });
 
@@ -129,23 +128,22 @@ describe('drawShareCard', () => {
     expect(text).toContain(t('zh-CN', 'app.disclaimer.fan'));
   });
 
-  it('draws the story size and the notice palette for a hidden result', () => {
+  it('draws the story size and the single palette for a hidden result', () => {
     const { calls, context } = fakeContext();
 
     drawShareCard(context, {
       size: 'story',
       locale: 'ja-JP',
       outcome: HIDDEN_OUTCOME,
-      theme: 'notice',
       url: 'https://example.test/ja-JP/',
     });
 
     expect(calls[0]).toMatchObject({
       fn: 'fillRect',
       args: [0, 0, 1080, 1920],
-      fillStyle: '#F3EEDC',
+      fillStyle: '#FFF4B3',
     });
-    expect(calls.some((call) => call.fillStyle === '#9B4B36')).toBe(true);
+    expect(calls.some((call) => call.fillStyle === '#E7DD53')).toBe(true);
     expect(drawnText(calls).join('')).toContain(
       t('ja-JP', `result.${HIDDEN_OUTCOME.resultId}.title`),
     );
@@ -162,7 +160,6 @@ describe('drawShareCard', () => {
         size: 'standard',
         locale,
         outcome: NORMAL_OUTCOME,
-        theme: 'sticky',
         url: `https://example.test/${locale}/a-very-long-share-address`,
       });
 
@@ -186,7 +183,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'en',
       outcome: NORMAL_OUTCOME,
-      theme: 'sticky',
       url: 'x'.repeat(240),
     });
 
@@ -213,7 +209,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'en',
       outcome,
-      theme: 'sticky',
       url: 'https://example.test/en/',
     });
 
@@ -237,7 +232,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'en',
       outcome: NORMAL_OUTCOME,
-      theme: 'sticky',
       url: 'https://example.test/en/',
       compareWith: 'yani',
     });
@@ -250,7 +244,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'en',
       outcome: HIDDEN_OUTCOME,
-      theme: 'sticky',
       url: 'https://example.test/en/',
       compareWith: HIDDEN_OUTCOME.first,
     });
@@ -261,7 +254,6 @@ describe('drawShareCard', () => {
       size: 'standard',
       locale: 'en',
       outcome: NORMAL_OUTCOME,
-      theme: 'sticky',
       url: 'https://example.test/en/',
     });
     expect(drawnText(plain.calls).some((text) => /\d+%/.test(text))).toBe(false);
@@ -274,7 +266,6 @@ describe('drawShareCard', () => {
       size: 'story' as const,
       locale: 'zh-TW' as const,
       outcome: NORMAL_OUTCOME,
-      theme: 'notice' as const,
       url: 'https://example.test/zh-TW/',
       compareWith: 'landlord' as const,
     };

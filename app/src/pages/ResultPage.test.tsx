@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { scoreQuiz } from '../core/score';
 import { useQuizStore } from '../store/quizStore';
-import { useThemeStore } from '../store/themeStore';
 import {
   loadDraft,
   loadResult,
@@ -245,7 +244,6 @@ function renderResult(path: string) {
 beforeEach(() => {
   localStorage.clear();
   useQuizStore.setState({ answers: [...EMPTY_ANSWERS], index: 0, outcome: null });
-  useThemeStore.setState({ theme: 'sticky', noticeUnlocked: false });
   delete document.documentElement.dataset.theme;
   window.history.replaceState({}, '', '/');
   installShare(undefined);
@@ -364,36 +362,7 @@ describe('ResultPage content and comparison', () => {
   });
 });
 
-describe('ResultPage theme and share actions', () => {
-  it('hides the theme toggle while the notice theme is locked', async () => {
-    saveOutcome();
-    renderResult('/zh-CN/result');
-
-    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
-    expect(screen.queryByRole('button', { name: '切换主题' })).not.toBeInTheDocument();
-  });
-
-  it('toggles both ways and persists the unlocked theme', async () => {
-    const user = userEvent.setup();
-    saveOutcome();
-    useThemeStore.setState({ theme: 'sticky', noticeUnlocked: true });
-    renderResult('/zh-CN/result');
-
-    const toggle = await screen.findByRole('button', { name: '切换主题' });
-    await user.click(toggle);
-    expect(useThemeStore.getState()).toMatchObject({ theme: 'notice', noticeUnlocked: true });
-    expect(localStorage.getItem('yanineko.theme.v1')).toBe(
-      '{"theme":"notice","noticeUnlocked":true}',
-    );
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('notice'));
-
-    await user.click(toggle);
-    expect(useThemeStore.getState()).toMatchObject({ theme: 'sticky', noticeUnlocked: true });
-    expect(localStorage.getItem('yanineko.theme.v1')).toBe(
-      '{"theme":"sticky","noticeUnlocked":true}',
-    );
-  });
-
+describe('ResultPage share actions', () => {
   it('uses native share without writing to the clipboard or claiming a copy', async () => {
     const user = userEvent.setup();
     const share = vi.fn().mockResolvedValue(undefined);
@@ -520,10 +489,9 @@ describe('ResultPage theme and share actions', () => {
     },
   );
 
-  it('draws with the current locale, theme, base URL and valid inviter', async () => {
+  it('draws with the current locale, single palette, base URL and valid inviter', async () => {
     const user = userEvent.setup();
     saveOutcome();
-    useThemeStore.setState({ theme: 'notice', noticeUnlocked: true });
     renderResult('/en/result?inv=yani&ref=keep');
 
     await user.click(await screen.findByRole('button', {
@@ -534,7 +502,7 @@ describe('ResultPage theme and share actions', () => {
     expect(context.calls[0]).toMatchObject({
       fn: 'fillRect',
       args: [0, 0, 1080, 1440],
-      fillStyle: '#F3EEDC',
+      fillStyle: '#FFF4B3',
     });
     expect(drawnText(context)).toContain('Still Buried in Empty Cans');
     expect(drawnText(context)).toContain('Apartment compatibility: 92%');

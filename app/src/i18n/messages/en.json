@@ -127,6 +127,40 @@
   "compare.you": "You",
   "compare.them": "Them",
 
-  "theme.toggle": "Switch theme",
-  "theme.unlocked": "Procrastinator unlock: Notice Board theme"
+  "home.stat.questions": "12 questions",
+  "home.stat.dimensions": "6 dimensions",
+  "home.stat.endings": "11 endings",
+
+  "dim.D": "Life upkeep",
+  "dim.F": "Fixation",
+  "dim.E": "Expression",
+  "dim.C": "Care instinct",
+  "dim.B": "Boundaries",
+  "dim.O": "Planning",
+
+  "character.home.name": "Apartment residents",
+  "character.yani.name": "Yani-neko",
+  "character.yaku.name": "Yaku-neko",
+  "character.hame.name": "Hame-neko",
+  "character.kansai.name": "Kansai-neko",
+  "character.aru.name": "Aru-neko",
+  "character.imoko.name": "Imoko",
+  "character.tatsuro.name": "Ochinpo Tatsuro",
+  "character.landlord.name": "The Landlord",
+  "character.noSmokingDay.name": "Fresh-air crew",
+  "character.rentPaid.name": "Rent-paid residents",
+  "character.repeater.name": "Repeat residents",
+
+  "art.home.alt": "The apartment residents gathered in a run-down hallway",
+  "art.yani.alt": "Yani-neko sitting in her messy room",
+  "art.yaku.alt": "Yaku-neko standing quietly in the apartment hallway",
+  "art.hame.alt": "Hame-neko facing her streaming setup",
+  "art.kansai.alt": "Kansai-neko trying to rescue a dead room",
+  "art.aru.alt": "Aru-neko beside cups and cans waiting to be cleared",
+  "art.imoko.alt": "Imoko tidying the room while complaining",
+  "art.tatsuro.alt": "Ochinpo Tatsuro working at a deadline-covered desk",
+  "art.landlord.alt": "The landlord holding rent papers in the hallway",
+  "art.noSmokingDay.alt": "Everyone opening the apartment windows on World No Tobacco Day",
+  "art.rentPaid.alt": "The residents finally paying the rent on time",
+  "art.repeater.alt": "The residents mechanically pointing to the same answer"
 }
