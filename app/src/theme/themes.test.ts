@@ -20,8 +20,14 @@ describe('single-theme CSS contract', () => {
     expect(themesCss).toMatch(/button,[\s\S]*?label\.option,[\s\S]*?summary[\s\S]*?min-height: 44px;/);
   });
 
-  it('keeps a light keyboard outline separated by a dark outer ring', () => {
-    expect(themesCss).toMatch(
+  it('applies the two-layer focus ring after every action shadow rule', () => {
+    const actionRulesStart = indexCss.indexOf("[data-action='primary']");
+    const focusRuleStart = indexCss.indexOf(':focus-visible,');
+
+    expect(actionRulesStart).toBeGreaterThanOrEqual(0);
+    expect(focusRuleStart).toBeGreaterThan(actionRulesStart);
+    expect(themesCss).not.toMatch(/:focus-visible/);
+    expect(indexCss.slice(focusRuleStart)).toMatch(
       /:focus-visible,[\s\S]*?label\.option:has\(input:focus-visible\)[\s\S]*?outline: 3px solid var\(--paper\);[\s\S]*?outline-offset: 2px;[\s\S]*?box-shadow: 0 0 0 5px var\(--ink\);/,
     );
   });
@@ -58,6 +64,9 @@ describe('single-theme CSS contract', () => {
     expect(indexCss).toMatch(
       /\[data-action='secondary'\][\s\S]*?background: var\(--selected\)[\s\S]*?color: var\(--ink\)/,
     );
+    expect(indexCss).toMatch(
+      /button\[data-action='secondary'\],[\s\S]*?\.page-actions > a\[data-action='secondary'\],[\s\S]*?\.result-actions > a\[data-action='secondary'\][\s\S]*?background: var\(--selected\);[\s\S]*?color: var\(--ink\);/,
+    );
     for (const selector of [
       '.quiz-progress-ticket',
       '.option-mark',
@@ -78,6 +87,12 @@ describe('single-theme CSS contract', () => {
       /button:not\(:disabled\):active,[\s\S]*?a\[data-action\]:active[\s\S]*?transform: translate\(2px, 2px\);[\s\S]*?box-shadow: 2px 2px 0 var\(--ink\);/,
     );
     expect(indexCss).not.toMatch(/button:hover|button:active/);
+  });
+
+  it('preserves the outer focus ring while an enabled control is pressed', () => {
+    expect(indexCss).toMatch(
+      /button:not\(:disabled\):active:focus-visible,[\s\S]*?a\[data-action\]:active:focus-visible[\s\S]*?box-shadow: 2px 2px 0 var\(--ink\), 0 0 0 5px var\(--ink\);/,
+    );
   });
 
   it('balances every result heading and can break long localized words without overflow', () => {

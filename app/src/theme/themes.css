@@ -28,13 +28,6 @@ button,
   min-width: 44px;
 }
 
-:focus-visible,
-label.option:has(input:focus-visible) {
-  outline: 3px solid var(--paper);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--ink);
-}
-
 label.option {
   border: 2px solid var(--ink);
   background: var(--paper);

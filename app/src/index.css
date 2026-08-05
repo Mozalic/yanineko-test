@@ -212,7 +212,9 @@ img {
   font-weight: 900;
 }
 
-[data-action='secondary'] {
+button[data-action='secondary'],
+.page-actions > a[data-action='secondary'],
+.result-actions > a[data-action='secondary'] {
   background: var(--selected);
   color: var(--ink);
 }
@@ -221,6 +223,18 @@ img {
   border-width: 0;
   background: transparent;
   box-shadow: none;
+}
+
+:focus-visible,
+label.option:has(input:focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+button:not(:disabled):active:focus-visible,
+a[data-action]:active:focus-visible {
+  box-shadow: 2px 2px 0 var(--ink), 0 0 0 5px var(--ink);
 }
 
 .disclosures {
