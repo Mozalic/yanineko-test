@@ -168,5 +168,10 @@
   "art.landlord.alt": "靴棚の前にひざまずき、位置を整えて修理する大家のイラスト",
   "art.noSmokingDay.alt": "世界禁煙デーに全棟で窓を開ける群像イラスト",
   "art.rentPaid.alt": "住人たちがついに家賃を完納した群像イラスト",
-  "art.repeater.alt": "住人たちが同じ選択肢を機械的に指す群像イラスト"
+  "art.repeater.alt": "住人たちが同じ選択肢を機械的に指す群像イラスト",
+  "debug.toggle": "エンディングデバッグ",
+  "debug.actual": "実際の結果",
+  "debug.regularGroup": "通常エンディング",
+  "debug.hiddenGroup": "隠しエンディング",
+  "debug.inviteDisabled": "デバッグプレビューでは招待リンクを作成できません。"
 }

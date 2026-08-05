@@ -114,9 +114,9 @@ function placeholderNames(value: string): string[] {
 }
 
 describe('locale completeness', () => {
-  it('has exactly the same 161 message IDs in every locale', () => {
+  it('has exactly the same 166 message IDs in every locale', () => {
     const base = Object.keys(MESSAGES['zh-CN']).sort();
-    expect(base).toHaveLength(161);
+    expect(base).toHaveLength(166);
 
     for (const locale of LOCALES) {
       expect(Object.keys(MESSAGES[locale]).sort(), locale).toEqual(base);

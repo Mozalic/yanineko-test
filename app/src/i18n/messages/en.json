@@ -168,5 +168,10 @@
   "art.landlord.alt": "The landlord kneeling to align and repair a shoe rack",
   "art.noSmokingDay.alt": "Everyone opening the apartment windows on World No Tobacco Day",
   "art.rentPaid.alt": "The residents finally paying the rent on time",
-  "art.repeater.alt": "The residents mechanically pointing to the same answer"
+  "art.repeater.alt": "The residents mechanically pointing to the same answer",
+  "debug.toggle": "Ending debug",
+  "debug.actual": "Actual result",
+  "debug.regularGroup": "Regular endings",
+  "debug.hiddenGroup": "Hidden endings",
+  "debug.inviteDisabled": "Invite links are disabled in debug previews."
 }

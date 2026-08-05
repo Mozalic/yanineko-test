@@ -168,5 +168,10 @@
   "art.landlord.alt": "房東跪在鞋架前扶正並修理鞋架的插畫",
   "art.noSmokingDay.alt": "世界無菸日全棟開窗通風的群像插畫",
   "art.rentPaid.alt": "住民們終於準時交租的群像插畫",
-  "art.repeater.alt": "住民們機械地指向同一選項的群像插畫"
+  "art.repeater.alt": "住民們機械地指向同一選項的群像插畫",
+  "debug.toggle": "結局偵錯",
+  "debug.actual": "實際結果",
+  "debug.regularGroup": "一般結局",
+  "debug.hiddenGroup": "隱藏結局",
+  "debug.inviteDisabled": "偵錯預覽不會產生邀請連結。"
 }

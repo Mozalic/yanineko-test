@@ -168,5 +168,10 @@
   "art.landlord.alt": "房东跪在鞋架前扶正并修理鞋架的插画",
   "art.noSmokingDay.alt": "世界无烟日全楼开窗通风的群像插画",
   "art.rentPaid.alt": "住民们终于准时交租的群像插画",
-  "art.repeater.alt": "住民们机械地指向同一选项的群像插画"
+  "art.repeater.alt": "住民们机械地指向同一选项的群像插画",
+  "debug.toggle": "结局调试",
+  "debug.actual": "实际结果",
+  "debug.regularGroup": "常规结局",
+  "debug.hiddenGroup": "隐藏结局",
+  "debug.inviteDisabled": "调试预览不会生成邀请链接。"
 }

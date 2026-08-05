@@ -45,6 +45,11 @@ const BASE_MESSAGE_IDS = [
   'compare.high',
   'compare.you',
   'compare.them',
+  'debug.toggle',
+  'debug.actual',
+  'debug.regularGroup',
+  'debug.hiddenGroup',
+  'debug.inviteDisabled',
 ] as const;
 
 describe('i18n catalog contract', () => {

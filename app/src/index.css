@@ -493,3 +493,22 @@ label.option input {
     gap: 0.35rem;
   }
 }
+
+.result-debug-panel {
+  width: min(100%, 28rem);
+  margin: 0 0 1rem auto;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.result-debug-toggle { width: 100%; text-align: left; }
+.result-debug-options { padding: 0.75rem; }
+.result-debug-options fieldset { margin: 0.75rem 0 0; border: 2px solid var(--ink); }
+.result-debug-ending {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem;
+}
