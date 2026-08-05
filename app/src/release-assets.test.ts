@@ -41,6 +41,12 @@ const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
 
 const TRANSPARENT_DECORATIONS = Object.values(UI_ASSETS.decor);
 
+const RETIRED_DECORATIONS = [
+  'ui/decor-home.png',
+  'ui/decor-quiz.png',
+  'ui/decor-result.png',
+] as const;
+
 const OPAQUE_RGBA_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPgEpH7r2Fk85/BLSDqf0pexX8AMtoHCdC1xmkAAAAASUVORK5CYII=',
   'base64',
@@ -276,6 +282,12 @@ describe('release asset boundary', () => {
         `${publicUrl} must have transparent corners and a visible subject`,
       ).toBe(true);
       expect(visibleGreenSpillCount(buffer), `${publicUrl} must not leak visible key green`).toBe(0);
+    }
+  });
+
+  it('does not ship retired scene decorations', () => {
+    for (const retiredPath of RETIRED_DECORATIONS) {
+      expect(() => statSync(resolve(GENERATED_ROOT, retiredPath)), retiredPath).toThrow();
     }
   });
 

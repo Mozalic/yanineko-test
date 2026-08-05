@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it } from 'vitest';
 
 import App from '../App';
 import { useQuizStore } from '../store/quizStore';
+import { UI_ASSETS } from '../uiAssets';
 import { saveDraft } from '../utils/storage';
 
 beforeEach(() => {
@@ -16,7 +17,7 @@ beforeEach(() => {
 });
 
 it('presents the localized apartment dossier with artwork, facts and visible notices', async () => {
-  render(<App />);
+  const { container } = render(<App />);
 
   expect(await screen.findByRole('img', { name: '廉价公寓走廊里的全员群像' }))
     .toHaveAttribute('src', '/generated/artwork/home-ensemble.webp');
@@ -32,6 +33,13 @@ it('presents the localized apartment dossier with artwork, facts and visible not
   expect(within(notices).getByText(/建议 18 岁以上游玩/)).toBeVisible();
   expect(within(notices).getByText(/吸烟与过量饮酒有害健康/)).toBeVisible();
   expect(within(notices).getByText(/非官方同人娱乐测试/)).toBeVisible();
+
+  const decoration = container.querySelector(`img[src="${UI_ASSETS.decor.home}"]`);
+  expect(decoration).toHaveAttribute('aria-hidden', 'true');
+  fireEvent.error(decoration!);
+  expect(container.querySelector(`img[src="${UI_ASSETS.decor.home}"]`)).toBeNull();
+  expect(screen.getByRole('heading', { name: '今天也在摆烂' })).toBeVisible();
+  expect(screen.getByRole('link', { name: '开始测试' })).toBeVisible();
 });
 
 it('keeps the saved-draft continuation as the primary home action', async () => {

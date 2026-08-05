@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import type { Outcome } from '../core/types';
 import { useQuizStore } from '../store/quizStore';
+import { UI_ASSETS } from '../uiAssets';
 import {
   loadDraft,
   loadResult,
@@ -83,8 +84,12 @@ describe('locale routing and QuizPage', () => {
     await user.click(within(group).getAllByRole('radio')[2]);
 
     expect(within(group).getByText(/已勾选/)).toBeVisible();
-    expect(container.querySelector('img[src="/generated/ui/decor-quiz.png"]'))
-      .toHaveAttribute('aria-hidden', 'true');
+    const decoration = container.querySelector(`img[src="${UI_ASSETS.decor.quiz}"]`);
+    expect(decoration).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.error(decoration!);
+    expect(container.querySelector(`img[src="${UI_ASSETS.decor.quiz}"]`)).toBeNull();
+    expect(group).toBeVisible();
+    expect(within(group).getAllByRole('radio')).toHaveLength(4);
   });
 
   it('renders the validated locale question in a native fieldset with four radios', async () => {

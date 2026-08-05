@@ -17,6 +17,7 @@ import { scoreQuiz } from '../core/score';
 import { DEBUG_ENDING_IDS } from '../debug/resultPreview';
 import { t } from '../i18n';
 import { useQuizStore } from '../store/quizStore';
+import { UI_ASSETS } from '../uiAssets';
 import {
   loadDraft,
   loadResult,
@@ -318,8 +319,12 @@ describe('ResultPage content and comparison', () => {
       .toHaveAttribute('data-action', 'secondary');
     expect(screen.getByRole('link', { name: '再测一次' }))
       .toHaveAttribute('data-action', 'tertiary');
-    expect(container.querySelector('img[src="/generated/ui/decor-result.png"]'))
-      .toHaveAttribute('aria-hidden', 'true');
+    const decoration = container.querySelector(`img[src="${UI_ASSETS.decor.result}"]`);
+    expect(decoration).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.error(decoration!);
+    expect(container.querySelector(`img[src="${UI_ASSETS.decor.result}"]`)).toBeNull();
+    expect(screen.getByRole('heading', { name: '今天也在杯子堆里', level: 1 })).toBeVisible();
+    expect(primaryActions).toBeVisible();
   });
 
   it('renders the normal title, body, why details, runner-up, low clarity and six dimensions', async () => {

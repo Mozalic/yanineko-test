@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '../App';
 import { ARTWORKS } from '../artwork';
+import { DecorativeSceneImage } from '../components/DecorativeSceneImage';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
 import { ResultDebugPanel } from '../debug/ResultDebugPanel';
@@ -158,12 +159,7 @@ export function ResultPage() {
             alt={t(locale, resultArtwork.altKey)}
           />
           <p className="character-name">{t(locale, resultArtwork.characterKey)}</p>
-          <img
-            className="scene-decor result-decor"
-            src="/generated/ui/decor-result.png"
-            alt=""
-            aria-hidden="true"
-          />
+          <DecorativeSceneImage scene="result" className="result-decor" />
         </article>
 
         <article className="page-card paper-sheet result-dossier">

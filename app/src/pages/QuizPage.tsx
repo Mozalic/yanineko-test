@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useLocale } from '../App';
+import { DecorativeSceneImage } from '../components/DecorativeSceneImage';
 import { QUESTIONS } from '../core/questions';
 import { t } from '../i18n';
 import { useQuizStore } from '../store/quizStore';
@@ -45,12 +46,7 @@ export function QuizPage() {
           <p aria-live="polite">{progress}</p>
           <progress aria-label={progress} value={answeredCount} max={QUESTIONS.length} />
           <span className="progress-count">{answeredCount} / {QUESTIONS.length}</span>
-          <img
-            className="scene-decor quiz-decor"
-            src="/generated/ui/decor-quiz.png"
-            alt=""
-            aria-hidden="true"
-          />
+          <DecorativeSceneImage scene="quiz" className="quiz-decor" />
         </aside>
 
         <section className="page-card paper-sheet quiz-card">

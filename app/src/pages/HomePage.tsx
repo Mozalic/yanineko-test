@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { useLocale } from '../App';
 import { ARTWORKS } from '../artwork';
+import { DecorativeSceneImage } from '../components/DecorativeSceneImage';
 import { LOCALES, t } from '../i18n';
 import { useQuizStore } from '../store/quizStore';
 import { loadDraft } from '../utils/storage';
@@ -22,12 +23,7 @@ export function HomePage() {
             src={homeArtwork.src}
             alt={t(locale, homeArtwork.altKey)}
           />
-          <img
-            className="scene-decor home-decor"
-            src="/generated/ui/decor-home.png"
-            alt=""
-            aria-hidden="true"
-          />
+          <DecorativeSceneImage scene="home" className="home-decor" />
         </div>
 
         <div className="page-card paper-sheet home-dossier">
