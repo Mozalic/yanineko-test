@@ -222,7 +222,7 @@ describe('locale routing and QuizPage', () => {
       index: 11,
     });
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    renderApp('/zh-CN/quiz?inv=roommate&ref=a%20b');
+    renderApp('/zh-CN/quiz?debug=1&ending=rentPaid&inv=yani&ref=keep');
     await screen.findByRole('group', { name: '结果马上出现，最真实的想法？' });
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
@@ -234,8 +234,8 @@ describe('locale routing and QuizPage', () => {
     await waitFor(() => {
       expect(window.location.pathname).toBe('/zh-CN/result');
     });
-    expect(window.location.search).toBe('?inv=roommate&ref=a%20b');
-    expect(await screen.findByRole('heading', { name: '今天也在世界无烟日通风' }))
+    expect(window.location.search).toBe('?debug=1&ending=rentPaid&inv=yani&ref=keep');
+    expect(await screen.findByRole('heading', { name: '今天也在准时交租' }))
       .toBeInTheDocument();
     await waitFor(() => {
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
@@ -304,9 +304,9 @@ describe('HomePage and ResultPage routing', () => {
     saveResult(RESULT);
     useQuizStore.setState({ answers: [...EMPTY_ANSWERS], index: 999, outcome: null });
 
-    renderApp('/zh-TW/result?inv=friend&ref=keep');
+    renderApp('/zh-TW/result?debug=1&ending=rentPaid&inv=yani&ref=keep');
 
-    expect(await screen.findByRole('heading', { name: '今天也在冷場救場' }))
+    expect(await screen.findByRole('heading', { name: '今天也在準時繳房租' }))
       .toBeInTheDocument();
     expect(screen.getByText('本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。'))
       .toBeInTheDocument();
@@ -315,7 +315,10 @@ describe('HomePage and ResultPage routing', () => {
     expect(screen.getByText('這是非官方同人娛樂測驗，不是心理、人格或醫學診斷。'))
       .toBeInTheDocument();
     expect(screen.getByRole('link', { name: '再測一次' }))
-      .toHaveAttribute('href', '/zh-TW/quiz?inv=friend&ref=keep');
+      .toHaveAttribute(
+        'href',
+        '/zh-TW/quiz?debug=1&ending=rentPaid&inv=yani&ref=keep',
+      );
     expect(useQuizStore.getState()).toMatchObject({
       answers: RESULT.answers,
       index: 999,

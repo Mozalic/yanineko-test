@@ -76,3 +76,27 @@ it.each([
 
   expect(await screen.findByRole('navigation', { name: accessibleName })).toBeInTheDocument();
 });
+
+it('preserves the complete debug query in locale and Quiz links', async () => {
+  window.history.replaceState(
+    {},
+    '',
+    '/zh-CN/?debug=1&ending=rentPaid&inv=yani&ref=keep',
+  );
+
+  render(<App />);
+
+  const localeLinks = within(await screen.findByRole('navigation', { name: '语言选择' }))
+    .getAllByRole('link');
+  expect(localeLinks.map((link) => link.getAttribute('href'))).toEqual([
+    '/zh-CN/?debug=1&ending=rentPaid&inv=yani&ref=keep',
+    '/zh-TW/?debug=1&ending=rentPaid&inv=yani&ref=keep',
+    '/ja-JP/?debug=1&ending=rentPaid&inv=yani&ref=keep',
+    '/en/?debug=1&ending=rentPaid&inv=yani&ref=keep',
+  ]);
+  expect(screen.getByRole('link', { name: '开始测试' }))
+    .toHaveAttribute(
+      'href',
+      '/zh-CN/quiz?debug=1&ending=rentPaid&inv=yani&ref=keep',
+    );
+});

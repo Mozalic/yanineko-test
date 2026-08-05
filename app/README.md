@@ -54,3 +54,11 @@ npm run audit:dist
 ## 发布前人工门禁
 
 自动化通过不代表允许公开发布。仍需留档确认知识产权/二创路线、四语言真人审校，并在真实浏览器完成 360×800、768×1024、1280×720 的首页、答题、常规/隐藏/对比结果、键盘、焦点、radio 语义、减少动画和两种分享图下载检查。
+
+### Ending debug preview
+
+Append `?debug=1` to the result route to expose the local ending chooser. Direct links use
+`/:locale/result?debug=1&ending={resultId}` with one of `yani`, `yaku`, `hame`, `kansai`,
+`aru`, `imoko`, `tatsuro`, `landlord`, `noSmokingDay`, `rentPaid`, or `repeater`. Debug
+selection lives only in the URL, never overwrites saved answers or results, and disables
+invite-link generation while a synthetic ending is displayed.

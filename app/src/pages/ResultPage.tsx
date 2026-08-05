@@ -5,6 +5,8 @@ import { useLocale } from '../App';
 import { ARTWORKS } from '../artwork';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
+import { ResultDebugPanel } from '../debug/ResultDebugPanel';
+import { resolveResultPreview } from '../debug/resultPreview';
 import { t } from '../i18n';
 import {
   CARD_SIZES,
@@ -35,7 +37,9 @@ export function ResultPage() {
   const locale = useLocale();
   const { search } = useLocation();
   const [params] = useSearchParams();
-  const outcome = useQuizStore((state) => state.outcome);
+  const actualOutcome = useQuizStore((state) => state.outcome);
+  const preview = resolveResultPreview(params, actualOutcome);
+  const outcome = preview.outcome;
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const downloadLock = useRef(false);
@@ -72,6 +76,7 @@ export function ResultPage() {
   const shareUrl = new URL(`/${locale}/`, window.location.origin).toString();
   const shareText = buildShareText(locale, outcome, shareUrl);
   const resultArtwork = ARTWORKS[outcome.resultId];
+  const inviteDisabled = preview.isPreview || actualOutcome === null;
 
   const copyText = async (text: string) => {
     if (!mounted.current) return;
@@ -99,6 +104,11 @@ export function ResultPage() {
     }
 
     await copyText(shareText);
+  };
+
+  const copyInvite = async () => {
+    if (inviteDisabled || actualOutcome === null) return;
+    await copyText(buildInviteUrl(window.location.origin, locale, actualOutcome));
   };
 
   const download = async (size: 'standard' | 'story') => {
@@ -157,6 +167,13 @@ export function ResultPage() {
         </article>
 
         <article className="page-card paper-sheet result-dossier">
+          {preview.debugEnabled && (
+            <ResultDebugPanel
+              locale={locale}
+              selectedEnding={preview.selectedEnding}
+              hasActualOutcome={actualOutcome !== null}
+            />
+          )}
           <h1 id="result-title">{t(locale, `result.${outcome.resultId}.title`)}</h1>
           <p className="result-body">{t(locale, `result.${outcome.resultId}.body`)}</p>
 
@@ -234,10 +251,17 @@ export function ResultPage() {
             <button
               type="button"
               data-action="secondary"
-              onClick={() => copyText(buildInviteUrl(window.location.origin, locale, outcome))}
+              disabled={inviteDisabled}
+              aria-describedby={inviteDisabled ? 'debug-invite-disabled' : undefined}
+              onClick={() => void copyInvite()}
             >
               {t(locale, 'share.invite')}
             </button>
+            {inviteDisabled && (
+              <p id="debug-invite-disabled" className="debug-invite-note">
+                {t(locale, 'debug.inviteDisabled')}
+              </p>
+            )}
             <Link
               to={quizPath}
               data-action="tertiary"

@@ -12,7 +12,10 @@ vi.mock('../share/card', async (importOriginal) => {
 });
 
 import App from '../App';
+import { ARTWORKS } from '../artwork';
 import { scoreQuiz } from '../core/score';
+import { DEBUG_ENDING_IDS } from '../debug/resultPreview';
+import { t } from '../i18n';
 import { useQuizStore } from '../store/quizStore';
 import {
   loadDraft,
@@ -422,6 +425,130 @@ describe('ResultPage content and comparison', () => {
   });
 });
 
+describe('ResultPage ending debug preview', () => {
+  it('does not expose debug controls without the exact gate', async () => {
+    saveOutcome();
+    renderResult('/zh-CN/result?debug=0&ending=rentPaid');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      t('zh-CN', `result.${NORMAL_OUTCOME.resultId}.title`),
+    );
+    expect(screen.queryByRole('button', { name: t('zh-CN', 'debug.toggle') }))
+      .not.toBeInTheDocument();
+  });
+
+  it('opens a requested ending without a persisted result', async () => {
+    renderResult('/zh-CN/result?debug=1&ending=rentPaid&inv=landlord');
+    expect(await screen.findByRole('heading', {
+      name: t('zh-CN', 'result.rentPaid.title'), level: 1,
+    })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: t('zh-CN', 'art.rentPaid.alt') }))
+      .toHaveAttribute('src', '/generated/artwork/rentPaid.webp');
+  });
+
+  it('uses preview outcome for card assets and filename', async () => {
+    const user = userEvent.setup();
+    renderResult('/en/result?debug=1&ending=rentPaid');
+    await user.click(await screen.findByRole('button', { name: /Download result card 3:4/ }));
+    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('rentPaid', 'standard');
+    expect(downloadClicks[0].download).toBe('yanineko-rentPaid-standard.png');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Still Paying Rent on Time');
+  });
+
+  it('uses the preview outcome in shared text instead of the persisted result', async () => {
+    const user = userEvent.setup();
+    const share = vi.fn().mockResolvedValue(undefined);
+    installShare(share);
+    saveOutcome();
+    renderResult('/en/result?debug=1&ending=rentPaid');
+
+    await user.click(await screen.findByRole('button', { name: t('en', 'share.copy') }));
+
+    expect(share).toHaveBeenCalledWith({
+      text: expect.stringContaining('Still Paying Rent on Time'),
+    });
+    expect(share.mock.calls[0][0]?.text).not.toContain('Still Buried in Empty Cans');
+  });
+
+  it('disables invite for every synthetic preview and explains why', async () => {
+    renderResult('/en/result?debug=1');
+    const invite = await screen.findByRole('button', { name: /Invite/ });
+    expect(invite).toBeDisabled();
+    expect(screen.getByText('Invite links are disabled in debug previews.')).toBeVisible();
+  });
+
+  it('changes only URL state and keeps persisted state byte-identical', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    saveDraft(DRAFT);
+    localStorage.setItem('unrelated', 'keep-me');
+    renderResult('/en/result?debug=1&ref=keep');
+    await screen.findByRole('heading', { level: 1 });
+    const stateSnapshot = () => JSON.stringify({
+      answers: useQuizStore.getState().answers,
+      index: useQuizStore.getState().index,
+      outcome: useQuizStore.getState().outcome,
+    });
+    const storageSnapshot = () => Array.from({ length: localStorage.length }, (_, index) => {
+      const key = localStorage.key(index)!;
+      return [key, localStorage.getItem(key)] as const;
+    }).sort(([left], [right]) => left.localeCompare(right));
+    const beforeStore = stateSnapshot();
+    const beforeStorage = storageSnapshot();
+    const submit = vi.spyOn(useQuizStore.getState(), 'submit');
+    const reset = vi.spyOn(useQuizStore.getState(), 'reset');
+    await user.click(await screen.findByRole('button', { name: 'Ending debug' }));
+    await user.click(screen.getByRole('radio', { name: 'Still Paying Rent on Time' }));
+    expect(stateSnapshot()).toBe(beforeStore);
+    expect(storageSnapshot()).toEqual(beforeStorage);
+    expect(submit).not.toHaveBeenCalled();
+    expect(reset).not.toHaveBeenCalled();
+    expect(window.location.search).toContain('ending=rentPaid');
+  });
+
+  it.each(DEBUG_ENDING_IDS)('renders debug ending %s through the normal mapping', async (id) => {
+    renderResult(`/en/result?debug=1&ending=${id}`);
+    expect(await screen.findByRole('heading', {
+      level: 1,
+      name: t('en', `result.${id}.title`),
+    })).toBeVisible();
+    expect(screen.getByRole('img', { name: t('en', `art.${id}.alt`) }))
+      .toHaveAttribute('src', ARTWORKS[id].src);
+  });
+
+  it('falls back from an invalid ending to the hydrated actual result', async () => {
+    saveOutcome();
+    renderResult('/en/result?debug=1&ending=bogus');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      t('en', `result.${NORMAL_OUTCOME.resultId}.title`),
+    );
+    expect(screen.queryByText('bogus')).not.toBeInTheDocument();
+  });
+
+  it('selects the safe yani preview when debug has no persisted result', async () => {
+    const user = userEvent.setup();
+    renderResult('/en/result?debug=1');
+    expect(await screen.findByRole('heading', {
+      level: 1,
+      name: t('en', 'result.yani.title'),
+    })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: t('en', 'debug.toggle') }));
+    expect(screen.getByRole('radio', { name: t('en', 'result.yani.title') })).toBeChecked();
+  });
+
+  it('restores the real invite after selecting Actual result', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    renderResult('/en/result?debug=1&ending=rentPaid&ref=keep');
+    const invite = await screen.findByRole('button', { name: t('en', 'share.invite') });
+    expect(invite).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: t('en', 'debug.toggle') }));
+    await user.click(screen.getByRole('radio', { name: t('en', 'debug.actual') }));
+    await waitFor(() => expect(invite).toBeEnabled());
+    expect(new URLSearchParams(window.location.search).has('ending')).toBe(false);
+    expect(new URLSearchParams(window.location.search).get('ref')).toBe('keep');
+  });
+});
+
 describe('ResultPage share actions', () => {
   it('uses native share without writing to the clipboard or claiming a copy', async () => {
     const user = userEvent.setup();
@@ -684,7 +811,7 @@ describe('ResultPage share actions', () => {
   it('omits an invalid inviter from the card', async () => {
     const user = userEvent.setup();
     saveOutcome();
-    renderResult('/zh-CN/result?inv=hacker');
+    renderResult('/zh-CN/result?inv=rentPaid');
 
     await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
 
