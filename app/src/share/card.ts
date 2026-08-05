@@ -108,7 +108,7 @@ export async function loadCardAssets(
   return assets;
 }
 
-function wrappedLines(ctx: Card2D, text: string, maxWidth: number): string[] {
+function characterWrappedLines(ctx: Card2D, text: string, maxWidth: number): string[] {
   const characters = Array.from(text);
   if (characters.length === 0) return [''];
 
@@ -129,6 +129,45 @@ function wrappedLines(ctx: Card2D, text: string, maxWidth: number): string[] {
   return lines;
 }
 
+function contentWrappedLines(ctx: Card2D, text: string, maxWidth: number): string[] {
+  const words = text.trim().split(/\s+/u);
+  if (words.length <= 1) return characterWrappedLines(ctx, text, maxWidth);
+
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    if (ctx.measureText(word).width > maxWidth) {
+      if (line !== '') {
+        lines.push(line);
+        line = '';
+      }
+      lines.push(...characterWrappedLines(ctx, word, maxWidth));
+      continue;
+    }
+
+    const candidate = line === '' ? word : `${line} ${word}`;
+    if (line !== '' && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+
+  if (line !== '') lines.push(line);
+  return lines;
+}
+
+function fitTitleFont(ctx: Card2D, title: string): void {
+  const words = title.trim().split(/\s+/u);
+  for (let size = 64; size >= 48; size -= 2) {
+    ctx.font = `700 ${size}px system-ui, sans-serif`;
+    if (words.length <= 1 || words.every((word) => ctx.measureText(word).width <= COPY_WIDTH)) {
+      return;
+    }
+  }
+}
+
 function drawWrappedText(
   ctx: Card2D,
   text: string,
@@ -137,7 +176,7 @@ function drawWrappedText(
   maxWidth: number,
   lineHeight: number,
 ): number {
-  const lines = wrappedLines(ctx, text, maxWidth);
+  const lines = contentWrappedLines(ctx, text, maxWidth);
   lines.forEach((line, index) => ctx.fillText(line, x, startY + index * lineHeight));
   return startY + lines.length * lineHeight;
 }
@@ -177,10 +216,11 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
 
   ctx.fillStyle = colors.ink;
   ctx.textAlign = 'center';
-  ctx.font = '700 64px system-ui, sans-serif';
+  const title = t(opts.locale, `result.${opts.outcome.resultId}.title`);
+  fitTitleFont(ctx, title);
   const afterTitle = drawWrappedText(
     ctx,
-    t(opts.locale, `result.${opts.outcome.resultId}.title`),
+    title,
     COPY_CENTER,
     140,
     COPY_WIDTH,
@@ -234,7 +274,7 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
     const comparison = fmt(t(opts.locale, 'compare.score'), { p: score });
     ctx.fillStyle = colors.warn;
     ctx.font = '700 42px system-ui, sans-serif';
-    const [firstComparisonLine] = wrappedLines(ctx, comparison, SAFE_WIDTH);
+    const [firstComparisonLine] = contentWrappedLines(ctx, comparison, SAFE_WIDTH);
     const comparisonMetrics = textVerticalMetrics(ctx, firstComparisonLine);
     drawWrappedText(
       ctx,
@@ -248,13 +288,13 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
 
   ctx.fillStyle = colors.ink;
   ctx.font = '28px system-ui, sans-serif';
-  const urlLines = wrappedLines(ctx, opts.url, SAFE_WIDTH);
+  const urlLines = characterWrappedLines(ctx, opts.url, SAFE_WIDTH);
   ctx.font = '22px system-ui, sans-serif';
   const disclosureGroups = ([
     'app.disclaimer.age',
     'app.disclaimer.health',
     'app.disclaimer.fan',
-  ] as const).map((key) => wrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
+  ] as const).map((key) => characterWrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
   const disclosureLineCount = disclosureGroups.reduce(
     (total, lines) => total + lines.length,
     0,

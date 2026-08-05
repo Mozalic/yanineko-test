@@ -1,6 +1,7 @@
 /// <reference types="node" />
 
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
@@ -63,6 +64,84 @@ const FINAL_UI_FILES = [
   'share-frame-story-anime-v2.webp',
   'wall-olive-apartment-v2.webp',
 ] as const;
+
+const STORY_CONTENT_SAFE_ZONES = [
+  { name: 'title and summary', x: 64, y: 64, width: 480, height: 366 },
+  { name: 'dimensions', x: 64, y: 430, width: 436, height: 520 },
+  { name: 'artwork', x: 580, y: 220, width: 340, height: 480 },
+  { name: 'comparison and footer', x: 64, y: 1400, width: 952, height: 480 },
+] as const;
+
+const WEBP_SAFE_ZONE_SCRIPT = String.raw`
+import json
+import sys
+from PIL import Image, ImageChops, ImageStat
+
+image = Image.open(sys.argv[1]).convert('RGB')
+zones = json.loads(sys.argv[2])
+results = []
+for zone in zones:
+    left = zone['x']
+    top = zone['y']
+    right = left + zone['width']
+    bottom = top + zone['height']
+    gray = image.crop((left, top, right, bottom)).convert('L')
+    histogram = gray.histogram()
+    pixel_count = gray.width * gray.height
+    dark_count = sum(histogram[:150])
+    edge_count = 0
+    edge_sample_count = 0
+    if gray.width > 1:
+        horizontal = ImageChops.difference(
+            gray.crop((1, 0, gray.width, gray.height)),
+            gray.crop((0, 0, gray.width - 1, gray.height)),
+        )
+        horizontal_histogram = horizontal.histogram()
+        edge_count += sum(horizontal_histogram[31:])
+        edge_sample_count += horizontal.width * horizontal.height
+    if gray.height > 1:
+        vertical = ImageChops.difference(
+            gray.crop((0, 1, gray.width, gray.height)),
+            gray.crop((0, 0, gray.width, gray.height - 1)),
+        )
+        vertical_histogram = vertical.histogram()
+        edge_count += sum(vertical_histogram[31:])
+        edge_sample_count += vertical.width * vertical.height
+    stats = ImageStat.Stat(gray)
+    results.append({
+        'name': zone['name'],
+        'meanLuma': stats.mean[0],
+        'standardDeviation': stats.stddev[0],
+        'darkRatio': dark_count / pixel_count,
+        'busyEdgeRatio': edge_count / edge_sample_count,
+    })
+print(json.dumps(results))
+`;
+
+function sampleWebpSafeZones(
+  path: string,
+  zones: typeof STORY_CONTENT_SAFE_ZONES,
+): Array<{
+  name: string;
+  meanLuma: number;
+  standardDeviation: number;
+  darkRatio: number;
+  busyEdgeRatio: number;
+}> {
+  const result = spawnSync(
+    process.env.PYTHON ?? 'python',
+    ['-c', WEBP_SAFE_ZONE_SCRIPT, path, JSON.stringify(zones)],
+    { encoding: 'utf8' },
+  );
+
+  if (result.error !== undefined || result.status !== 0) {
+    throw new Error(
+      `Unable to sample WebP safe zones with Pillow: ${result.error?.message ?? result.stderr}`,
+    );
+  }
+
+  return JSON.parse(result.stdout) as ReturnType<typeof sampleWebpSafeZones>;
+}
 
 const OPAQUE_RGBA_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGklEQVR4nGPgEpH7r2Fk85/BLSDqf0pexX8AMtoHCdC1xmkAAAAASUVORK5CYII=',
@@ -306,6 +385,18 @@ describe('release asset boundary', () => {
     const uiFiles = readdirSync(resolve(GENERATED_ROOT, 'ui')).sort();
 
     expect(uiFiles).toEqual(FINAL_UI_FILES);
+  });
+
+  it('keeps every story-card Canvas content zone light and visually quiet', () => {
+    const storyFramePath = resolve(PUBLIC_ROOT, UI_ASSETS.shareFrames.story.slice(1));
+    const samples = sampleWebpSafeZones(storyFramePath, STORY_CONTENT_SAFE_ZONES);
+
+    for (const sample of samples) {
+      expect(sample.meanLuma, `${sample.name} must use light old paper`).toBeGreaterThanOrEqual(190);
+      expect(sample.standardDeviation, `${sample.name} must remain visually quiet`).toBeLessThan(12);
+      expect(sample.darkRatio, `${sample.name} must not contain dark decoration`).toBeLessThan(0.001);
+      expect(sample.busyEdgeRatio, `${sample.name} must not contain busy edges`).toBeLessThan(0.002);
+    }
   });
 
   it('does not ship retired UI assets', () => {

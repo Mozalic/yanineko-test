@@ -183,7 +183,7 @@ describe('drawShareCard', () => {
     }, {});
 
     expect(calls.some((call) => call.fn === 'drawImage')).toBe(false);
-    const text = drawnText(calls).join('');
+    const text = drawnText(calls).join(' ');
     expect(text).toContain(t('en', `result.${NORMAL_OUTCOME.resultId}.title`));
     expect(text).toContain(t('en', `result.${NORMAL_OUTCOME.resultId}.short`));
     expect(text).toContain('D 0');
@@ -254,6 +254,69 @@ describe('drawShareCard', () => {
     );
     expect(drawnText(calls).join('')).toContain(
       t('ja-JP', `result.${HIDDEN_OUTCOME.resultId}.short`),
+    );
+  });
+
+  it.each(['standard', 'story'] as const)(
+    'wraps the exact long English titles and summaries on word boundaries in %s cards',
+    (size) => {
+      const cases = [
+        {
+          resultId: 'yani' as const,
+        },
+        {
+          resultId: 'rentPaid' as const,
+        },
+      ];
+
+      for (const testCase of cases) {
+        const { calls, context } = fakeContext();
+        drawShareCard(context, {
+          size,
+          locale: 'en',
+          outcome: { ...NORMAL_OUTCOME, resultId: testCase.resultId },
+          url: 'https://example.test/en/',
+        }, {});
+        const titleLines = calls.filter((call) => (
+          call.fn === 'fillText'
+          && call.font.startsWith('700 ')
+          && Number(call.args[2]) < 430
+        )).map((call) => String(call.args[0]));
+        const summaryLines = calls.filter((call) => (
+          call.fn === 'fillText'
+          && call.font === '36px system-ui, sans-serif'
+          && Number(call.args[2]) < 430
+        )).map((call) => String(call.args[0]));
+
+        expect(titleLines.join(' '), testCase.resultId).toBe(
+          t('en', `result.${testCase.resultId}.title`),
+        );
+        expect(summaryLines.join(' '), testCase.resultId).toBe(
+          t('en', `result.${testCase.resultId}.short`),
+        );
+        expect(titleLines.some((line) => /Philoso(?:p)?$/u.test(line))).toBe(false);
+        expect(titleLines).not.toContain('R');
+        expect(summaryLines.some((line) => /\bsti$/u.test(line))).toBe(false);
+      }
+    },
+  );
+
+  it('preserves character wrapping for CJK result copy', () => {
+    const { calls, context } = fakeContext();
+    drawShareCard(context, {
+      size: 'story',
+      locale: 'zh-CN',
+      outcome: NORMAL_OUTCOME,
+      url: 'https://example.test/zh-CN/',
+    }, {});
+    const contentLines = calls.filter((call) => (
+      call.fn === 'fillText'
+      && Number(call.args[2]) < 430
+    )).map((call) => String(call.args[0]));
+
+    expect(contentLines.join('')).toBe(
+      `${t('zh-CN', `result.${NORMAL_OUTCOME.resultId}.title`)}`
+      + `${t('zh-CN', `result.${NORMAL_OUTCOME.resultId}.short`)}`,
     );
   });
 
