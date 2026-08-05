@@ -56,10 +56,15 @@ RESULT ASPECT-RATIO REGENERATION: Original compact bottom-right exaggerated chea
 #### `share-frame-standard-anime-v2.webp`
 
 ```text
-Use case: stylized-concept
-Asset type: complete 3:4 share-card raster frame
-STANDARD 3:4: Original complete 1080x1440 anime share-card frame. Dirty olive apartment plaster edge #74745e, dark brown wooden batten accents #49372c, old-paper central sheet #e8dfc8, roasted-brown #6f452f stamps without letters, thick-outline cel-art extinguished butts, cool ash, cup rings and one tiny exaggerated ceramic ashtray restricted to the outer edges. Keep the title, dimension bars, artwork slot, URL and bottom disclaimer zones calm and empty. Risograph grain and slight misregistration. No characters, readable text, logo, brand, watermark, burning cigarette, photo realism, or copied official composition.
+Use case: precise-object-edit
+Asset type: complete 3:4 share-card raster frame with strict content-safe interior
+Input images: Image 1: latest thin-border candidate, edit target
+Primary request: change only the border thickness. Shrink all olive plaster and dark wood decoration into the outermost 32 to 40 pixels. Expand the calm uninterrupted old-paper sheet so it fully covers at least x=48-1032 and y=48-1408 on a logical 1080x1440 canvas. There must be no dark edge, border texture, stain focal point, line, panel, stamp, ring, ash, or prop at any x from 48 through 1032 or y from 48 through 1408.
+Protected rectangles remain absolute: title/copy x=100-540,y=100-430; dimensions x=64-500,y=430-950; artwork x=600-900,y=230-630; comparison/URL/disclaimers x=64-1016,y=930-1400. Do not relax these rectangles.
+Style and invariants: preserve opaque 3:4 format, dirty olive #74745e and dark wood #49372c only in the extreme outer border, calm old paper #e8dfc8 throughout the interior, anime cel-art treatment, subtle risograph grain and slight print misregistration. No props, readable text, logo, brand, watermark, flame, ember, realism, photography, copied official composition, interior boxes, or horizontal seam.
 ```
+
+Review Round 1 provenance: the committed V2 frame was first inspected at original detail and used as an edit target in built-in ImageGen. A first thin-border candidate was rejected because its estimated inner edge at approximately x=70/1010 could still enter the conservative content rectangles. The exact prompt above produced the selected second built-in candidate (1086 x 1448, exact 3:4), which was normalized to an opaque 1080 x 1440 RGB WebP. No API-key CLI, native-transparency path, or non-built-in generator was used.
 
 #### `share-frame-story-anime-v2.webp`
 
@@ -75,7 +80,7 @@ STORY 9:16 TARGETED REGENERATION: Original complete 1080x1920 anime story share-
 - All six final files were inspected with `view_image` at original detail after conversion. The wall has a quiet readable center and structural battens/stains without literal copying. The transparent props have complete silhouettes, page-appropriate side placement, no flame/ember, text, brand-like marks, realistic metal, or visible green fringe.
 - Raw selected aspect ratios were 1:1 (wall/home), 2:3 (quiz), 3:2 (result), 3:4 (standard), and a pixel-rounded 9:16 source of 941 x 1672 (story; the exact 9:16 width is 940.5 pixels). No candidate with an incompatible composition ratio was stretched into a final slot.
 - Final alpha checks: all four corner alpha values are `0`; transparent coverage is 90.05% (`home`), 89.77% (`quiz`), and 79.20% (`result`); visible subject pixel counts are 156407, 160894, and 327204 respectively. The release-test green-spill predicate reports `0` for every transparent V2 decoration.
-- Standard-frame inspection found the title, dimension-bar, artwork, URL, and disclaimer zones calm and empty. Story-frame inspection found the central 65% and bottom 30% available for localized content; decoration remains at the upper/side outer edges, and the transition into the bottom old-paper field is soft rather than a structural horizontal seam.
+- Review Round 1 standard-frame inspection found all raster decoration confined outside the protected title/copy (x=100–540, y=100–430), dimensions (x=64–500, y=430–950), artwork (x=600–900, y=230–630), and comparison/URL/disclaimer (x=64–1016, y=930–1400) rectangles. Pixel checks found zero pixels below luma 120 in every protected rectangle (minimum luma 195.6, 196.5, 193.1, and 173.5 respectively). An ignored 1080 x 1440 acceptance composite used the longest English result title and short copy, the exact artwork slot, all six dimension rows, a two-line maximum-width URL, comparison text, and all three disclaimers at `app/src/share/card.ts` coordinates; original-detail inspection found no frame ornament or prop competing with any overlay. Story-frame inspection found the central 65% and bottom 30% available for localized content; decoration remains at the upper/side outer edges, and the transition into the bottom old-paper field is soft rather than a structural horizontal seam.
 
 ## Legacy UI release files (superseded pending removal in Tasks 5–7)
 
