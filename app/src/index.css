@@ -371,6 +371,8 @@ label.option input {
 
 .result-dossier h1 {
   font-size: clamp(2rem, 5vw, 3.8rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .result-explanation {

@@ -51,4 +51,10 @@ describe('single-theme CSS contract', () => {
     expect(indexCss).toMatch(/@media \(min-width: 56rem\)[\s\S]*?\.home-scene[\s\S]*?grid-template-columns: minmax\(0, 1\.05fr\) minmax\(0, 0\.95fr\);/);
     expect(indexCss).toContain('overflow-x: clip;');
   });
+
+  it('balances every result heading and can break long localized words without overflow', () => {
+    expect(indexCss).toMatch(
+      /\.result-dossier h1 \{[\s\S]*?text-wrap: balance;[\s\S]*?overflow-wrap: anywhere;[\s\S]*?\}/,
+    );
+  });
 });

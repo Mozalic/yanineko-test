@@ -34,6 +34,10 @@ function RuntimeDocument({ children }: { children: ReactNode }) {
     document.title = t(locale, 'app.title');
   }, [locale]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
   return children;
 }
 

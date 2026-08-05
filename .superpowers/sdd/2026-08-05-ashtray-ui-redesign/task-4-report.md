@@ -82,3 +82,41 @@
 - 审阅建议恢复 18+，但 Task 4 直接视觉契约明确要求 16+，因此维持四语言 16+；后续若产品分级恢复 18+，应由内容决策统一调整。
 - 本任务未执行浏览器截图比较；响应式与无横向风险由 DOM/CSS 契约和构建覆盖，最终视觉走查仍应在素材加载 Task 5 后按 360/768/1280 宽度完成。
 - Task 5 才处理素材加载策略；本任务只消费现有本地生成路径。
+
+## 浏览器审查回修
+
+提交：`fix: polish result navigation and locale state`
+
+### 问题与根因
+
+- 360 × 800 完成答题进入结果页时继承约 117px 的页面滚动：BrowserRouter 切换 view 时没有浏览器滚动恢复边界，结果页因此从角色海报中段开始。
+- “今天也在烟灰缸旁哲学”在 1280 与 360 都出现末尾“学”单字孤行：结果标题仅依靠容器宽度和字号自然断行，没有通用的行平衡策略。
+- 首页当前语言没有 `aria-current="page"`：CSS 已有当前项样式，但 `Link` 未输出当前 locale 的语义状态。
+
+### RED / GREEN
+
+- 滚动恢复 RED：既有 Q12 提交集成测试导航到结果页后，`scrollTo` 调用次数为 0。
+- 滚动恢复 GREEN：`RuntimeDocument` 在 `location.pathname` 改变时调用 `window.scrollTo({ top: 0, left: 0, behavior: 'auto' })`；提交、query、草稿与保存结果断言保持通过。
+- 标题排版 RED：CSS 契约测试无法找到结果标题的行平衡与长词安全断行规则。
+- 标题排版 GREEN：所有 `.result-dossier h1` 使用 `text-wrap: balance` 与 `overflow-wrap: anywhere`，未修改任何本地化字符串，也没有结果 ID 特例。
+- 当前语言 RED：zh-CN 当前链接的 `aria-current` 为 null。
+- 当前语言 GREEN：仅 `nextLocale === locale` 的链接输出 `aria-current="page"`，其他三个链接不输出该属性。
+- 三项独立定向测试各 1/1 通过；页面/CSS 定向合并验证为 4 文件、44 测试通过。
+
+### 浏览器证据状态
+
+- 修复前独立浏览器审查记录：360 × 800 结果页 `scrollY ≈ 117`、角色海报 `top < 0`；1280 × 720 与 360 × 800 的目标标题均出现“学”单字孤行。
+- 本实施线程按 Browser 技能连接 `http://127.0.0.1:4173/zh-CN/` 两次；运行时可用浏览器列表为空并返回 `No browser is available`。按技能约束未用独立 Playwright 或其他后端冒充浏览器复验。
+- 自动化可验证记录：路由切换请求滚动坐标为 `top=0, left=0, behavior=auto`；首页 zh-CN 链接为唯一 `aria-current="page"` 项；结果标题使用通用行平衡并允许安全断词。
+- 修复后的 1280 × 720 / 360 × 800 `scrollY`、标题逐行 DOMRect 与横向溢出数据：由原独立浏览器审查代理复审补验，本线程不伪造数值。
+
+### 回修后验证
+
+- 定向：`npm test -- src/pages/HomePage.test.tsx src/pages/QuizPage.test.tsx src/pages/ResultPage.test.tsx src/theme/themes.test.ts`
+  - 4 文件、44 测试全部通过。
+- 全量：`npm test`
+  - 21 文件、187 通过、1 跳过、0 失败。
+- 静态检查：`npm run lint`
+  - 0 错误。
+- 生产构建：`npm run build`
+  - TypeScript 与 Vite 构建成功，49 个模块完成转换。

@@ -184,6 +184,7 @@ describe('locale routing and QuizPage', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     renderApp('/zh-CN/quiz?inv=roommate&ref=a%20b');
     await screen.findByRole('group', { name: '结果马上出现，最真实的想法？' });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     fireEvent.click(screen.getAllByRole('radio')[3]);
     const finish = screen.getByRole('button', { name: '看我会住进哪一间' });
@@ -196,6 +197,9 @@ describe('locale routing and QuizPage', () => {
     expect(window.location.search).toBe('?inv=roommate&ref=a%20b');
     expect(await screen.findByRole('heading', { name: '今天也在世界无烟日通风' }))
       .toBeInTheDocument();
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+    });
     expect(localStorage.getItem('yanineko.theme.v1')).toBe(legacyTheme);
     expect(setItem).not.toHaveBeenCalledWith('yanineko.theme.v1', expect.any(String));
     expect(loadDraft()).toBeNull();

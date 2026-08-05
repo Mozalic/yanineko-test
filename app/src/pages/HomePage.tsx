@@ -33,7 +33,12 @@ export function HomePage() {
         <div className="page-card paper-sheet home-dossier">
           <nav aria-label="language" className="locale-links">
             {LOCALES.map((nextLocale) => (
-              <Link key={nextLocale} to={`/${nextLocale}/${search}`} lang={nextLocale}>
+              <Link
+                key={nextLocale}
+                to={`/${nextLocale}/${search}`}
+                lang={nextLocale}
+                aria-current={nextLocale === locale ? 'page' : undefined}
+              >
                 {nextLocale}
               </Link>
             ))}

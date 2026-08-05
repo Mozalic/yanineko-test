@@ -50,3 +50,16 @@ it('keeps the saved-draft continuation as the primary home action', async () => 
   expect(within(actions).getByRole('link', { name: '开始测试' }))
     .toHaveAttribute('data-action', 'secondary');
 });
+
+it('marks only the active locale link as the current page', async () => {
+  render(<App />);
+
+  const navigation = await screen.findByRole('navigation', { name: 'language' });
+  const links = within(navigation).getAllByRole('link');
+
+  expect(links.find((link) => link.textContent === 'zh-CN')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toHaveLength(1);
+});
