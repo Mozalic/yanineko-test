@@ -30,7 +30,9 @@
 
 ## 发布生成素材溯源
 
-- 2026-08-06：内置 ImageGen 分别生成并经原始尺寸人工审阅的两份原创候选，随后作为当前发布素材的唯一输入：`paper-crumple.webp` 使用 `exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png`；`repeater.webp` 使用 `exec-a6ae2908-9e93-4d54-b7b3-c9187e3df292.png`。两者均无外部 URL、未使用官方图作为编辑目标，也未复制 `reference/` 文件；精确提示、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
+- `paper-crumple.webp`：2026-08-06 由内置 ImageGen 生成并经原始尺寸审阅，当前发布输入为 `exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png`。
+- `repeater.webp`：2026-08-07 基于原始“八位住民机械地选择同一位置”文字概念，由内置 ImageGen 纯文本全新生成；当前发布输入为 `exec-c6324ef8-646e-457e-91f4-f0bbf5d245ca.png`。最终调用没有传入旧发布图、失败候选、官方图或任何其他图片，不属于编辑、重绘或续作流程。
+- 两份素材均无外部 URL，也未复制 `reference/` 文件；精确提示、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
 
 ## 次级来源
 

@@ -33,10 +33,10 @@
 
 以下为内置 ImageGen 的原创候选和最终归一化发布文件，不是 `reference/` 研究素材，也没有外部下载 URL。候选只在本地生成目录中保留为生成溯源，不进入仓库或发布包。
 
-| 发布文件 | 内置生成候选（2026-08-06） | 源元数据 | 源 SHA-256 | 最终元数据 | 最终 SHA-256 |
+| 发布文件 | 内置生成候选 | 源元数据 | 源 SHA-256 | 最终元数据 | 最终 SHA-256 |
 | --- | --- | --- | --- | --- | --- |
 | `app/public/generated/ui/paper-crumple.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png` | PNG, RGB/sRGB, opaque, 1024 × 1536, 2,954,975 bytes | `387d890260a66a101f4cf94eaca4cbc0d9ccf64a24da7464ee02f7385f1d5934` | WebP, RGB/sRGB, opaque, 1024 × 1536, 438,386 bytes | `1c7684f7ed723afc38abec01e80230e7c9fd402cbae42c12f9f06127d4021773` |
-| `app/public/generated/artwork/repeater.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-a6ae2908-9e93-4d54-b7b3-c9187e3df292.png` | PNG, RGB/sRGB, opaque, 1086 × 1448, 3,239,430 bytes | `f5c2d00e071da8ae749dd387e07876b0825762c5c9d02ecb1658593dbb0df1e5` | WebP, RGB/sRGB, opaque, 1080 × 1440, 600,306 bytes | `736c6b2dfc4f45272f70ee2491f71f2e750ca1a236eed1490823bd37b533d4e3` |
+| `app/public/generated/artwork/repeater.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-c6324ef8-646e-457e-91f4-f0bbf5d245ca.png`（2026-08-07，纯文本全新生成，无图片输入） | PNG, RGB/sRGB, opaque, 1086 × 1448, 3,315,850 bytes | `3197d584d3dd7f154bb15852e5add2ff64c8ae8e69deae07a199616b26baf950` | WebP, RGB/sRGB, opaque, 1080 × 1440, 660,848 bytes | `944048f7d49d6cf95fb3cb94902bcd85f86af957a0ddc5909cf1d46cb5886f7f` |
 
 两份最终文件都使用 sharp/libvips：`resize` 至目标尺寸（Lanczos3；两份输入均与目标同宽高比，无裁切）、`removeAlpha()`、转换并嵌入 sRGB ICC profile，以及 WebP `quality: 92`、`effort: 6`。发布前以原始尺寸检查；不包含可读文字、Logo、水印、品牌或从官方/研究素材复制的像素。
 
