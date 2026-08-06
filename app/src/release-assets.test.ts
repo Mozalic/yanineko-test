@@ -376,7 +376,7 @@ describe('release asset boundary', () => {
     }
   });
 
-  it('ships both textures, three transparent decorations, and both share frames at key dimensions', () => {
+  it('ships both textures, two transparent decorations, and both share frames at key dimensions', () => {
     for (const [publicUrl, expectedDimensions] of UI_ASSET_DIMENSIONS) {
       const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
       const buffer = readFileSync(path);

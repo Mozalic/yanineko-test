@@ -86,7 +86,7 @@ describe('resolveResultPreview', () => {
       .toEqual({ debugEnabled: true, selectedEnding: null, isPreview: false, outcome: ACTUAL });
   });
 
-  it('uses and selects zeroed yani when debug has no actual outcome', () => {
+  it("uses and selects Yani's canonical profile when debug has no actual outcome", () => {
     const resolved = resolveResultPreview(new URLSearchParams('debug=1'), null);
     expect(resolved).toMatchObject({
       debugEnabled: true, selectedEnding: 'yani', isPreview: true,
