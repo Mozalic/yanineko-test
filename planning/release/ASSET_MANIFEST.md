@@ -2,7 +2,7 @@
 
 所有文件状态均为“内部研究参考，不可进入发布包”。
 
-下表“本地文件”路径均相对于本机忽略目录 `.archive/research/reference/`。
+下表前 5 条“本地文件”（`bird-endings/` 三项，以及 `yanineko/assets/official-logo.webp` 和 `yanineko/assets/official-key-visual.webp`）均相对于本机忽略目录 `.archive/research/main-worktree-reference/`；从 `yanineko/assets/chara-pic01.webp` 起的其余研究条目均相对于 `.archive/research/reference/`。
 
 | 本地文件 | 原始 URL | 访问日期 | 字节 | SHA-256 |
 | --- | --- | --- | ---: | --- |
@@ -43,4 +43,3 @@
 | `public/generated/artwork/repeater.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-ff074090-7a90-4c68-a349-9bca990eb53d.png`（2026-08-07，全新构图；四张临时官方身份板仅用于人物身份参考；未输入任何生成结果图） | PNG, RGB/sRGB, opaque, 1086 × 1448, 3,422,457 bytes | `733ce82f3b85cf96cebbe9b6affd787cf020d74dd85610b066ae08ad409653cf` | WebP, RGB/sRGB, opaque, 1080 × 1440, 654,518 bytes | `b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1` |
 
 四份最终文件都使用 sharp/libvips：`resize` 至目标尺寸（Lanczos3；四份输入均与目标同宽高比，无裁切）、`removeAlpha()`、转换并嵌入 sRGB ICC profile，以及 WebP `quality: 92`、`effort: 6`。发布前以原始尺寸检查；不包含可读文字、Logo、水印或品牌。Yani/Yaku 官方身份参考、临时身份板与 16 张官方原图均保留在忽略的 `.archive/research/reference/yanineko/assets/` 路径中，不进入发布包；生成结果仍须通过同人/衍生作品授权闸门。Yani 的吸烟画面与 Yaku 的止痛药滥用后果画面不包含产品包装、药名、剂量、说明或操作性步骤。
-
