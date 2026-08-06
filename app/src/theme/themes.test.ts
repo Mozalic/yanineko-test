@@ -8,6 +8,22 @@ import { describe, expect, it } from 'vitest';
 const themesCss = readFileSync(resolve(process.cwd(), 'src/theme/themes.css'), 'utf8');
 const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
+function extractCssBlock(source: string, atRule: string) {
+  const atRuleStart = source.indexOf(atRule);
+  const openingBrace = source.indexOf('{', atRuleStart);
+
+  if (atRuleStart === -1 || openingBrace === -1) return undefined;
+
+  let depth = 0;
+  for (let index = openingBrace; index < source.length; index += 1) {
+    if (source[index] === '{') depth += 1;
+    if (source[index] === '}') depth -= 1;
+    if (depth === 0) return source.slice(openingBrace + 1, index);
+  }
+
+  return undefined;
+}
+
 describe('single-theme CSS contract', () => {
   it('keeps only the approved dirty-olive and roasted-brown semantic tokens', () => {
     expect(themesCss).toMatch(
@@ -65,9 +81,26 @@ describe('single-theme CSS contract', () => {
       /\.selection-stamp \{[\s\S]*?white-space: nowrap;[\s\S]*?\}/,
     );
 
-    const narrowScreenBlock = indexCss.match(/@media \(max-width: 32rem\) \{([\s\S]*?)\n\}/)?.[1];
+    const narrowScreenBlock = extractCssBlock(indexCss, '@media (max-width: 32rem)');
     expect(narrowScreenBlock).toBeDefined();
     expect(narrowScreenBlock).not.toMatch(/\.selection-stamp[\s\S]*?grid-column:\s*2;/);
+  });
+
+  it('extracts a complete media block after nested CSS rules', () => {
+    const mediaBlock = extractCssBlock(
+      `@media (max-width: 32rem) {
+.page-shell {
+  padding-inline: 0.75rem;
+}
+.selection-stamp {
+  grid-column: 2;
+}
+}`,
+      '@media (max-width: 32rem)',
+    );
+
+    expect(mediaBlock).toContain('.selection-stamp');
+    expect(mediaBlock).toMatch(/grid-column:\s*2;/);
   });
 
   it('uses approved interactive and noninteractive semantic colors', () => {
