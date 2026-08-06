@@ -111,7 +111,7 @@ The current release verification for the V2 wall, home/result decorations, and f
 
 ## Character and ending artwork — internal review only
 
-Method: built-in ImageGen, one independent call per requested asset (with a single targeted retry for `landlord.webp` after a service-side moderation false positive and a single-point regeneration of `noSmokingDay.webp` to remove a character-like mark on a fan base). On 2026-08-07, `repeater.webp` was restarted from its original text concept in six independent text-only generation calls; five candidates were rejected, and no candidate or existing artwork was passed into the next call as an edit/reference image. Final files were resampled to opaque 1080 × 1440 WebP after visual review. Official reference images remain only under `reference/yanineko/assets/`; none were copied to `app/public`.
+Method: built-in ImageGen, one independent call per requested asset (with a single targeted retry for `landlord.webp` after a service-side moderation false positive and a single-point regeneration of `noSmokingDay.webp` to remove a character-like mark on a fan base). On 2026-08-07, `repeater.webp` was regenerated again after the text-only release lost the source characters' identifying traits. The accepted replacement was the third independent reference-guided generation: the first two candidates were rejected for hand/form defects, and no generated candidate or existing release artwork was passed into a later call. Because ImageGen accepts at most five reference paths, the 16 official full-body/face files were non-generatively arranged into four temporary identity boards; the boards were identity inputs only and are excluded from Git and the release bundle. Final files were resampled to opaque 1080 × 1440 WebP after visual review. Official reference images remain only under `reference/yanineko/assets/`; none were copied to `app/public`.
 
 Shared final prompt constraints: original 3:4 risograph/photocopy-grain illustration; tobacco-yellow, mint gray-green, ash black, old-paper and rust-red palette; mild layer misregistration; stains restricted to the border/paper/background; no readable text, logo, watermark, brand, or copied official key-visual composition.
 
@@ -128,44 +128,77 @@ Shared final prompt constraints: original 3:4 risograph/photocopy-grain illustra
 | `app/public/generated/artwork/landlord.webp` | 大家 (`chara-pic07`, `chara-face07`) | Bald adult landlord manually aligns a shoe-rack shelf in an apartment foyer. | Targeted retry; no unsafe content, text, brand, tobacco/alcohol. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/noSmokingDay.webp` | Ensemble references | Regenerated original all-building ventilation/cleaning scene: doors and windows open; plain household fans have blank hubs/bases and no labels, characters, symbols, or brand-like marks. | Full-size visual re-check found no character-like mark; no smoking/drinking/related props; Imoko is separate with gloves and a towel basket; no text/brand. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/rentPaid.webp` | Ensemble references | Landlord stamps a blank receipt with a solid, unlettered red circle while tenants react. | No tobacco/alcohol; Imoko separately folds a towel; no readable text/brand. | Internal-only pending rights clearance |
-| `app/public/generated/artwork/repeater.webp` | No image input; textual identity descriptors only | 2026-08-07 fresh generation from the original “eight residents choose the same position” prompt concept; exact final prompt and source provenance below. It is not an edit, repaint, continuation, local patch, or reference-image copy. | Final 1080 × 1440 WebP inspected at original detail with `view_image` and independently reviewed: exactly eight residents, exactly eight connected pointing hands with one per resident, and four closed blank answer boxes; all eight fingertips land inside the oversized target box; the three unselected boxes remain unobstructed; no readable text/logo/watermark/brand/tobacco/alcohol; Imoko nonsexualized. | Internal-only pending rights clearance |
+| `app/public/generated/artwork/repeater.webp` | All eight official full-body/face pairs, supplied through four temporary identity boards | 2026-08-07 identity-guided fresh generation from the original “eight residents choose the same position” concept; exact final prompt, mapping and source provenance below. It is not an edit, repaint, continuation, local patch, or previous-generated-image reference. | Final 1080 × 1440 WebP inspected at original detail and independently reviewed: all eight official identities pass face/hair/ears/body/outfit comparison; exactly eight residents and eight connected pointing hands with one per resident; four closed blank boxes; all eight fingertips inside the oversized target; lower boxes unobstructed; no text/logo/watermark/brand/tobacco/alcohol; Imoko nonsexualized. | Internal-only pending rights clearance |
 
-### 2026-08-07 repeater fresh-generation prompt and provenance
+### 2026-08-07 repeater identity-guided fresh-generation prompt and provenance
 
-The current `repeater.webp` source was generated from text only in its own built-in ImageGen call and inspected at original detail before integration. Neither the previous release file, the five rejected fresh candidates, official artwork, nor any other image was supplied to the final call. Exact final prompt:
+The current `repeater.webp` source was generated from scratch in its own built-in ImageGen call and inspected at original detail before integration. The final call received four temporary identity boards only; it did not receive the previous release, either rejected candidate, or any generated result image. The boards were created non-generatively by arranging these official full-body/face pairs:
+
+- Board 1: `chara-pic01.webp` + `chara-face01.webp` (Yani), then `chara-pic02.webp` + `chara-face02.webp` (Yaku).
+- Board 2: `chara-pic03.webp` + `chara-face03.webp` (Hame), then `chara-pic04.webp` + `chara-face04.webp` (Kansai).
+- Board 3: `chara-pic05.webp` + `chara-face05.webp` (Aru), then `chara-pic08.webp` + `chara-face08.webp` (Imoko).
+- Board 4: `chara-pic06.webp` + `chara-face06.webp` (Tatsuro), then `chara-pic07.webp` + `chara-face07.webp` (landlord).
+
+The temporary boards and all official inputs remain under ignored `reference/yanineko/assets/` paths and do not enter `app/public`, Git, or the release bundle. Exact final prompt:
 
 ```text
-Use case: stylized-concept
-Asset type: portrait 3:4 hidden-ending result illustration for a web quiz
-Primary request: Generate a brand-new original “repeater residents” scene from text only. Eight distinct residents in a filthy low-rent anime apartment mechanically point to the exact same answer position on one blank four-choice form. This is another independent fresh generation; do not edit, repaint, continue, reconstruct, or imitate any previous image. No image reference is supplied.
-Domestic setting: a cramped worn kitchenette with an old sink, small unbranded stove, exposed pipes, battered chairs, peeling olive plaster and scuffed tile. No readable labels.
-Fixed character layout and ownership:
-1. Top far-left: mint-haired adult catwoman, one right arm points down.
-2. Top center-left: short-blond adult catwoman, one right arm points down.
-3. Top center-right: dark-purple-haired adult catwoman, one right arm points down.
-4. Top far-right: long-blond adult catwoman, one left arm points down.
-5. Left middle: younger lavender-haired catgirl in a conservative school uniform, exactly one right arm points inward.
-6. Left lower: bald adult landlord, exactly one right arm points inward.
-7. Right middle: red-haired adult catwoman, exactly one left arm points inward.
-8. Right lower: black-haired adult with red glasses, exactly one left arm points inward.
-Each resident owns exactly one visible pointing arm and one visible pointing hand. Hide every non-pointing arm completely behind the resident’s back or outside the composition. No resident may contribute a second hand. The bald landlord and younger resident must each visibly point once.
-Form layout: one large rectangular paper form lies flat at center. It contains exactly FOUR blank closed boxes: one oversized Box 1 occupying the upper two-thirds, plus exactly three smaller closed boxes in a horizontal row across the bottom. Boxes 2–4 and their borders remain fully unobstructed. Arms may cross Box 1’s outer border only. The paper edge is not a box.
-Gesture and anatomy — highest priority: exactly eight pointing hands total, matched one-to-one to the numbered residents. Each arm is continuously traceable from shoulder through upper arm, elbow, forearm and wrist. Each hand has one straight index finger, one separated thumb and three readable curled fingers. All eight index fingertip endpoints terminate well inside Box 1 in a separated radial cluster, far from every border and far above Boxes 2–4.
-Style: original coarse screen-print and risograph anime illustration, photocopy grain, mild ink-layer misregistration, clean ink silhouettes, not photorealistic.
-Palette: tobacco yellow, mint gray-green, ash black, old oatmeal paper, restrained rust red.
-Constraints: exactly 8 residents; exactly 8 pointing arms/hands; one pointing hand per resident; exactly 4 blank boxes; all 8 fingertips inside Box 1; lower boxes unobstructed; domestic apartment cues; practical worn clothes; younger resident nonsexualized.
-Avoid: a resident not pointing; any resident pointing twice; extra visible hand; misassigned hand; fused or pinched fingers; floating/detached hand; broken, extra, missing, duplicated or cropped limb; hand aimed at another box; anything over Boxes 2–4; readable text, letters, numbers, symbols, logo, watermark, brand, cigarettes, smoking, ashtray, alcohol, drinking, sexualization, or copied key-visual composition.
+Use case: stylized-concept.
+Create a brand-new portrait 3:4 hidden-ending illustration for a local non-commercial fan quiz. From scratch, show exactly eight established residents in a filthy low-rent anime kitchenette, mechanically pointing to the same answer area on one blank four-choice form. Do not edit, repaint, continue, trace, reconstruct, or use any previous generated scene. The only supplied images are four official-character identity boards.
+
+IDENTITY-BOARD MAPPING AND LIMITED USE
+Board 1 upper Yani / lower Yaku. Board 2 upper Hame / lower Kansai. Board 3 upper Aru / lower Imoko. Board 4 upper Tatsuro / lower landlord.
+Use boards only to keep the exact faces, hair, ears or lack of ears, eye colors, body shapes, and signature outfits. Do not copy their poses, white backgrounds, layout, line style, or composition. Never merge or redesign identities, change age/gender, replace clothes, or make Tatsuro or landlord cat people.
+
+RECOGNIZABLE CAST — EACH APPEARS EXACTLY ONCE
+Yani: pale mint-gray shaggy chin-length hair, jagged bangs/spiky tufts, matching cat ears, amber eyes, loose pale-green scalloped-neck shirt and baggy slate trousers.
+Yaku: chartreuse-blond blunt bob with a large black crown/root area, yellow ears, droopy amber eyes, oversized muted-teal T-shirt, gray trousers.
+Hame: asymmetrical navy-purple short hair covering one eye, thin pink streak, single ahoge, dark ears with pale tufts, visible reddish-amber eye, dark oversized zip hoodie, pink camisole, frayed denim shorts.
+Kansai: very long straight ochre-brown hair, matching ears, amber eyes, cream ribbed high-neck sweater with horizontal upper-chest cutout, fitted high-waisted black trousers.
+Aru: extremely long voluminous rust-red wavy hair, small high topknot sprout, rust ears, sleepy narrow eyes, oversized tan hoodie with white drawstrings and striped cuffs, dark-green shorts.
+Imoko: younger silver-lavender blunt bob, one teal hairpin, pale ears, red eyes, dark double-breasted school blazer, white shirt, oversized rust-red bow, gray pleated skirt; conservative and nonsexualized.
+Tatsuro: adult HUMAN woman without ears/tail, short messy black bob, red rectangular glasses, tired eyes, plain teal T-shirt, charcoal trousers.
+Landlord: broad stocky bald middle-aged HUMAN man without ears/tail, heavy neck/body, thick brow, narrow stern eyes, plain gray T-shirt, charcoal trousers.
+
+SCENE AND FIXED POSITIONS
+Slightly elevated front view of a battered table in a cramped kitchenette: old sink, tiny unbranded stove, exposed pipes, peeling olive plaster, scuffed tile, battered chairs.
+Upper row, clearly separated left to right: Yani, Yaku, Hame, Kansai.
+Left side: Imoko at middle; landlord at lower-left edge.
+Right side: Aru at middle; Tatsuro at lower-right edge.
+Every face, hair silhouette, ear state, upper signature garment, and body-type cue must be clear. Crop bodies at waist/canvas edge as needed.
+
+EXACTLY EIGHT HANDS — ONE PER PERSON
+The only visible arm and hand for each resident is their single pointing limb:
+Yani right arm points diagonally down; Yaku right arm down; Hame right arm down; Kansai left arm down.
+Imoko right arm enters horizontally from left; Aru left arm enters horizontally from right.
+Landlord right arm enters diagonally from the LOWER-LEFT SIDE, never from the bottom-center.
+Tatsuro left arm enters diagonally from the LOWER-RIGHT SIDE, never from the bottom-center.
+All eight unused arms and hands are entirely behind bodies or outside canvas. Exactly eight visible arms, exactly eight visible hands, exactly eight index fingers. No resting hand, fist, extra finger-hand, or secondary gesture.
+RESERVED EMPTY ZONE: the central bottom edge of the target box and the vertical strip directly below its center contain NO arm, NO hand, NO wrist and NO character. Nothing may rise from bottom-center.
+Each of the eight allowed arms is continuously attached shoulder-to-elbow-to-wrist-to-hand. No floating, detached, broken, fused, cropped-at-wrist, duplicated, or ambiguously owned limb.
+
+FOUR-BOX FORM
+A wide oatmeal form fills most of the tabletop. Exactly FOUR blank closed outlined boxes:
+one enormous Box 1 across the upper 72% and exactly three equal small boxes in one bottom row.
+The paper edge is not a box. All eight allowed arms cross Box 1's boundary and all eight index fingertips terminate at least a full finger-length INSIDE Box 1, in one separated radial cluster. Specifically keep Imoko's and landlord's fingertips deep inside. Bottom boxes 2–4 are completely visible and unobstructed. The central bottom edge of Box 1 stays empty.
+
+VISUAL STYLE
+Clearly limited-color coarse anime screen print / risograph poster, not clean digital painting: bold irregular ink contours, flat 4–5 color separations, visible halftone dots, dry ink gaps, paper fibers, photocopy grain, mild color-layer misregistration. Palette: muted olive gray-green, old oatmeal, ash black, restrained rust red, faded tobacco yellow. Grime stays on walls/table/paper edges, never over faces, hands or signature clothing.
+
+FINAL CHECK
+Exactly 8 residents and these 8 identities once each; exactly 8 attached pointing hands and no other hands; no arm from bottom-center; exactly 4 blank closed boxes; 8/8 fingertips well inside Box 1; bottom three boxes unobstructed.
+No readable text, letters, numbers, symbols, logo, watermark, brand, cigarettes, smoking, ashtray, alcohol, drinking, sexualization, or copied official composition.
 ```
 
-Source candidate: `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-c6324ef8-646e-457e-91f4-f0bbf5d245ca.png` — PNG RGB/sRGB, opaque, 1086 × 1448, 3,315,850 bytes, SHA-256 `3197d584d3dd7f154bb15852e5add2ff64c8ae8e69deae07a199616b26baf950`. No image input was supplied.
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-ff074090-7a90-4c68-a349-9bca990eb53d.png` — PNG RGB/sRGB, opaque, 1086 × 1448, 3,422,457 bytes, SHA-256 `733ce82f3b85cf96cebbe9b6affd787cf020d74dd85610b066ae08ad409653cf`. Four temporary identity boards were supplied as identity-only references; no generated result image was supplied.
 
-Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 660,848 bytes, SHA-256 `944048f7d49d6cf95fb3cb94902bcd85f86af957a0ddc5909cf1d46cb5886f7f`.
+Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 654,518 bytes, SHA-256 `b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1`.
 
 The poster and current repeater sources were normalized with sharp/libvips: `resize({ width, height, fit: 'fill', kernel: sharp.kernel.lanczos3 })` (the source and target aspect ratios match, so no crop), `removeAlpha()`, `toColourspace('srgb')`, `withIccProfile('srgb')`, then `webp({ quality: 92, effort: 6 })`. Original-detail final review confirmed opaque output, expected dimensions, the poster's readable quiet center and edge-only distress, and the repeater's eight resident/arm/hand and blank-box constraints.
 
 ### Character-art verification
 
 - All 12 final WebPs are 1080 × 1440, opaque, and were checked with `view_image` after conversion.
-- The 16 official inputs used by the original character-art batch were inspected before generation and were explicitly described in prompts as identity/style references only, never edit targets or release materials. The 2026-08-07 repeater replacement used no image inputs.
+- The 16 official inputs used by the character-art batch and current repeater replacement were inspected before generation and explicitly limited to identity reference. The current repeater call received four temporary boards that programmatically arrange those inputs; it received no generated result, edit target, or release artwork.
 - The official character-page order was verified as: ヤニねこ, ヤクねこ, ハメねこ, カンサイねこ, アルねこ, 妹子, おちんぽ達郎, 大家. App result IDs map to that order as `yani`, `yaku`, `hame`, `kansai`, `aru`, `imoko`, `tatsuro`, `landlord`.
+- Independent final review passed all eight identity comparisons; counted eight residents, exactly eight attached pointing hands with no additional hands, four closed blank boxes, and 8/8 fingertips inside the target. Style/safety review also passed; Imoko remains conservative and nonsexualized.
 - A release package must not claim this work is official; the files need an explicit licensing/derivative-work approval before public deployment.

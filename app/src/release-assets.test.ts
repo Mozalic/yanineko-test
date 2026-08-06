@@ -48,7 +48,7 @@ const TASK_THREE_ASSET_CONTRACTS = new Map([
   ['/generated/artwork/repeater.webp', {
     dimensions: [1080, 1440] as const,
     minimumBytes: 384 * 1024,
-    sha256: '944048f7d49d6cf95fb3cb94902bcd85f86af957a0ddc5909cf1d46cb5886f7f',
+    sha256: 'b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1',
   }],
 ]);
 

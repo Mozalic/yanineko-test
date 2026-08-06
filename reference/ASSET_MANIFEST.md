@@ -36,7 +36,7 @@
 | 发布文件 | 内置生成候选 | 源元数据 | 源 SHA-256 | 最终元数据 | 最终 SHA-256 |
 | --- | --- | --- | --- | --- | --- |
 | `app/public/generated/ui/paper-crumple.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png` | PNG, RGB/sRGB, opaque, 1024 × 1536, 2,954,975 bytes | `387d890260a66a101f4cf94eaca4cbc0d9ccf64a24da7464ee02f7385f1d5934` | WebP, RGB/sRGB, opaque, 1024 × 1536, 438,386 bytes | `1c7684f7ed723afc38abec01e80230e7c9fd402cbae42c12f9f06127d4021773` |
-| `app/public/generated/artwork/repeater.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-c6324ef8-646e-457e-91f4-f0bbf5d245ca.png`（2026-08-07，纯文本全新生成，无图片输入） | PNG, RGB/sRGB, opaque, 1086 × 1448, 3,315,850 bytes | `3197d584d3dd7f154bb15852e5add2ff64c8ae8e69deae07a199616b26baf950` | WebP, RGB/sRGB, opaque, 1080 × 1440, 660,848 bytes | `944048f7d49d6cf95fb3cb94902bcd85f86af957a0ddc5909cf1d46cb5886f7f` |
+| `app/public/generated/artwork/repeater.webp` | `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-ff074090-7a90-4c68-a349-9bca990eb53d.png`（2026-08-07，全新构图；四张临时官方身份板仅用于人物身份参考；未输入任何生成结果图） | PNG, RGB/sRGB, opaque, 1086 × 1448, 3,422,457 bytes | `733ce82f3b85cf96cebbe9b6affd787cf020d74dd85610b066ae08ad409653cf` | WebP, RGB/sRGB, opaque, 1080 × 1440, 654,518 bytes | `b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1` |
 
-两份最终文件都使用 sharp/libvips：`resize` 至目标尺寸（Lanczos3；两份输入均与目标同宽高比，无裁切）、`removeAlpha()`、转换并嵌入 sRGB ICC profile，以及 WebP `quality: 92`、`effort: 6`。发布前以原始尺寸检查；不包含可读文字、Logo、水印、品牌或从官方/研究素材复制的像素。
+两份最终文件都使用 sharp/libvips：`resize` 至目标尺寸（Lanczos3；两份输入均与目标同宽高比，无裁切）、`removeAlpha()`、转换并嵌入 sRGB ICC profile，以及 WebP `quality: 92`、`effort: 6`。发布前以原始尺寸检查；不包含可读文字、Logo、水印或品牌。临时身份板与 16 张官方原图均保留在忽略的 `reference/yanineko/assets/` 路径中，不进入发布包；生成结果仍须通过同人/衍生作品授权闸门。
 

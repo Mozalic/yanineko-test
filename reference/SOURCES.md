@@ -31,8 +31,8 @@
 ## 发布生成素材溯源
 
 - `paper-crumple.webp`：2026-08-06 由内置 ImageGen 生成并经原始尺寸审阅，当前发布输入为 `exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png`。
-- `repeater.webp`：2026-08-07 基于原始“八位住民机械地选择同一位置”文字概念，由内置 ImageGen 纯文本全新生成；当前发布输入为 `exec-c6324ef8-646e-457e-91f4-f0bbf5d245ca.png`。最终调用没有传入旧发布图、失败候选、官方图或任何其他图片，不属于编辑、重绘或续作流程。
-- 两份素材均无外部 URL，也未复制 `reference/` 文件；精确提示、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
+- `repeater.webp`：2026-08-07 基于原始“八位住民机械地选择同一位置”概念，由内置 ImageGen 全新生成；当前发布输入为 `exec-ff074090-7a90-4c68-a349-9bca990eb53d.png`。为恢复八位原作人物的身份特征，最终调用仅传入四张临时身份板；身份板由官网八组 `chara-pic01..08` / `chara-face01..08` 原图非生成式排版而成。旧发布图、失败候选和任何生成结果图均未作为输入，因此不是编辑、重绘或续作流程。
+- 两份生成素材均无外部候选 URL；官网身份原图和临时身份板只保留在忽略的 `reference/yanineko/assets/` 中，不进入 `app/public` 或发布包。精确提示、输入映射、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
 
 ## 次级来源
 
