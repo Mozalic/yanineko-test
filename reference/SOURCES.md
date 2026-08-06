@@ -28,6 +28,10 @@
 5. [TV 动画《ヤニねこ》第 1 话第 5 张官方静帧](https://yanineko-anime.com/wp/wp-content/uploads/2026/07/yanineko_01-05.jpg)
    访问日期：2026-08-06。级别：官方。用途：仅作为原创 V2 公寓墙素材与配色参考；研究文件不进入发布包，也不作为构图或编辑目标。
 
+## 发布生成素材溯源
+
+- 2026-08-06：内置 ImageGen 分别生成并经原始尺寸人工审阅的两份原创候选，随后作为当前发布素材的唯一输入：`paper-crumple.webp` 使用 `exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png`；`repeater.webp` 使用 `exec-a6ae2908-9e93-4d54-b7b3-c9187e3df292.png`。两者均无外部 URL、未使用官方图作为编辑目标，也未复制 `reference/` 文件；精确提示、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
+
 ## 次级来源
 
 - [中文维基百科“尼古喵喵”](https://zh.wikipedia.org/wiki/%E5%B0%BC%E5%8F%A4%E5%96%B5%E5%96%B5)  

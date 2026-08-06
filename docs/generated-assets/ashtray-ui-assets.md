@@ -1,6 +1,6 @@
 # Ashtray UI Generated Assets
 
-Generated: 2026-08-05 (legacy pack); 2026-08-06 (current V2 pack)
+Generated: 2026-08-05 (legacy pack); 2026-08-06 (current V2 pack and Task 3 refresh)
 Method: built-in ImageGen only, one independent call per candidate; chroma-key removal for transparent assets with `remove_chroma_key.py`. No API-key CLI or native-transparency fallback was used.
 
 The UI assets below are original artwork and contain no reference source image, logo, brand mark, protected character, or readable text. Green-screen source images remain outside the repository and are not part of the release package. The character/ending artwork recorded below is original image-generation output that uses official images only as non-published identity references; it remains **internal-only pending an explicit character/derivative-art rights decision**.
@@ -97,7 +97,15 @@ The six unversioned wall, decoration, and share-frame files below, plus the supe
 
 ### `paper-crumple.webp`
 
-Use case: `stylized-concept`. Original flat-lay crumpled old notice-paper texture for a UI background; coarse risograph dots, worn pulp fibre, tobacco-yellow staining, faded mint ash-green ghosting, charcoal ash flecks, and rust-red misregistration. No objects, labels, lines, text, logo, character, packaging, or watermark.
+Use case: `stylized-concept`. The 2026-08-06 Task 3 source was generated in a separate built-in ImageGen call and inspected at original detail before integration. Exact prompt:
+
+```text
+Create a brand-new portrait 2:3 bitmap texture for a blank distressed apartment notice/poster paper; use the attached dirty olive apartment plaster wall only as palette and material reference, not as the output composition. The new image must be a flat, front-facing sheet texture filling the entire canvas, designed as a readable background behind long UI copy. Palette: aged warm oatmeal paper #e8dfc8 harmonized with muted olive grey #74745e, deep olive #4c4f3d, faded olive #9b987d, and very restrained dark brown #49372c. Surface details: worn fibers, soft creases, faint old water shadows, soot speckling, peeled/scuffed poster edges implied within the texture, coarse risograph and photocopy grain, subtle print misregistration. Keep the central 70% light, quiet, low-contrast and uncluttered for black text; concentrate grime and darker wear near the outer edges and corners. Seamless visual language with a cheap, dirty anime apartment wall, but do not include wooden battens, a room, frame, furniture, characters, hands, cigarettes, ashtrays, objects, readable text, symbols, rules/lines, logo, watermark, brand, or border shadow. Opaque texture, no transparency, no typography.
+```
+
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-d4f70cd1-bfdc-47ba-bfce-f7045c74a904.png` — PNG RGB/sRGB, opaque, 1024 × 1536, 2,954,975 bytes, SHA-256 `387d890260a66a101f4cf94eaca4cbc0d9ccf64a24da7464ee02f7385f1d5934`; whole-image mean RGB 198/183/145 and central 70% mean luma 183.17. The official wall was a palette/material reference only, never copied or used as an edit target.
+
+Final release file: opaque RGB/sRGB WebP, 1024 × 1536, 438,386 bytes, SHA-256 `1c7684f7ed723afc38abec01e80230e7c9fd402cbae42c12f9f06127d4021773`.
 
 The current release verification for the V2 wall, home/result decorations, and frames is recorded above. No key-source PNG or `reference/` source was copied into `app/public/generated/ui/`.
 
@@ -120,7 +128,21 @@ Shared final prompt constraints: original 3:4 risograph/photocopy-grain illustra
 | `app/public/generated/artwork/landlord.webp` | 大家 (`chara-pic07`, `chara-face07`) | Bald adult landlord manually aligns a shoe-rack shelf in an apartment foyer. | Targeted retry; no unsafe content, text, brand, tobacco/alcohol. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/noSmokingDay.webp` | Ensemble references | Regenerated original all-building ventilation/cleaning scene: doors and windows open; plain household fans have blank hubs/bases and no labels, characters, symbols, or brand-like marks. | Full-size visual re-check found no character-like mark; no smoking/drinking/related props; Imoko is separate with gloves and a towel basket; no text/brand. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/rentPaid.webp` | Ensemble references | Landlord stamps a blank receipt with a solid, unlettered red circle while tenants react. | No tobacco/alcohol; Imoko separately folds a towel; no readable text/brand. | Internal-only pending rights clearance |
-| `app/public/generated/artwork/repeater.webp` | Ensemble references | Built-in ImageGen precise-object edit, final iteration 4: preserve all eight residents, hands, identities, setting, gritty risograph/photocopy style, and four blank choices; change only the top-row outline by moving its divider right of the red-glasses resident's fingertip so the oversized top-left block surrounds all eight fingertip endpoints. | Final 1080 x 1440 WebP inspected at original detail with `view_image`: exactly eight residents and four closed blank blocks; 8/8 pointing fingertips land visibly inside the same top-left block, with none touching or indicating a divider or another block; no readable text/logo/watermark/brand/tobacco/alcohol; Imoko nonsexualized. | Internal-only pending rights clearance |
+| `app/public/generated/artwork/repeater.webp` | Ensemble references | 2026-08-06 Task 3 corrective redraw; exact prompt and source provenance below. It is a new generated composition, not a local patch or reference-image copy. | Final 1080 × 1440 WebP inspected at original detail with `view_image`: exactly eight residents, exactly eight connected pointing hands, and four closed blank answer boxes; all eight fingertips land inside the oversized top-left box; no readable text/logo/watermark/brand/tobacco/alcohol; Imoko nonsexualized. | Internal-only pending rights clearance |
+
+### Task 3 repeater prompt and provenance
+
+The 2026-08-06 `repeater.webp` source was generated in its own built-in ImageGen call and inspected at original detail before integration. Exact prompt:
+
+```text
+Regenerate this portrait ending illustration as a new clean anime/risograph composition while preserving the concept, palette, gritty photocopy grain, cheap dirty apartment table setting, four blank answer boxes, and the same eight distinct resident identities. This is a corrective redraw, not a local patch. Highest-priority anatomy constraint: show exactly eight residents and exactly eight pointing hands, one hand per resident; every visible hand must connect naturally and continuously to that resident's forearm and shoulder/body, with plausible wrist orientation and five coherent fingers where visible. No floating hand, orphaned wrist, detached arm, extra arm, extra hand, fused fingers, duplicated limb, cropped-off connection, or hand emerging from behind the paper without a visibly traceable sleeve/forearm. Arrange the residents evenly around the table so all eight arm-to-hand connections are easy to inspect. Each of the eight index fingertips must clearly land well inside the same oversized top-left answer box, separated from divider lines; the other three boxes remain empty. Make the pose readable rather than crowded. Keep all faces and key outfits unobscured. Coarse screen-print/risograph anime fan-art style, muted oatmeal paper, olive grey, ash black and restrained rust red; stains only in background, not over faces or hands. Portrait 3:4. Absolutely no readable text, letters, numbers, logo, watermark, brand, cigarettes, smoking, ashtray, alcohol, drinking, sexualization, or revealing treatment of the younger resident.
+```
+
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-7023-b11b-7f7200fa2218\exec-a6ae2908-9e93-4d54-b7b3-c9187e3df292.png` — PNG RGB/sRGB, opaque, 1086 × 1448, 3,239,430 bytes, SHA-256 `f5c2d00e071da8ae749dd387e07876b0825762c5c9d02ecb1658593dbb0df1e5`. The prior generated `repeater.webp` was the only edit/reference source; no official original was supplied or copied.
+
+Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 600,306 bytes, SHA-256 `736c6b2dfc4f45272f70ee2491f71f2e750ca1a236eed1490823bd37b533d4e3`.
+
+Both Task 3 sources were normalized with sharp/libvips: `resize({ width, height, fit: 'fill', kernel: sharp.kernel.lanczos3 })` (the source and target aspect ratios match, so no crop), `removeAlpha()`, `toColourspace('srgb')`, `withIccProfile('srgb')`, then `webp({ quality: 92, effort: 6 })`. Original-detail final review confirmed opaque output, expected dimensions, the poster's readable quiet center and edge-only distress, and the repeater's eight resident/arm/hand and blank-box constraints.
 
 ### Character-art verification
 

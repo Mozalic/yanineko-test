@@ -39,6 +39,19 @@ const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
   ['/generated/ui/paper-crumple.webp', [1024, 1536]],
 ]);
 
+const TASK_THREE_ASSET_CONTRACTS = new Map([
+  ['/generated/ui/paper-crumple.webp', {
+    dimensions: [1024, 1536] as const,
+    minimumBytes: 384 * 1024,
+    sha256: '1c7684f7ed723afc38abec01e80230e7c9fd402cbae42c12f9f06127d4021773',
+  }],
+  ['/generated/artwork/repeater.webp', {
+    dimensions: [1080, 1440] as const,
+    minimumBytes: 384 * 1024,
+    sha256: '736c6b2dfc4f45272f70ee2491f71f2e750ca1a236eed1490823bd37b533d4e3',
+  }],
+]);
+
 const TRANSPARENT_DECORATIONS = Object.values(UI_ASSETS.decor);
 
 const RETIRED_DECORATIONS = [
@@ -330,6 +343,25 @@ function productionSourceFiles(): string[] {
 }
 
 describe('release asset boundary', () => {
+  it('keeps the approved Task 3 assets as opaque sRGB WebPs with recorded provenance', async () => {
+    for (const [publicUrl, contract] of TASK_THREE_ASSET_CONTRACTS) {
+      const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
+      const buffer = readFileSync(path);
+      const metadata = await sharp(path).metadata();
+
+      expect(statSync(path).size, `${publicUrl} minimum byte size`).toBeGreaterThanOrEqual(
+        contract.minimumBytes,
+      );
+      expect(readImageDimensions(buffer), `${publicUrl} dimensions`).toEqual(contract.dimensions);
+      expect(metadata.format, `${publicUrl} format`).toBe('webp');
+      expect(metadata.space, `${publicUrl} colour space`).toBe('srgb');
+      expect(metadata.hasAlpha, `${publicUrl} alpha`).toBe(false);
+      expect(createHash('sha256').update(buffer).digest('hex'), `${publicUrl} provenance`).toBe(
+        contract.sha256,
+      );
+    }
+  });
+
   it('publishes home plus all eleven ARTWORKS entries as real 1080x1440 WebP files', () => {
     expect(Object.keys(ARTWORKS).sort()).toEqual([...ARTWORK_IDS].sort());
 
