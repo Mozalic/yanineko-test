@@ -49,13 +49,31 @@ describe('ARTWORKS', () => {
     }
   });
 
-  it('describes the yaku, kansai and landlord scenes accurately in every locale', () => {
-    expect(LOCALES.map((locale) => t(locale, ARTWORKS.yaku.altKey))).toEqual([
-      '药猫蹲在洗衣角落解开缠绕电线的插画',
-      '藥貓蹲在洗衣角落解開纏繞電線的插畫',
-      '洗濯スペースにしゃがみ、絡まったケーブルをほどくヤクねこのイラスト',
-      'Yaku-neko crouching in a laundry nook and untangling cables',
+  it('uses the requested Chinese display names for Yaku-neko and Aru-neko', () => {
+    expect(t('zh-CN', ARTWORKS.yaku.characterKey)).toBe('嗑药猫');
+    expect(t('zh-TW', ARTWORKS.yaku.characterKey)).toBe('嗑藥貓');
+    expect(t('zh-CN', ARTWORKS.aru.characterKey)).toBe('酒精猫');
+    expect(t('zh-TW', ARTWORKS.aru.characterKey)).toBe('酒精貓');
+    expect(t('zh-CN', ARTWORKS.aru.altKey)).toBe('酒精猫坐在待整理杯罐旁的插画');
+    expect(t('zh-TW', ARTWORKS.aru.altKey)).toBe('酒精貓坐在待整理杯罐旁的插畫');
+  });
+
+  it('describes the regenerated Yani-neko and Yaku-neko scenes accurately', () => {
+    expect(LOCALES.map((locale) => t(locale, ARTWORKS.yani.altKey))).toEqual([
+      '尼古喵喵在脏乱房间里守着满是烟蒂的烟灰缸吸烟的插画',
+      '尼古喵喵在髒亂房間裡守著滿是菸蒂的菸灰缸吸菸的插畫',
+      '散らかった部屋で吸い殻だらけの灰皿を前に煙草を吸うヤニねこのイラスト',
+      'Yani-neko smoking beside an overflowing ashtray in a filthy room',
     ]);
+    expect(LOCALES.map((locale) => t(locale, ARTWORKS.yaku.altKey))).toEqual([
+      '嗑药猫在脏乱房间里攥着无标识止痛药板、周围散落空药板的插画',
+      '嗑藥貓在髒亂房間裡攥著無標示止痛藥板、周圍散落空藥板的插畫',
+      '散らかった部屋で無地の鎮痛薬シートを握り、空のシートに囲まれたヤクねこのイラスト',
+      'Yaku-neko clutching an unbranded painkiller blister pack amid discarded empty packs in a filthy room',
+    ]);
+  });
+
+  it('keeps the kansai and landlord scene descriptions accurate', () => {
     expect(LOCALES.map((locale) => t(locale, ARTWORKS.kansai.altKey))).toEqual([
       '关西猫正在更换灯泡的插画',
       '關西貓正在更換燈泡的插畫',

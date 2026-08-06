@@ -7,7 +7,8 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
   'zh-TW': {
     'app.title': '今天也在擺爛',
     'app.tagline': '廢宅公寓生存測驗：12 題測出你是哪種活法',
-    'app.disclaimer.age': '本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。',
+    'app.disclaimer.age':
+      '本測驗含吸菸、飲酒、藥物濫用與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。',
     'home.languageNavigation': '語言選擇',
     'quiz.finish': '看我會住進哪一間',
     'result.yani.title': '今天也在菸灰缸旁哲學',
@@ -26,10 +27,10 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': '続きから',
     'app.restart': 'もう一回',
     'app.disclaimer.age':
-      'タバコ・酒・下品なネタを含むフィクションです。18歳以上推奨。',
+      '喫煙・飲酒・薬物乱用・下品なネタを含むフィクションです。18歳以上推奨。',
     'home.languageNavigation': '言語選択',
     'app.disclaimer.health':
-      '喫煙と過度の飲酒は健康に害を及ぼします。実際の使用状況は質問しません。',
+      '喫煙・過度の飲酒・薬物の乱用は健康に害を及ぼします。実際の使用状況は質問しません。',
     'app.disclaimer.fan':
       '非公式のファンメイド診断です。心理・医学的診断ではありません。',
     'quiz.progress': '{n} / {total} 問目',
@@ -70,10 +71,10 @@ const CORE_SAMPLES: Partial<Record<Locale, Record<string, string>>> = {
     'app.continue': 'Continue',
     'app.restart': 'Retake',
     'app.disclaimer.age':
-      'Fictional world with smoking, drinking and crude jokes. 18+ recommended.',
+      'Fictional world with smoking, drinking, medication misuse and crude jokes. 18+ recommended.',
     'home.languageNavigation': 'Language selection',
     'app.disclaimer.health':
-      'Smoking and excessive drinking harm your health. We never ask about your real habits.',
+      'Smoking, excessive drinking and medication misuse harm your health. We never ask about your real habits.',
     'app.disclaimer.fan':
       'Unofficial fan-made quiz for fun. Not a psychological or medical assessment.',
     'quiz.progress': 'Question {n} of {total}',
@@ -114,6 +115,24 @@ function placeholderNames(value: string): string[] {
 }
 
 describe('locale completeness', () => {
+  it('mentions medication misuse in the adult-content notice', () => {
+    expect(LOCALES.map((locale) => MESSAGES[locale]['app.disclaimer.age'])).toEqual([
+      '本测试含吸烟、饮酒、药物滥用与低俗笑料等虚构内容，建议年满 18 岁再游玩。',
+      '本測驗含吸菸、飲酒、藥物濫用與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。',
+      '喫煙・飲酒・薬物乱用・下品なネタを含むフィクションです。18歳以上推奨。',
+      'Fictional world with smoking, drinking, medication misuse and crude jokes. 18+ recommended.',
+    ]);
+  });
+
+  it('warns about medication misuse alongside smoking and excessive drinking', () => {
+    expect(LOCALES.map((locale) => MESSAGES[locale]['app.disclaimer.health'])).toEqual([
+      '吸烟、过量饮酒和滥用药物有害健康。本测试不会询问你的真实使用情况。',
+      '吸菸、過量飲酒和藥物濫用有害健康。本測驗不會詢問你的真實使用情況。',
+      '喫煙・過度の飲酒・薬物の乱用は健康に害を及ぼします。実際の使用状況は質問しません。',
+      'Smoking, excessive drinking and medication misuse harm your health. We never ask about your real habits.',
+    ]);
+  });
+
   it('has exactly the same 166 message IDs in every locale', () => {
     const base = Object.keys(MESSAGES['zh-CN']).sort();
     expect(base).toHaveLength(166);

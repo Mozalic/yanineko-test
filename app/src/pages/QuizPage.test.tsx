@@ -263,9 +263,9 @@ describe('HomePage and ResultPage routing', () => {
 
     expect(await screen.findByRole('heading', { name: '今天也在摆烂' })).toBeInTheDocument();
     expect(screen.getByText('废宅公寓生存测试：12 题测出你是哪种活法')).toBeInTheDocument();
-    expect(screen.getByText('本测试含烟酒与粗俗笑料的虚构世界观引用，建议 18 岁以上游玩。'))
+    expect(screen.getByText('本测试含吸烟、饮酒、药物滥用与低俗笑料等虚构内容，建议年满 18 岁再游玩。'))
       .toBeInTheDocument();
-    expect(screen.getByText('吸烟与过量饮酒有害健康。本测试不询问你的真实烟酒使用情况。'))
+    expect(screen.getByText('吸烟、过量饮酒和滥用药物有害健康。本测试不会询问你的真实使用情况。'))
       .toBeInTheDocument();
     expect(screen.getByText('这是非官方同人娱乐测试，不是心理、人格或医学诊断。'))
       .toBeInTheDocument();
@@ -312,9 +312,9 @@ describe('HomePage and ResultPage routing', () => {
 
     expect(await screen.findByRole('heading', { name: '今天也在準時繳房租' }))
       .toBeInTheDocument();
-    expect(screen.getByText('本測驗含菸酒與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。'))
+    expect(screen.getByText('本測驗含吸菸、飲酒、藥物濫用與低俗笑料等虛構內容，建議年滿 18 歲再遊玩。'))
       .toBeInTheDocument();
-    expect(screen.getByText('吸菸與過量飲酒有害健康。本測驗不會詢問你實際的吸菸或飲酒情形。'))
+    expect(screen.getByText('吸菸、過量飲酒和藥物濫用有害健康。本測驗不會詢問你的真實使用情況。'))
       .toBeInTheDocument();
     expect(screen.getByText('這是非官方同人娛樂測驗，不是心理、人格或醫學診斷。'))
       .toBeInTheDocument();
@@ -336,9 +336,9 @@ describe('HomePage and ResultPage routing', () => {
 
     const fallback = await screen.findByRole('link', { name: 'Start' });
     expect(fallback).toHaveAttribute('href', '/en/quiz?inv=missing&ref=keep');
-    expect(screen.getByText('Fictional world with smoking, drinking and crude jokes. 18+ recommended.'))
+    expect(screen.getByText('Fictional world with smoking, drinking, medication misuse and crude jokes. 18+ recommended.'))
       .toBeInTheDocument();
-    expect(screen.getByText('Smoking and excessive drinking harm your health. We never ask about your real habits.'))
+    expect(screen.getByText('Smoking, excessive drinking and medication misuse harm your health. We never ask about your real habits.'))
       .toBeInTheDocument();
     expect(screen.getByText('Unofficial fan-made quiz for fun. Not a psychological or medical assessment.'))
       .toBeInTheDocument();

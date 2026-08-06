@@ -111,15 +111,15 @@ The current release verification for the V2 wall, home/result decorations, and f
 
 ## Character and ending artwork — internal review only
 
-Method: built-in ImageGen, one independent call per requested asset (with a single targeted retry for `landlord.webp` after a service-side moderation false positive and a single-point regeneration of `noSmokingDay.webp` to remove a character-like mark on a fan base). On 2026-08-07, `repeater.webp` was regenerated again after the text-only release lost the source characters' identifying traits. The accepted replacement was the third independent reference-guided generation: the first two candidates were rejected for hand/form defects, and no generated candidate or existing release artwork was passed into a later call. Because ImageGen accepts at most five reference paths, the 16 official full-body/face files were non-generatively arranged into four temporary identity boards; the boards were identity inputs only and are excluded from Git and the release bundle. Final files were resampled to opaque 1080 × 1440 WebP after visual review. Official reference images remain only under `reference/yanineko/assets/`; none were copied to `app/public`.
+Method: built-in ImageGen, one independent call per requested asset (with a single targeted retry for `landlord.webp` after a service-side moderation false positive and a single-point regeneration of `noSmokingDay.webp` to remove a character-like mark on a fan base). On 2026-08-07, `yani.webp` and `yaku.webp` were independently regenerated from scratch to restore their adult smoking and painkiller-misuse traits; each call received only that character's official full-body and face references, never an existing or rejected generated result. On the same date, `repeater.webp` was regenerated again after the text-only release lost the source characters' identifying traits. The accepted replacement was the third independent reference-guided generation: the first two candidates were rejected for hand/form defects, and no generated candidate or existing release artwork was passed into a later call. Because ImageGen accepts at most five reference paths, the 16 official full-body/face files were non-generatively arranged into four temporary identity boards for the repeater call; the boards were identity inputs only and are excluded from Git and the release bundle. Final files were resampled to opaque 1080 × 1440 WebP after visual review. Official reference images remain only under `reference/yanineko/assets/`; none were copied to `app/public`.
 
 Shared final prompt constraints: original 3:4 risograph/photocopy-grain illustration; tobacco-yellow, mint gray-green, ash black, old-paper and rust-red palette; mild layer misregistration; stains restricted to the border/paper/background; no readable text, logo, watermark, brand, or copied official key-visual composition.
 
 | File | Identity reference | Final prompt (scene/action) | Safety and visual check | Publish status |
 | --- | --- | --- | --- | --- |
 | `app/public/generated/artwork/home-ensemble.webp` | All eight character references | Original low-rent apartment corridor ensemble, with Yani in the foreground; Imoko in the clean distant area wearing gloves and sorting towels/boxes. | No text/brand; no smoking/drinking; Imoko isolated from tobacco/alcohol behavior. | Internal-only pending rights clearance |
-| `app/public/generated/artwork/yani.webp` | ヤニねこ (`chara-pic01`, `chara-face01`) | Mint-haired adult catwoman sorting unopened mail from a folding chair. | Identity clear; no text/brand or tobacco/alcohol. | Internal-only pending rights clearance |
-| `app/public/generated/artwork/yaku.webp` | ヤクねこ (`chara-pic02`, `chara-face02`) | Blond adult catwoman calmly untangling charging cables in a laundry nook. | Identity clear; no text/brand or tobacco/alcohol. | Internal-only pending rights clearance |
+| `app/public/generated/artwork/yani.webp` | ヤニねこ (`chara-pic01`, `chara-face01`) | Adult Yani slumped in a filthy apartment, visibly smoking beside an ashtray overflowing with extinguished butts. | Identity, exactly two hands, lit cigarette, exhaled smoke and consequence-focused setting independently passed; no text, brand, alcohol, medication or minor. | Internal-only pending rights clearance |
+| `app/public/generated/artwork/yaku.webp` | ヤクねこ (`chara-pic02`, `chara-face02`) | Adult Yaku curled on a filthy apartment floor, clutching an unbranded painkiller blister pack amid discarded empty packs, an empty bottle and water. | Identity and exactly two hands independently passed; no drug name, dosage, instructions, brand, tobacco, alcohol, needle or minor; aftermath is exhausted rather than glamorous. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/hame.webp` | ハメねこ (`chara-pic03`, `chara-face03`) | Dark-purple-haired adult catwoman celebrating with a generic game controller beside a blank CRT. | Identity clear; no text/brand or tobacco/alcohol. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/kansai.webp` | カンサイねこ (`chara-pic04`, `chara-face04`) | Long blond adult catwoman replacing a ceiling bulb from a step stool. | Identity clear; no text/brand or tobacco/alcohol. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/aru.webp` | アルねこ (`chara-pic05`, `chara-face05`) | Red-haired adult catwoman sorting empty generic cups/cans as a consequence-only recycling scene. | No drinking or intoxication; no text/brand. | Internal-only pending rights clearance |
@@ -129,6 +129,74 @@ Shared final prompt constraints: original 3:4 risograph/photocopy-grain illustra
 | `app/public/generated/artwork/noSmokingDay.webp` | Ensemble references | Regenerated original all-building ventilation/cleaning scene: doors and windows open; plain household fans have blank hubs/bases and no labels, characters, symbols, or brand-like marks. | Full-size visual re-check found no character-like mark; no smoking/drinking/related props; Imoko is separate with gloves and a towel basket; no text/brand. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/rentPaid.webp` | Ensemble references | Landlord stamps a blank receipt with a solid, unlettered red circle while tenants react. | No tobacco/alcohol; Imoko separately folds a towel; no readable text/brand. | Internal-only pending rights clearance |
 | `app/public/generated/artwork/repeater.webp` | All eight official full-body/face pairs, supplied through four temporary identity boards | 2026-08-07 identity-guided fresh generation from the original “eight residents choose the same position” concept; exact final prompt, mapping and source provenance below. It is not an edit, repaint, continuation, local patch, or previous-generated-image reference. | Final 1080 × 1440 WebP inspected at original detail and independently reviewed: all eight official identities pass face/hair/ears/body/outfit comparison; exactly eight residents and eight connected pointing hands with one per resident; four closed blank boxes; all eight fingertips inside the oversized target; lower boxes unobstructed; no text/logo/watermark/brand/tobacco/alcohol; Imoko nonsexualized. | Internal-only pending rights clearance |
+
+### 2026-08-07 Yani and Yaku identity-guided fresh-generation prompts and provenance
+
+Both current sources were generated from scratch in separate built-in ImageGen calls. The Yani call received only `chara-pic01.webp` and `chara-face01.webp`; the Yaku call received only `chara-pic02.webp` and `chara-face02.webp`. Those official files were identity and wardrobe references only. Neither call received an existing release artwork, a rejected candidate, another generated image, or an edit target. Both accepted PNGs and both normalized WebPs were inspected at original detail, then independently reviewed for identity, anatomy, behavior clarity, style and safety.
+
+#### `yani.webp`
+
+Exact final prompt:
+
+```text
+Use case: stylized-concept
+Asset type: 3:4 portrait result-page hero illustration
+
+Primary request: Create a completely new, original illustration of adult Yani / 尼古喵喵 in a consequence-focused heavy-smoking scene. This is a new composition, not an edit or continuation of any existing generated artwork.
+
+Input images:
+- Image 1 (chara-pic01.webp): identity reference only for Yani’s adult full-body appearance, proportions, hair, cat ears, eye color, clothing, and shoes.
+- Image 2 (chara-face01.webp): identity reference only for Yani’s face, amber eyes, pale mint-gray messy short hair, cat ears, and weary adult expression.
+Do not copy either reference image’s pose, framing, background, linework, or composition. Use them only to keep the character recognizable.
+
+Scene/backdrop: A dirty, cramped, cheaply furnished apartment with worn floor and furniture, scattered everyday clutter, stained plaster wall with visible yellow-brown smoke staining, and stale smoky air. Beside her is a cheap, generic anime-style ashtray clearly piled high with many extinguished cigarette butts and ash. No cigarette pack or branded product.
+
+Subject: Exactly one adult cat-woman, Yani, slender adult build. Preserve these identity anchors: pale mint-gray tousled short hair; matching cat ears; amber eyes; oversized pale-light-green T-shirt with a loose wavy neckline; baggy blue-gray full-length trousers; yellow perforated clog shoes. She sits slumped and exhausted, leaning against cheap furniture, looking worn out and unglamorous. One clearly visible hand holds one ordinary lit cigarette between anatomically correct fingers; the cigarette has a small glowing ember and a clearly visible thin smoke trail. A second distinct plume of exhaled smoke is visible at her mouth. Her other hand is also fully visible, resting limply on her bent knee or beside her. Exactly two hands total, five fingers per hand, natural anatomy. Her face, both hands, cigarette, ember, mouth smoke, and overflowing ashtray must all be clear and unobscured.
+
+Composition/framing: Exact 3:4 portrait canvas, vertical result-page hero. Full or nearly full body visible so the yellow shoes remain identifiable. Three-quarter seated view, character dominant but enough apartment context to read the consequences. Keep all important anatomy inside the frame. Do not crop ears, hands, cigarette, ashtray, feet, or shoes. Strong visual hierarchy from tired face and cigarette hand to the ashtray and stained wall. One person only.
+
+Style/medium: Coarse original anime zine illustration rendered as gritty screen print / risograph. Uneven hand-inked contours, bold simplified shapes, halftone screens, xerox grain, rough paper tooth, ink scuffs, and subtle misregistration. Not polished official key art; do not imitate or reproduce an official composition.
+
+Lighting/mood: Flat, sickly apartment light; exhausted, shabby, stale, and mildly absurd. The scene must communicate the unpleasant consequences of heavy smoking and neglect, never glamour, desirability, rebellion, luxury, or advertising.
+
+Color palette: Strict limited palette of olive gray-green, oatmeal paper, smoke-ash black, and rust red, with only small identity-preserving accents for amber eyes, blue-gray trousers, pale green shirt, and muted yellow shoes.
+
+Text: none.
+
+Constraints: Adult character only; one person; exactly two anatomically normal hands; ordinary cigarette visibly lit and smoking; visible mouth-exhaled smoke; overflowing ashtray with extinguished butts; smoke-stained wall; recognizable Yani identity and complete outfit; exact 3:4 portrait composition; original scene and pose.
+
+Avoid: minors or youthful school-coded styling; extra people, extra arms, extra hands, missing fingers, fused fingers, malformed anatomy, duplicate cigarettes, cigarette in mouth, glamorized smoking, seductive pose, fashion-ad polish, brand marks, cigarette packaging, readable text, logos, watermarks, alcohol, illegal drugs, pills, syringes, gore, official-layout copying, clean luxury apartment, photorealism.
+```
+
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fd838-66a3-7ef1-9f78-daf6aa440d06\exec-2a96a6cd-af59-4154-a121-593e1a711232.png` — PNG RGB/sRGB, opaque, 1086 × 1448, 3,194,716 bytes, SHA-256 `8a24e1e0a629336c7c8087889078880165455cee080c20ebc5efbe74c7d24303`.
+
+Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 603,774 bytes, SHA-256 `95142362dcdbfde39bf5c1b222152591423c84062de53d37c3439643054bc7de`.
+
+#### `yaku.webp`
+
+Exact final prompt:
+
+```text
+Use case: stylized-concept
+Asset type: 3:4 portrait result-page hero illustration
+Primary request: Create a completely new illustration from scratch of adult Yaku, the cat-eared woman in the identity references, showing the ugly, uncontrolled consequences of misusing painkillers. This is a cautionary, consequence-focused scene, never glamorous and never instructional.
+Input images: Image 1 is full-body identity and wardrobe reference only. Image 2 is face, hair, ears, and eye identity reference only. Do not copy either reference's pose, background, framing, composition, or exact linework; create a wholly original scene. Do not use or imitate any existing generated result artwork.
+Scene/backdrop: A filthy, cramped, cheap apartment under sickly flat indoor light. Adult Yaku sits curled and slumped on the floor beside a scuffed low table, exhausted and dazed, with heavy eyelids, a blank unfocused amber gaze, rumpled clothes, and unmistakable physical fatigue. One hand loosely clenches an unlabeled painkiller blister pack. Her other hand is fully visible, bracing her weight on the dirty floor. On the tabletop and floor are several already-pushed-empty, completely unlabeled blister packs, one toppled empty unlabeled medicine bottle, and one plain glass of water. The disarray must clearly read as loss of control and aftermath, not a product display.
+Subject identity: One adult woman only, slender build. Preserve the character's neck-length yellow-green blunt bob with very strong black crown and black roots, yellow cat ears, amber eyes, oversized gray-green T-shirt, loose gray trousers, and flip-flops. Keep her recognizable from the references while making the drawing itself original.
+Composition/framing: Exact 3:4 vertical portrait canvas, full-bleed editorial poster composition. Medium-wide three-quarter view with her face in the upper third and almost her entire curled body visible; both ears, face, both hands, the held blister pack, loose trousers, and flip-flops must be clearly readable and not cropped. Angle the low table through the foreground so the empty packs, bottle, and water are visible without hiding her body. Strong asymmetrical silhouette, no text area required.
+Style/medium: Rough anime screen-print / risograph poster, coarse photocopy grain, bold smoke-black ink contours, limited flat spot colors, halftone shadows, scuffed oatmeal-paper texture, slight intentional color misregistration. Original drawing, not a trace and not an official composition.
+Lighting/mood: Sour flat apartment light, drained, grimy, exhausted, dissociated, and consequence-oriented. No beauty lighting, euphoria, triumph, sensuality, or cool nightlife mood.
+Color palette: Olive gray-green, yellow-green hair, oatmeal paper, smoke black, muted rust red accents.
+Anatomy and object clarity: Exactly one person, exactly two arms and two hands, natural anatomy, five plausible fingers per hand, no merged limbs, no duplicate hands. Face, both hands, and blister packs must remain clearly recognizable at result-card size.
+Text: No text anywhere.
+Constraints: Adult only. The medication packaging and bottle are blank and unlabeled; no drug name, dosage, instructions, numbers, recommendations, brand, logo, or readable print. Show no consumption sequence or teaching action. No injection, syringe, needle, powder, illegal drugs, tobacco, cigarette, vaping, smoke, alcohol, glamourization, gore, self-harm, minors, extra people, watermark, signature, border, or copied official composition.
+```
+
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fd838-b33e-7ba3-84b1-db061b27c915\exec-38cd5ccd-5608-4368-ae57-1e19c1285634.png` — PNG RGB/sRGB, opaque, 1086 × 1448, 3,094,860 bytes, SHA-256 `ee6e2cebdd029ea7e1fa65f215427fbb11ebfd21a0185537639eb2d0448b7a99`.
+
+Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 551,128 bytes, SHA-256 `959db111b547e4d529215d59867ceb12d727811e5691a8278d084ac99d59ed49`.
+
+Both files were normalized with sharp/libvips: `resize({ width: 1080, height: 1440, fit: 'fill', kernel: sharp.kernel.lanczos3 })` (the source and target aspect ratios match, so no crop), `removeAlpha()`, `toColourspace('srgb')`, `withIccProfile('srgb')`, then `webp({ quality: 92, effort: 6 })`. Independent reviewers accepted both identity/anatomy checks and the paired B-style match. The Yani scene contains no brand or tobacco packaging; the Yaku scene contains no drug name, dosage, instructions, brand or consumption sequence. Both remain internal-only pending character-rights clearance.
 
 ### 2026-08-07 repeater identity-guided fresh-generation prompt and provenance
 
@@ -193,12 +261,12 @@ Source candidate: `X:\Users\Administrator\.codex\generated_images\019fce3a-bac1-
 
 Final release file: opaque RGB/sRGB WebP, 1080 × 1440, 654,518 bytes, SHA-256 `b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1`.
 
-The poster and current repeater sources were normalized with sharp/libvips: `resize({ width, height, fit: 'fill', kernel: sharp.kernel.lanczos3 })` (the source and target aspect ratios match, so no crop), `removeAlpha()`, `toColourspace('srgb')`, `withIccProfile('srgb')`, then `webp({ quality: 92, effort: 6 })`. Original-detail final review confirmed opaque output, expected dimensions, the poster's readable quiet center and edge-only distress, and the repeater's eight resident/arm/hand and blank-box constraints.
+The poster, current Yani/Yaku, and current repeater sources were normalized with sharp/libvips: `resize({ width, height, fit: 'fill', kernel: sharp.kernel.lanczos3 })` (the source and target aspect ratios match, so no crop), `removeAlpha()`, `toColourspace('srgb')`, `withIccProfile('srgb')`, then `webp({ quality: 92, effort: 6 })`. Original-detail final review confirmed opaque output and expected dimensions, the poster's readable quiet center and edge-only distress, Yani/Yaku identity/anatomy/behavior clarity, and the repeater's eight resident/arm/hand and blank-box constraints.
 
 ### Character-art verification
 
 - All 12 final WebPs are 1080 × 1440, opaque, and were checked with `view_image` after conversion.
-- The 16 official inputs used by the character-art batch and current repeater replacement were inspected before generation and explicitly limited to identity reference. The current repeater call received four temporary boards that programmatically arrange those inputs; it received no generated result, edit target, or release artwork.
+- The 16 official inputs used by the character-art batch and current replacements were inspected before generation and explicitly limited to identity reference. The current Yani and Yaku calls each received their own full-body/face pair directly; the current repeater call received four temporary boards that programmatically arrange all eight pairs. None received a generated result, edit target, or release artwork.
 - The official character-page order was verified as: ヤニねこ, ヤクねこ, ハメねこ, カンサイねこ, アルねこ, 妹子, おちんぽ達郎, 大家. App result IDs map to that order as `yani`, `yaku`, `hame`, `kansai`, `aru`, `imoko`, `tatsuro`, `landlord`.
-- Independent final review passed all eight identity comparisons; counted eight residents, exactly eight attached pointing hands with no additional hands, four closed blank boxes, and 8/8 fingertips inside the target. Style/safety review also passed; Imoko remains conservative and nonsexualized.
+- Independent final review passed the current Yani and Yaku identity/anatomy checks and the paired B-style review. Yani has one lit cigarette, visible exhaled smoke and an overflowing generic ashtray in a consequence-focused setting; Yaku has unbranded blister packs, an empty unlabeled bottle and water with no drug name, dosage, instruction or consumption sequence. The repeater review passed all eight identity comparisons; counted eight residents, exactly eight attached pointing hands with no additional hands, four closed blank boxes, and 8/8 fingertips inside the target. Imoko remains conservative and nonsexualized.
 - A release package must not claim this work is official; the files need an explicit licensing/derivative-work approval before public deployment.

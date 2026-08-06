@@ -300,7 +300,7 @@ export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): 
     'app.disclaimer.age',
     'app.disclaimer.health',
     'app.disclaimer.fan',
-  ] as const).map((key) => characterWrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
+  ] as const).map((key) => contentWrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
   const disclosureLineCount = disclosureGroups.reduce(
     (total, lines) => total + lines.length,
     0,

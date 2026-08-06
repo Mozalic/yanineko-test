@@ -30,8 +30,8 @@ it('presents the localized apartment dossier with artwork, facts and visible not
   expect(within(languageNavigation).getAllByRole('link')).toHaveLength(4);
 
   const notices = screen.getByRole('contentinfo');
-  expect(within(notices).getByText(/建议 18 岁以上游玩/)).toBeVisible();
-  expect(within(notices).getByText(/吸烟与过量饮酒有害健康/)).toBeVisible();
+  expect(within(notices).getByText(/建议年满 18 岁再游玩/)).toBeVisible();
+  expect(within(notices).getByText(/吸烟、过量饮酒和滥用药物有害健康/)).toBeVisible();
   expect(within(notices).getByText(/非官方同人娱乐测试/)).toBeVisible();
 
   const decoration = container.querySelector(`img[src="${UI_ASSETS.decor.home}"]`);

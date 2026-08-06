@@ -39,7 +39,7 @@ const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
   ['/generated/ui/paper-crumple.webp', [1024, 1536]],
 ]);
 
-const TASK_THREE_ASSET_CONTRACTS = new Map([
+const RECORDED_ASSET_CONTRACTS = new Map([
   ['/generated/ui/paper-crumple.webp', {
     dimensions: [1024, 1536] as const,
     minimumBytes: 384 * 1024,
@@ -49,6 +49,16 @@ const TASK_THREE_ASSET_CONTRACTS = new Map([
     dimensions: [1080, 1440] as const,
     minimumBytes: 384 * 1024,
     sha256: 'b6b6670fa9c218d1fc6c8bac3a6d33defd5702eb561cc95ab7d30d2618c45ce1',
+  }],
+  ['/generated/artwork/yani.webp', {
+    dimensions: [1080, 1440] as const,
+    minimumBytes: 384 * 1024,
+    sha256: '95142362dcdbfde39bf5c1b222152591423c84062de53d37c3439643054bc7de',
+  }],
+  ['/generated/artwork/yaku.webp', {
+    dimensions: [1080, 1440] as const,
+    minimumBytes: 384 * 1024,
+    sha256: '959db111b547e4d529215d59867ceb12d727811e5691a8278d084ac99d59ed49',
   }],
 ]);
 
@@ -343,8 +353,8 @@ function productionSourceFiles(): string[] {
 }
 
 describe('release asset boundary', () => {
-  it('keeps the approved Task 3 assets as opaque sRGB WebPs with recorded provenance', async () => {
-    for (const [publicUrl, contract] of TASK_THREE_ASSET_CONTRACTS) {
+  it('keeps the recorded release assets as opaque sRGB WebPs with recorded provenance', async () => {
+    for (const [publicUrl, contract] of RECORDED_ASSET_CONTRACTS) {
       const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
       const buffer = readFileSync(path);
       const metadata = await sharp(path).metadata();
