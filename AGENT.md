@@ -54,7 +54,7 @@
 
 ## 实现工作流
 
-1. 在 `D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1` 内工作；不要假定主工作区与此分支相同。
+1. 从当前仓库根目录工作；开始前运行 `git status --short --branch`，确认当前分支和工作树状态，不要依赖固定的本机 worktree 路径。
 2. 行为或 bugfix 先写失败测试并观察预期失败，再做最小实现并观察通过。
 3. 题目、计分或结果画像变更必须重新运行日常、CI 等价和发布级平衡检查；完整命令见 [scripts/balance.md](./scripts/balance.md)。
 4. 本地化变更必须保持消息 ID 集合与占位符一致，不把某一语言硬编码进计分逻辑。
