@@ -57,6 +57,19 @@ describe('single-theme CSS contract', () => {
     expect(indexCss).toContain('overflow-x: clip;');
   });
 
+  it('keeps selection stamps inline with option copy at the narrowest breakpoint', () => {
+    expect(indexCss).toMatch(
+      /label\.option \{[\s\S]*?grid-template-columns: 2\.3rem minmax\(0, 1fr\) auto;[\s\S]*?\}/,
+    );
+    expect(indexCss).toMatch(
+      /\.selection-stamp \{[\s\S]*?white-space: nowrap;[\s\S]*?\}/,
+    );
+
+    const narrowScreenBlock = indexCss.match(/@media \(max-width: 32rem\) \{([\s\S]*?)\n\}/)?.[1];
+    expect(narrowScreenBlock).toBeDefined();
+    expect(narrowScreenBlock).not.toMatch(/\.selection-stamp[\s\S]*?grid-column:\s*2;/);
+  });
+
   it('uses approved interactive and noninteractive semantic colors', () => {
     expect(indexCss).toMatch(
       /\[data-action='primary'\][\s\S]*?background: var\(--accent\)[\s\S]*?color: var\(--accent-ink\)/,

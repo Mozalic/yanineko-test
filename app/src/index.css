@@ -290,11 +290,6 @@ a[data-action]:active:focus-visible {
   text-align: right;
 }
 
-.quiz-decor {
-  width: min(45%, 9rem);
-  margin: 0.75rem 0 -0.65rem auto;
-}
-
 .quiz-card {
   min-width: 0;
   transform: rotate(-0.15deg);
@@ -544,15 +539,6 @@ label.option input {
 
   .home-stats {
     font-size: 0.82rem;
-  }
-
-  label.option {
-    grid-template-columns: 2.3rem minmax(0, 1fr);
-  }
-
-  .selection-stamp {
-    grid-column: 2;
-    justify-self: start;
   }
 
   .dimension-profile li {

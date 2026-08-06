@@ -21,7 +21,6 @@ const REQUIRED_RELEASE_FILES = [
   'generated/artwork/rentPaid.webp',
   'generated/artwork/repeater.webp',
   'generated/ui/decor-home-anime-v2.png',
-  'generated/ui/decor-quiz-anime-v2.png',
   'generated/ui/decor-result-anime-v2.png',
   'generated/ui/paper-crumple.webp',
   'generated/ui/share-frame-standard-anime-v2.webp',
@@ -71,10 +70,10 @@ describe('distribution audit completeness', () => {
     );
   });
 
-  it('rejects a retired legacy UI asset in an otherwise complete dist', () => {
+  it('rejects the retired V2 quiz decoration in an otherwise complete dist', () => {
     const result = runAuditWith([
       ...REQUIRED_RELEASE_FILES,
-      'generated/ui/share-frame-standard.webp',
+      'generated/ui/decor-quiz-anime-v2.png',
     ]);
     const output = `${result.stdout}${result.stderr}`;
 

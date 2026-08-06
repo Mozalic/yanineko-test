@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe('locale routing and QuizPage', () => {
-  it('renders a rent notice with semantic progress, A-D marks and a textual selection stamp', async () => {
+  it('renders a decor-free rent notice with semantic progress, native radios, and a textual selection stamp', async () => {
     const user = userEvent.setup();
     const { container } = renderApp('/zh-CN/quiz');
 
@@ -85,10 +85,8 @@ describe('locale routing and QuizPage', () => {
     await user.click(within(group).getAllByRole('radio')[2]);
 
     expect(within(group).getByText(/已勾选/)).toBeVisible();
-    const decoration = container.querySelector(`img[src="${UI_ASSETS.decor.quiz}"]`);
-    expect(decoration).toHaveAttribute('aria-hidden', 'true');
-    fireEvent.error(decoration!);
-    expect(container.querySelector(`img[src="${UI_ASSETS.decor.quiz}"]`)).toBeNull();
+    expect(container.querySelector('.quiz-decor')).toBeNull();
+    expect(container.querySelector('img.scene-decor')).toBeNull();
     expect(group).toBeVisible();
     expect(within(group).getAllByRole('radio')).toHaveLength(4);
   });

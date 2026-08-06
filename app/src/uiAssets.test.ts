@@ -7,12 +7,11 @@ import { expect, it } from 'vitest';
 
 import { UI_ASSETS } from './uiAssets';
 
-it('registers exactly the six approved versioned UI assets', () => {
+it('registers only the wall, home/result decor, and two share frames', () => {
   expect(UI_ASSETS).toEqual({
     wall: '/generated/ui/wall-olive-apartment-v2.webp',
     decor: {
       home: '/generated/ui/decor-home-anime-v2.png',
-      quiz: '/generated/ui/decor-quiz-anime-v2.png',
       result: '/generated/ui/decor-result-anime-v2.png',
     },
     shareFrames: {

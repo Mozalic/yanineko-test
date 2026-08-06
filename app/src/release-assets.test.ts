@@ -33,7 +33,6 @@ const ARTWORK_IDS = [
 const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
   [UI_ASSETS.wall, [1254, 1254]],
   [UI_ASSETS.decor.home, [1254, 1254]],
-  [UI_ASSETS.decor.quiz, [1024, 1536]],
   [UI_ASSETS.decor.result, [1536, 1024]],
   [UI_ASSETS.shareFrames.standard, [1080, 1440]],
   [UI_ASSETS.shareFrames.story, [1080, 1920]],
@@ -46,6 +45,7 @@ const RETIRED_DECORATIONS = [
   'ui/decor-home.png',
   'ui/decor-quiz.png',
   'ui/decor-result.png',
+  'ui/decor-quiz-anime-v2.png',
 ] as const;
 
 const RETIRED_UI_ASSETS = [
@@ -57,7 +57,6 @@ const RETIRED_UI_ASSETS = [
 
 const FINAL_UI_FILES = [
   'decor-home-anime-v2.png',
-  'decor-quiz-anime-v2.png',
   'decor-result-anime-v2.png',
   'paper-crumple.webp',
   'share-frame-standard-anime-v2.webp',
@@ -363,7 +362,7 @@ describe('release asset boundary', () => {
     }
   });
 
-  it('publishes exactly the seven approved UI release files', () => {
+  it('publishes exactly the six approved UI release files', () => {
     const uiFiles = readdirSync(resolve(GENERATED_ROOT, 'ui')).sort();
 
     expect(uiFiles).toEqual(FINAL_UI_FILES);

@@ -21,17 +21,16 @@
 | 8 个常规结局 | `yani`、`yaku`、`hame`、`kansai`、`aru`、`imoko`、`tatsuro`、`landlord` → 同名 `.webp` |
 | 3 个隐藏结局 | `noSmokingDay` → `noSmokingDay.webp`；`rentPaid` → `rentPaid.webp`；`repeater` → `repeater.webp` |
 
-所有映射路径都必须位于 `/generated/artwork/`。`public/generated/ui/` 只发布以下 7 个文件：
+所有映射路径都必须位于 `/generated/artwork/`。`public/generated/ui/` 只发布以下 6 个文件：
 
 - `decor-home-anime-v2.png`
-- `decor-quiz-anime-v2.png`
 - `decor-result-anime-v2.png`
 - `paper-crumple.webp`
 - `share-frame-standard-anime-v2.webp`
 - `share-frame-story-anime-v2.webp`
 - `wall-olive-apartment-v2.webp`
 
-`src/uiAssets.ts` 导出的 `UI_ASSETS` 是墙面、三张场景装饰和两张分享框的唯一路径权威；皱纸纹理是 CSS 使用的固定共享文件。不要在页面、组件或分享卡模块另建资产路径常量。
+`src/uiAssets.ts` 导出的 `UI_ASSETS` 是墙面、首页/结果页场景装饰和两张分享框的唯一路径权威；皱纸纹理是 CSS 使用的固定共享文件。不要在页面、组件或分享卡模块另建资产路径常量。
 
 ## 开发、测试与构建
 

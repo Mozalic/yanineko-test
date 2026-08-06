@@ -11,7 +11,6 @@ The UI assets below are original artwork and contain no reference source image, 
 | --- | ---: | --- | --- |
 | `app/public/generated/ui/wall-olive-apartment-v2.webp` | 1254 x 1254 | WebP / opaque | Olive apartment wall background texture |
 | `app/public/generated/ui/decor-home-anime-v2.png` | 1254 x 1254 | PNG / RGBA | Home-screen lower-right prop cluster |
-| `app/public/generated/ui/decor-quiz-anime-v2.png` | 1024 x 1536 | PNG / RGBA | Quiz-screen tall left-side prop cluster |
 | `app/public/generated/ui/decor-result-anime-v2.png` | 1536 x 1024 | PNG / RGBA | Result-screen bottom-right ceramic ashtray |
 | `app/public/generated/ui/paper-crumple.webp` | 1024 x 1536 | WebP / opaque | Shared old-paper panel texture |
 | `app/public/generated/ui/share-frame-standard-anime-v2.webp` | 1080 x 1440 | WebP / opaque | Complete 3:4 share-card frame |
@@ -19,7 +18,7 @@ The UI assets below are original artwork and contain no reference source image, 
 
 ### V2 final prompt record
 
-The prompts below are the exact built-in prompts that produced the selected sources. The three decoration prompts include the single aspect-ratio correction needed before `ImageOps.fit`; the story prompt includes the safe-zone correction that replaced a rejected first candidate. The wall and standard-frame prompts are the approved prompts without added creative requirements.
+The prompts below are the exact built-in prompts that produced the selected release sources. The two decoration prompts include the single aspect-ratio correction needed before `ImageOps.fit`; the story prompt includes the safe-zone correction that replaced a rejected first candidate. The wall and standard-frame prompts are the approved prompts without added creative requirements.
 
 #### `wall-olive-apartment-v2.webp`
 
@@ -36,14 +35,6 @@ Create an original front-facing seamless anime apartment wall texture, not a cop
 Use case: stylized-concept
 Asset type: transparent-ready home-page anime prop overlay on an exact square 1:1 canvas
 HOME ASPECT-RATIO REGENERATION: Original lower-right anime prop cluster: three extinguished generic cigarette butts, cool gray ash, a faded cup-bottom ring, a torn old-paper corner, thick black outlines, simplified cel-shaded geometry, dirty olive #74745e, roasted brown #6f452f, old paper #e8dfc8, slight risograph grain and color misregistration. Keep the complete compact cluster in the lower-right with generous padding on the exact square 1:1 canvas. Completely flat #00ff00 background. No characters, hands, brands, readable text, flame, ember, realism, photography, metal reflections, or ground shadow.
-```
-
-#### `decor-quiz-anime-v2.png`
-
-```text
-Use case: stylized-concept
-Asset type: transparent-ready quiz-page anime prop overlay on an exact tall 2:3 canvas
-QUIZ ASPECT-RATIO REGENERATION: Original tall left-side anime prop cluster: one crushed extinguished generic cigarette butt, crescent ash, two simple scorch rings and torn blank receipt scraps, thick black outlines, simplified cel-shaded geometry, dirty olive #74745e, roasted brown #6f452f, old paper #e8dfc8, slight risograph grain and color misregistration. Keep the complete narrow cluster along the left side with generous padding on the exact tall 2:3 canvas. Completely flat #00ff00 background. No characters, hands, brands, readable text, flame, ember, realism, photography, reflections, or ground shadow.
 ```
 
 #### `decor-result-anime-v2.png`
@@ -85,14 +76,14 @@ Task 8 acceptance provenance: original-detail inspection of browser-downloaded `
 ### V2 research reference and verification
 
 - `reference/yanineko/assets/yanineko_01-05.jpg` is the official episode-1 fifth still, downloaded from `https://yanineko-anime.com/wp/wp-content/uploads/2026/07/yanineko_01-05.jpg` on 2026-08-06. It is ignored, research-only, and was inspected once at original detail before use as a wall material/color reference. It was never an edit target, composition template, or published file.
-- All six final files were inspected with `view_image` at original detail after conversion. The wall has a quiet readable center and structural battens/stains without literal copying. The transparent props have complete silhouettes, page-appropriate side placement, no flame/ember, text, brand-like marks, realistic metal, or visible green fringe.
-- Raw selected aspect ratios were 1:1 (wall/home), 2:3 (quiz), 3:2 (result), 3:4 (standard), and a pixel-rounded 9:16 source of 941 x 1672 (story; the exact 9:16 width is 940.5 pixels). No candidate with an incompatible composition ratio was stretched into a final slot.
-- Final alpha checks: all four corner alpha values are `0`; transparent coverage is 90.05% (`home`), 89.77% (`quiz`), and 79.20% (`result`); visible subject pixel counts are 156407, 160894, and 327204 respectively. The release-test green-spill predicate reports `0` for every transparent V2 decoration.
+- All current release files were inspected with `view_image` at original detail after conversion. The wall has a quiet readable center and structural battens/stains without literal copying. The transparent props have complete silhouettes, page-appropriate side placement, no flame/ember, text, brand-like marks, realistic metal, or visible green fringe.
+- Current release aspect ratios are 1:1 (wall/home), 3:2 (result), 3:4 (standard), and a pixel-rounded 9:16 source of 941 x 1672 (story; the exact 9:16 width is 940.5 pixels). No candidate with an incompatible composition ratio was stretched into a release slot.
+- Current final alpha checks: all four corner alpha values are `0`; transparent coverage is 90.05% (`home`) and 79.20% (`result`); visible subject pixel counts are 156407 and 327204 respectively. The release-test green-spill predicate reports `0` for every transparent V2 decoration.
 - Review Round 1 standard-frame inspection found all raster decoration confined outside the protected title/copy (x=100–540, y=100–430), dimensions (x=64–500, y=430–950), artwork (x=600–900, y=230–630), and comparison/URL/disclaimer (x=64–1016, y=930–1400) rectangles. Pixel checks found zero pixels below luma 120 in every protected rectangle (minimum luma 195.6, 196.5, 193.1, and 173.5 respectively). An ignored 1080 x 1440 acceptance composite used the longest English result title and short copy, the exact artwork slot, all six dimension rows, a two-line maximum-width URL, comparison text, and all three disclaimers at `app/src/share/card.ts` coordinates; original-detail inspection found no frame ornament or prop competing with any overlay. The Task 8 replacement story frame now uses the same light, continuous old-paper strategy across every Canvas content zone, with only narrow, clipped cel-art extinguished-butts at the four outer corners and no interior seam or ornament.
 
 ## Retired legacy UI files
 
-The six unversioned wall, decoration, and share-frame files below were removed from the repository after every runtime consumer migrated to the current V2 registry paths. The release audit rejects any exact retired path if it reappears in `dist/`. `paper-crumple.webp` remains current shared release art and was never part of this retired set.
+The six unversioned wall, decoration, and share-frame files below, plus the superseded V2 quiz decoration, were removed from the repository after their runtime consumers migrated away. The release audit rejects any exact retired path if it reappears in `dist/`. `paper-crumple.webp` remains current shared release art and was never part of this retired set.
 
 - `app/public/generated/ui/wall-grime.webp`
 - `app/public/generated/ui/decor-home.png`
@@ -100,6 +91,7 @@ The six unversioned wall, decoration, and share-frame files below were removed f
 - `app/public/generated/ui/decor-result.png`
 - `app/public/generated/ui/share-frame-standard.webp`
 - `app/public/generated/ui/share-frame-story.webp`
+- `app/public/generated/ui/decor-quiz-anime-v2.png`
 
 ## Shared paper prompt record
 
@@ -107,7 +99,7 @@ The six unversioned wall, decoration, and share-frame files below were removed f
 
 Use case: `stylized-concept`. Original flat-lay crumpled old notice-paper texture for a UI background; coarse risograph dots, worn pulp fibre, tobacco-yellow staining, faded mint ash-green ghosting, charcoal ash flecks, and rust-red misregistration. No objects, labels, lines, text, logo, character, packaging, or watermark.
 
-The current release verification for the V2 wall, decorations, and frames is recorded above. No key-source PNG or `reference/` source was copied into `app/public/generated/ui/`.
+The current release verification for the V2 wall, home/result decorations, and frames is recorded above. No key-source PNG or `reference/` source was copied into `app/public/generated/ui/`.
 
 ## Character and ending artwork — internal review only
 
