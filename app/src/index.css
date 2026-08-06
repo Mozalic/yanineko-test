@@ -427,6 +427,40 @@ label.option input {
   font-weight: 900;
 }
 
+.profile-radar {
+  width: min(100%, 20rem);
+  margin: 0.8rem auto;
+  border: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 88%, var(--selected));
+}
+
+.profile-radar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.profile-radar-grid,
+.profile-radar-axis {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.profile-radar-shape {
+  fill: color-mix(in srgb, var(--accent) 46%, transparent);
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.profile-radar-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
 .dimension-profile ul {
   display: grid;
   gap: 0.55rem;

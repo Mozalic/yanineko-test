@@ -450,6 +450,22 @@ describe('ResultPage ending debug preview', () => {
       .toHaveAttribute('src', '/generated/artwork/rentPaid.webp');
   });
 
+  it('renders imoko debug meters from the canonical profile rather than zero placeholders', async () => {
+    const { container } = renderResult('/en/result?debug=1&ending=imoko');
+
+    await screen.findByRole('heading', { name: t('en', 'result.imoko.title'), level: 1 });
+    expect(Array.from(container.querySelectorAll('.dimension-profile meter')).map((meter) => ({
+      label: meter.getAttribute('aria-label'), value: (meter as HTMLMeterElement).value,
+    }))).toEqual([
+      { label: 'Life upkeep', value: -2 },
+      { label: 'Fixation', value: 1 },
+      { label: 'Expression', value: 1 },
+      { label: 'Care instinct', value: 1 },
+      { label: 'Boundaries', value: 2 },
+      { label: 'Planning', value: 1 },
+    ]);
+  });
+
   it('uses preview outcome for card assets and filename', async () => {
     const user = userEvent.setup();
     renderResult('/en/result?debug=1&ending=rentPaid');

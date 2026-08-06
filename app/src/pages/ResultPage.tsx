@@ -4,6 +4,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useLocale } from '../App';
 import { ARTWORKS } from '../artwork';
 import { DecorativeSceneImage } from '../components/DecorativeSceneImage';
+import { ProfileRadar } from '../components/ProfileRadar';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
 import { ResultDebugPanel } from '../debug/ResultDebugPanel';
@@ -187,6 +188,7 @@ export function ResultPage() {
             )}
             <details open className="dimension-profile">
               <summary>{t(locale, 'result.dims')}</summary>
+              <ProfileRadar label={t(locale, 'result.dims')} scores={outcome.normalized} />
               <ul>
                 {DIMS.map((dimension) => (
                   <li key={dimension}>

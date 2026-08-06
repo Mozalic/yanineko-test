@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { match } from '../core/match';
+import { RESULT_PROFILES } from '../core/results';
 import { RESULT_IDS, type Outcome } from '../core/types';
 import {
   DEBUG_ENDING_IDS,
@@ -18,34 +20,48 @@ const ACTUAL: Outcome = {
 };
 
 describe('buildDebugOutcome', () => {
-  it.each(RESULT_IDS)('builds regular %s with the next cyclic result', (id) => {
-    const index = RESULT_IDS.indexOf(id);
+  it.each(RESULT_IDS)('builds regular %s with metadata from its canonical match', (id) => {
     const outcome = buildDebugOutcome(id);
     expect(outcome).toMatchObject({
       resultId: id,
       hidden: null,
-      first: id,
-      second: RESULT_IDS[(index + 1) % RESULT_IDS.length],
+      ...match(RESULT_PROFILES[id]),
     });
   });
 
-  it.each(DEBUG_HIDDEN_IDS)('builds hidden %s with yani and yaku', (id) => {
+  it.each(DEBUG_HIDDEN_IDS)('builds hidden %s as a hidden outcome', (id) => {
     expect(buildDebugOutcome(id)).toMatchObject({
-      resultId: id, hidden: id, first: 'yani', second: 'yaku',
+      resultId: id, hidden: id,
     });
   });
 
-  it.each(DEBUG_ENDING_IDS)('locks zero dimensions and debug metadata for %s', (id) => {
+  it.each(RESULT_IDS)('uses the canonical %s profile instead of a placeholder', (id) => {
+    expect(buildDebugOutcome(id).normalized).toEqual(RESULT_PROFILES[id]);
+  });
+
+  it.each([
+    ['noSmokingDay', { D: -7, F: 2, E: 2, C: 4, B: 3, O: 17 }, { D: -2, F: -1, E: -0, C: 0, B: -1, O: 1 }],
+    ['rentPaid', { D: -7, F: 2, E: 2, C: 4, B: 3, O: 17 }, { D: -2, F: -1, E: -0, C: 0, B: -1, O: 1 }],
+    ['repeater', { D: -4, F: 1, E: 2, C: 3, B: 3, O: 15 }, { D: -1, F: -1, E: -0, C: -0, B: -1, O: 1 }],
+  ] as const)('derives the representative nonzero %s profile from a valid answer path', (
+    id, raw, normalized,
+  ) => {
+    expect(buildDebugOutcome(id)).toMatchObject({ raw, normalized, version: 'debug-v1' });
+  });
+
+  it.each(DEBUG_ENDING_IDS)('returns fresh, bounded profiles with matching metadata for %s', (id) => {
     const outcome = buildDebugOutcome(id);
-    expect(outcome).toMatchObject({
-      firstDistance: 0,
-      gap: 1,
-      clarity: 'high',
-      raw: { D: 0, F: 0, E: 0, C: 0, B: 0, O: 0 },
-      normalized: { D: 0, F: 0, E: 0, C: 0, B: 0, O: 0 },
-      version: 'debug-v1',
-    });
+    const repeat = buildDebugOutcome(id);
+    const expectedMatch = match(outcome.normalized);
+
     expect(outcome.raw).not.toBe(outcome.normalized);
+    expect(repeat.raw).not.toBe(outcome.raw);
+    expect(repeat.normalized).not.toBe(outcome.normalized);
+    expect(Object.values(outcome.normalized).every((value) => value >= -2 && value <= 2)).toBe(true);
+    expect(outcome).toMatchObject(expectedMatch);
+
+    outcome.normalized.D = 99;
+    expect(buildDebugOutcome(id).normalized.D).toBe(repeat.normalized.D);
   });
 });
 
