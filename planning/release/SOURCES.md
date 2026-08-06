@@ -34,7 +34,7 @@
 - `yani.webp`：2026-08-07 由内置 ImageGen 从零生成吸烟后果场景，当前发布输入为 `exec-2a96a6cd-af59-4154-a121-593e1a711232.png`。调用仅输入官网 `chara-pic01.webp` / `chara-face01.webp` 作身份与服装参考；旧发布图、候选图和任何生成结果图均未作为输入。
 - `yaku.webp`：2026-08-07 由内置 ImageGen 从零生成止痛药滥用后果场景，当前发布输入为 `exec-38cd5ccd-5608-4368-ae57-1e19c1285634.png`。调用仅输入官网 `chara-pic02.webp` / `chara-face02.webp` 作身份与服装参考；旧发布图、候选图和任何生成结果图均未作为输入。药板和药瓶无标识，画面不包含药名、剂量、说明或服用步骤。
 - `repeater.webp`：2026-08-07 基于原始“八位住民机械地选择同一位置”概念，由内置 ImageGen 全新生成；当前发布输入为 `exec-ff074090-7a90-4c68-a349-9bca990eb53d.png`。为恢复八位原作人物的身份特征，最终调用仅传入四张临时身份板；身份板由官网八组 `chara-pic01..08` / `chara-face01..08` 原图非生成式排版而成。旧发布图、失败候选和任何生成结果图均未作为输入，因此不是编辑、重绘或续作流程。
-- 四份生成素材均无外部候选 URL；官网身份原图和临时身份板只保留在忽略的 `reference/yanineko/assets/` 中，不进入 `app/public` 或发布包。精确提示、输入映射、源/最终哈希与归一化记录见 `docs/generated-assets/ashtray-ui-assets.md` 及 `reference/ASSET_MANIFEST.md`。
+- 四份生成素材均无外部候选 URL；官网身份原图和临时身份板只保留在忽略的 `.archive/research/reference/yanineko/assets/` 中，不进入 `public/` 或发布包。精确提示、输入映射、源/最终哈希与归一化记录见 `generated-assets/ashtray-ui-assets.md` 及 `ASSET_MANIFEST.md`。
 
 ## 次级来源
 
