@@ -4,7 +4,7 @@
 
 **Goal:** Make `D:\Project\Codex\Yanineko` a conventional single-app React/Vite repository whose frontend runs directly from the Git root, while preserving local research/history in an ignored archive and tracking only application files, required repository metadata, planning/release records, and final release assets.
 
-**Architecture:** Promote the existing `app/` tree without changing its internal source boundaries. Reclassify authoritative copyright/source/provenance documents as release planning, copy all other research/history/process material into `.archive/`, then remove those copies from the Git index. Validate the feature branch first, fast-forward `main`, transfer the ignored archive with hash comparison, validate the main worktree, and only then remove the old linked worktree.
+**Architecture:** Promote the existing `app/` tree without changing its internal source boundaries. Reclassify authoritative copyright/source/provenance documents as release planning, copy all other research/history/process material into `.archive/`, then remove those copies from the Git index. Validate the feature branch first, fast-forward `main`, transfer the ignored archive with hash comparison, validate the main worktree, complete all task and whole-branch reviews, and only then remove the old linked worktree.
 
 **Tech Stack:** React 18.3.1, TypeScript 6.0.3, Vite 8.1.5, Vitest 4.1.10, ESLint 10.8.0, npm lockfile v3, Git worktrees, Windows PowerShell.
 
@@ -266,7 +266,7 @@ In `.archive/research/reference/yanineko/assets/make-identity-boards.cjs`, repla
 
 - [ ] **Step 6: Remove verified non-release tracked copies**
 
-Re-run the relative-path and SHA-256 comparison from Task 1 immediately before removal. Then remove these exact tracked paths from the index and worktree:
+Copy any new files created under `.superpowers/` since Task 1 into the existing `.archive/process/superpowers/` tree without deleting archived files, then re-run the complete relative-path and SHA-256 comparison. Only after equality succeeds, remove these exact tracked paths from the index and worktree:
 
 ```text
 docs/reviews/
@@ -313,7 +313,7 @@ Expected: all gates exit 0 and the commit contains no product behavior or releas
 
 ---
 
-### Task 4: Validate, fast-forward main, transfer the archive, and retire the old worktree
+### Task 4: Validate, fast-forward main, transfer the archive, and prepare worktree retirement
 
 **Files:**
 - Populate locally, ignored: `D:\Project\Codex\Yanineko\.archive\`
@@ -323,7 +323,7 @@ Expected: all gates exit 0 and the commit contains no product behavior or releas
 
 **Interfaces:**
 - Consumes: fully verified `feat/yanineko-quiz-phase1` commits and its byte-verified `.archive/`
-- Produces: `main` at the same commit, root-runnable project, verified local archive, and no linked feature worktree
+- Produces: `main` at the same commit, root-runnable project, verified local archive, and a linked feature worktree retained temporarily for task/final review artifacts
 
 - [ ] **Step 1: Perform the final feature-worktree verification**
 
@@ -382,7 +382,7 @@ to:
 D:\Project\Codex\Yanineko\.archive\
 ```
 
-The destination must not contain conflicting relative paths except the intentionally separate `research/main-worktree-reference/` subtree. After copying, compare the complete sorted relative-path set and SHA-256 for every feature-archive file. Expected: exact equality.
+Before this copy, synchronize every current file under the feature worktree's `.superpowers/` into `.archive/process/superpowers/`, then require complete relative-path and SHA-256 equality for that mapping. The destination must not contain conflicting relative paths except the intentionally separate `research/main-worktree-reference/` subtree. After copying, compare the complete sorted relative-path set and SHA-256 for every feature-archive file. Expected: exact equality.
 
 - [ ] **Step 5: Install and verify from the final main root**
 
@@ -398,17 +398,15 @@ git status --short --branch
 
 Expected: all commands exit 0; `main` remains clean because local dependencies, build output, and archive are ignored.
 
-- [ ] **Step 6: Verify the exact worktree target and remove it**
+- [ ] **Step 6: Verify retirement preconditions without removing the review workspace**
 
-Resolve `D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1` and require exact string equality before deletion. Re-run the archive equality check, then:
+Resolve `D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1` and require exact string equality. Re-run the archive equality check, then:
 
 ```powershell
-git worktree remove --force D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1
-git worktree prune
 git worktree list --porcelain
 ```
 
-Expected: only `D:\Project\Codex\Yanineko` remains registered; the feature branch itself still exists.
+Expected: both the main worktree and exact feature worktree remain registered. Do not remove the feature worktree here because its SDD ledger, task report, and review package are still needed for Task 4 review and final whole-branch review.
 
 - [ ] **Step 7: Run final structural acceptance checks**
 
@@ -424,12 +422,31 @@ git check-ignore -v .archive node_modules dist
 git log --oneline --decorate -5
 ```
 
-Expected: `package.json` is `True`; `app`, `reference`, and `docs` are `False`; branch is `main`; status is clean; ignored paths are recognized; tracked files match the approved boundary.
+Expected: `package.json` is `True`; `app`, `reference`, and `docs` are `False`; branch is `main`; status is clean; ignored paths are recognized; tracked files match the approved boundary. The linked feature worktree remains until post-review cleanup.
+
+---
+
+## Post-Review Cleanup (controller only)
+
+Run only after all four task reviews and the final whole-branch review are clean:
+
+1. Copy every current file under `D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1\.superpowers\` into `D:\Project\Codex\Yanineko\.archive\process\superpowers\` without deleting existing archive files.
+2. Compare the complete sorted relative-path set and SHA-256 for every source `.superpowers/` file against the archive copy; stop on any mismatch.
+3. Resolve `D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1` and require exact equality with the registered linked-worktree path.
+4. From the main worktree, run:
+
+   ```powershell
+   git worktree remove --force D:\Project\Codex\Yanineko\.worktrees\yanineko-quiz-phase1
+   git worktree prune
+   git worktree list --porcelain
+   ```
+
+5. Require only `D:\Project\Codex\Yanineko` to remain registered, require `feat/yanineko-quiz-phase1` still to exist, and require `main` status to remain clean.
 
 ---
 
 ## Plan Self-Review
 
-- **Spec coverage:** root promotion, tracked/ignored boundary, planning/release reclassification, preservation of both worktrees' local-only research, active path updates, baseline/full validation, `main --ff-only`, archive hash verification, and safe old-worktree removal each map to an explicit task.
+- **Spec coverage:** root promotion, tracked/ignored boundary, planning/release reclassification, preservation of both worktrees' local-only research, active path updates, baseline/full validation, `main --ff-only`, archive hash verification, review-artifact resynchronization, and safe post-review old-worktree removal each map to an explicit task or controller-only cleanup gate.
 - **Placeholder scan:** no deferred implementation, unspecified error handling, or unnamed test step remains.
 - **Interface consistency:** Task 1 produces the archive consumed and revalidated by Tasks 3–4; Task 2 produces the root application consumed by Tasks 3–4; Task 3 produces the verified feature tip consumed by Task 4.
