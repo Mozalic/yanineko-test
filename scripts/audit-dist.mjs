@@ -23,6 +23,7 @@ const requiredReleaseFiles = [
   'generated/ui/paper-crumple.webp',
   'generated/ui/share-frame-standard-anime-v2.webp',
   'generated/ui/share-frame-story-anime-v2.webp',
+  'generated/ui/site-badge-cat-paw-v1.png',
   'generated/ui/wall-olive-apartment-v2.webp',
 ];
 const retiredLegacyUiPaths = new Set([

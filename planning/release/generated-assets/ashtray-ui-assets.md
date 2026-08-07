@@ -1,6 +1,6 @@
 # Ashtray UI Generated Assets
 
-Generated: 2026-08-05 (legacy pack); 2026-08-06 (current V2 pack and Task 3 refresh)
+Generated: 2026-08-05 (legacy pack); 2026-08-06 (current V2 pack and Task 3 refresh); 2026-08-08 (site badge)
 Method: built-in ImageGen only, one independent call per candidate; chroma-key removal for transparent assets with `remove_chroma_key.py`. No API-key CLI or native-transparency fallback was used.
 
 The UI assets below are original artwork and contain no reference source image, logo, brand mark, protected character, or readable text. Green-screen source images remain outside the repository and are not part of the release package. The character/ending artwork recorded below is original image-generation output that uses official images only as non-published identity references; it remains **internal-only pending an explicit character/derivative-art rights decision**.
@@ -9,12 +9,36 @@ The UI assets below are original artwork and contain no reference source image, 
 
 | File | Dimensions | Format / alpha | Intended use |
 | --- | ---: | --- | --- |
+| `public/generated/ui/site-badge-cat-paw-v1.png` | 192 x 192 | PNG / RGBA | Site-banner brand badge |
 | `public/generated/ui/wall-olive-apartment-v2.webp` | 1254 x 1254 | WebP / opaque | Olive apartment wall background texture |
 | `public/generated/ui/decor-home-anime-v2.png` | 1254 x 1254 | PNG / RGBA | Home-screen lower-right prop cluster |
 | `public/generated/ui/decor-result-anime-v2.png` | 1536 x 1024 | PNG / RGBA | Result-screen bottom-right ceramic ashtray |
 | `public/generated/ui/paper-crumple.webp` | 1024 x 1536 | WebP / opaque | Shared old-paper panel texture |
 | `public/generated/ui/share-frame-standard-anime-v2.webp` | 1080 x 1440 | WebP / opaque | Complete 3:4 share-card frame |
 | `public/generated/ui/share-frame-story-anime-v2.webp` | 1080 x 1920 | WebP / opaque | Complete 9:16 story share-card frame |
+
+### Site badge prompt and provenance
+
+`site-badge-cat-paw-v1.png` was generated from scratch in one built-in ImageGen call without input images. Exact prompt:
+
+```text
+Use case: logo-brand
+Asset type: tiny website header badge, transparent-ready square raster icon
+Primary request: Create one original compact emblem of a simple cat paw pressing down the corner of a torn old-paper scrap. The shape must remain immediately recognizable at 32 to 48 pixels and must not resemble any existing brand or protected character.
+Scene/backdrop: perfectly flat solid #00ff00 chroma-key background for local removal; one uniform color with no shadows, gradients, texture, floor plane, reflections, or lighting variation.
+Style/medium: rough anime zine / risograph badge with bold uneven ink contours, flat spot colors, very limited internal detail, and a strong silhouette.
+Composition/framing: centered 1:1 icon with generous even padding; the complete paw and paper corner stay inside the canvas.
+Color palette: ash black #171a16, roasted brown #6f452f, old oatmeal paper #e8dfc8, and muted olive #74745e; do not use #00ff00 in the emblem.
+Text: none.
+Constraints: crisp opaque subject edges; original unbranded design; no cast shadow, contact shadow, halo, or reflection.
+Avoid: letters, numbers, readable marks, logo, watermark, trademark, GitHub or Octocat imagery, protected characters, faces, cigarette, smoke, ashtray, alcohol, medicine, photorealism, gradients, fine lines, and extra objects.
+```
+
+Source candidate: `X:\Users\Administrator\.codex\generated_images\019fdccb-de05-7a23-b2a6-3855b0cc7e1c\exec-c7cae4ef-2a4b-4e4f-b45b-23d8d755b334.png` — PNG RGB/sRGB, opaque, 1254 × 1254, 1,232,976 bytes, SHA-256 `b83cb537d35eea326cc0667ef06bfc7978fc60d9070f33cab673bcdd988f76ca`.
+
+The built-in output used a flat sampled key color of `#03f907`. `remove_chroma_key.py` ran with border auto-key sampling, soft matte, transparent threshold 12, opaque threshold 220, and despill. The cutout was contain-resampled by sharp/libvips with the Mitchell kernel to a 192 × 192 transparent canvas, converted to sRGB, embedded with the sRGB ICC profile, and encoded as RGBA PNG. Lanczos3 was rejected because its high-contrast resampling introduced two alpha-1/2 green edge pixels; the release predicate records zero visible key-green pixels after the Mitchell conversion.
+
+Final release file: transparent RGBA/sRGB PNG, 192 × 192, 21,707 bytes, SHA-256 `16b2029686650320523a78ec02fd6427e13102f70f1ce2af1a87e2328de70eeb`. Original-detail review and 32/40/48 px composites on `#e8dfc8`, `#74745e`, and `#b0a589` backgrounds confirmed a complete readable silhouette, transparent corners, no green fringe, no text/brand/protected character, and no smoke, alcohol, or medicine imagery.
 
 ### V2 final prompt record
 

@@ -32,6 +32,7 @@ const ARTWORK_IDS = [
 
 const UI_ASSET_DIMENSIONS = new Map<string, readonly [number, number]>([
   [UI_ASSETS.wall, [1254, 1254]],
+  [UI_ASSETS.siteBadge, [192, 192]],
   [UI_ASSETS.decor.home, [1254, 1254]],
   [UI_ASSETS.decor.result, [1536, 1024]],
   [UI_ASSETS.shareFrames.standard, [1080, 1440]],
@@ -62,7 +63,18 @@ const RECORDED_ASSET_CONTRACTS = new Map([
   }],
 ]);
 
-const TRANSPARENT_DECORATIONS = Object.values(UI_ASSETS.decor);
+const RECORDED_TRANSPARENT_ASSET_CONTRACTS = new Map([
+  [UI_ASSETS.siteBadge, {
+    dimensions: [192, 192] as const,
+    minimumBytes: 16 * 1024,
+    sha256: '16b2029686650320523a78ec02fd6427e13102f70f1ce2af1a87e2328de70eeb',
+  }],
+]);
+
+const TRANSPARENT_DECORATIONS = [
+  ...Object.values(UI_ASSETS.decor),
+  UI_ASSETS.siteBadge,
+];
 
 const RETIRED_DECORATIONS = [
   'ui/decor-home.png',
@@ -84,6 +96,7 @@ const FINAL_UI_FILES = [
   'paper-crumple.webp',
   'share-frame-standard-anime-v2.webp',
   'share-frame-story-anime-v2.webp',
+  'site-badge-cat-paw-v1.png',
   'wall-olive-apartment-v2.webp',
 ] as const;
 
@@ -372,6 +385,27 @@ describe('release asset boundary', () => {
     }
   });
 
+  it('keeps the recorded site badge as a transparent sRGB PNG with provenance', async () => {
+    for (const [publicUrl, contract] of RECORDED_TRANSPARENT_ASSET_CONTRACTS) {
+      const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
+      const buffer = readFileSync(path);
+      const metadata = await sharp(path).metadata();
+
+      expect(statSync(path).size, `${publicUrl} minimum byte size`).toBeGreaterThanOrEqual(
+        contract.minimumBytes,
+      );
+      expect(readImageDimensions(buffer), `${publicUrl} dimensions`).toEqual(contract.dimensions);
+      expect(metadata.format, `${publicUrl} format`).toBe('png');
+      expect(metadata.space, `${publicUrl} colour space`).toBe('srgb');
+      expect(metadata.hasAlpha, `${publicUrl} alpha`).toBe(true);
+      expect(hasTransparentBackgroundAndSubject(buffer), `${publicUrl} transparency`).toBe(true);
+      expect(visibleGreenSpillCount(buffer), `${publicUrl} green spill`).toBe(0);
+      expect(createHash('sha256').update(buffer).digest('hex'), `${publicUrl} provenance`).toBe(
+        contract.sha256,
+      );
+    }
+  });
+
   it('publishes home plus all eleven ARTWORKS entries as real 1080x1440 WebP files', () => {
     expect(Object.keys(ARTWORKS).sort()).toEqual([...ARTWORK_IDS].sort());
 
@@ -386,7 +420,7 @@ describe('release asset boundary', () => {
     }
   });
 
-  it('ships both textures, two transparent decorations, and both share frames at key dimensions', () => {
+  it('ships the site badge, both textures, two decorations, and both share frames at key dimensions', () => {
     for (const [publicUrl, expectedDimensions] of UI_ASSET_DIMENSIONS) {
       const path = resolve(PUBLIC_ROOT, publicUrl.slice(1));
       const buffer = readFileSync(path);
@@ -404,7 +438,7 @@ describe('release asset boundary', () => {
     }
   });
 
-  it('publishes exactly the six approved UI release files', () => {
+  it('publishes exactly the seven approved UI release files', () => {
     const uiFiles = readdirSync(resolve(GENERATED_ROOT, 'ui')).sort();
 
     expect(uiFiles).toEqual(FINAL_UI_FILES);
