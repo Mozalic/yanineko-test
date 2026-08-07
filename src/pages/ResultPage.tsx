@@ -177,8 +177,11 @@ export function ResultPage() {
             {outcome.hidden === null && outcome.clarity === 'low' && (
               <p>{t(locale, 'result.lowClarity')}</p>
             )}
-            <details open className="dimension-profile">
-              <summary>{t(locale, 'result.dims')}</summary>
+            <details className="dimension-profile">
+              <summary>
+                <span aria-hidden="true" className="dimension-profile-marker">▶</span>
+                {t(locale, 'result.dims')}
+              </summary>
               <Suspense
                 fallback={(
                   <div

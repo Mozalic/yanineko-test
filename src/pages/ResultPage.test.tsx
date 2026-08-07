@@ -350,6 +350,29 @@ describe('ResultPage content and comparison', () => {
     ]);
   });
 
+  it('starts the six-dimensional profile collapsed', () => {
+    saveOutcome();
+    renderResult('/zh-CN/result');
+
+    expect(screen.getByText('六维画像').closest('details')).not.toHaveAttribute('open');
+  });
+
+  it('shows a disclosure marker and toggles the six-dimensional profile from its summary', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    renderResult('/zh-CN/result');
+
+    const summary = screen.getByText('六维画像');
+    const details = summary.closest('details');
+    expect(within(summary).getByText('▶')).toHaveAttribute('aria-hidden', 'true');
+
+    await user.click(summary);
+    expect(details).toHaveAttribute('open');
+
+    await user.click(summary);
+    expect(details).not.toHaveAttribute('open');
+  });
+
   it('renders a hidden title/body without an almost line and compares its retained first profile', async () => {
     saveOutcome(true);
     renderResult('/zh-CN/result?inv=landlord');

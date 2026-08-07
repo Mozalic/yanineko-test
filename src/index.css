@@ -512,6 +512,15 @@ label.option input {
   font-weight: 900;
 }
 
+.dimension-profile-marker {
+  flex: 0 0 auto;
+  margin-inline-end: 0.45rem;
+}
+
+.dimension-profile[open] .dimension-profile-marker {
+  transform: rotate(90deg);
+}
+
 .profile-radar {
   position: relative;
   width: min(100%, 23rem);
