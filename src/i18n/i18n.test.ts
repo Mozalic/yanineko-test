@@ -36,7 +36,6 @@ const BASE_MESSAGE_IDS = [
   'share.hashtags',
   'share.invite',
   'share.download',
-  'share.copy',
   'share.copied',
   'compare.title',
   'compare.score',

@@ -3,12 +3,20 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cardMocks = vi.hoisted(() => ({
+  drawShareCard: vi.fn(),
   loadCardAssets: vi.fn(),
 }));
 
 vi.mock('../share/card', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../share/card')>();
-  return { ...actual, loadCardAssets: cardMocks.loadCardAssets };
+  return {
+    ...actual,
+    drawShareCard: (...args: Parameters<typeof actual.drawShareCard>) => {
+      cardMocks.drawShareCard(...args);
+      return actual.drawShareCard(...args);
+    },
+    loadCardAssets: cardMocks.loadCardAssets,
+  };
 });
 
 import App from '../App';
@@ -39,7 +47,6 @@ const DRAFT: Draft = {
   updatedAt: '2026-08-04T01:02:03.000Z',
 };
 
-const ORIGINAL_SHARE = Object.getOwnPropertyDescriptor(window.navigator, 'share');
 const ORIGINAL_CLIPBOARD = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
 const ORIGINAL_GET_CONTEXT = Object.getOwnPropertyDescriptor(
   HTMLCanvasElement.prototype,
@@ -241,13 +248,6 @@ function drawnText(context: FakeCanvasContext): string {
     .join(' ');
 }
 
-function installShare(share?: (data?: ShareData) => Promise<void>) {
-  Object.defineProperty(window.navigator, 'share', {
-    configurable: true,
-    value: share,
-  });
-}
-
 function installClipboard(writeText: (text: string) => Promise<void>) {
   Object.defineProperty(window.navigator, 'clipboard', {
     configurable: true,
@@ -274,16 +274,16 @@ beforeEach(() => {
   useQuizStore.setState({ answers: [...EMPTY_ANSWERS], index: 0, outcome: null });
   delete document.documentElement.dataset.theme;
   window.history.replaceState({}, '', '/');
-  installShare(undefined);
   installClipboard(vi.fn().mockRejectedValue(new Error('clipboard unavailable')));
   installCanvasDom();
+  cardMocks.drawShareCard.mockClear();
   cardMocks.loadCardAssets.mockReset();
   cardMocks.loadCardAssets.mockResolvedValue({});
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  restoreNavigatorProperty('share', ORIGINAL_SHARE);
+  vi.unstubAllEnvs();
   restoreNavigatorProperty('clipboard', ORIGINAL_CLIPBOARD);
   restoreProperty(HTMLCanvasElement.prototype, 'getContext', ORIGINAL_GET_CONTEXT);
   restoreProperty(HTMLCanvasElement.prototype, 'toBlob', ORIGINAL_TO_BLOB);
@@ -310,11 +310,9 @@ describe('ResultPage content and comparison', () => {
       '秩序偏好-1',
     ]);
 
-    const primaryActions = screen.getByRole('group', { name: '分享与下载' });
-    expect(within(primaryActions).getByRole('button', { name: '复制文案' }))
-      .toHaveAttribute('data-action', 'primary');
-    expect(within(primaryActions).getAllByRole('button', { name: /下载结果图/ }))
-      .toHaveLength(2);
+    const primaryActions = screen.getByRole('group', { name: '下载结果图' });
+    expect(within(primaryActions).getAllByRole('button').map((button) => button.textContent))
+      .toEqual(['下载结果图']);
     expect(screen.getByRole('button', { name: '拉朋友一起摆烂' }))
       .toHaveAttribute('data-action', 'secondary');
     expect(screen.getByRole('link', { name: '再测一次' }))
@@ -469,25 +467,13 @@ describe('ResultPage ending debug preview', () => {
   it('uses preview outcome for card assets and filename', async () => {
     const user = userEvent.setup();
     renderResult('/en/result?debug=1&ending=rentPaid');
-    await user.click(await screen.findByRole('button', { name: /Download result card 3:4/ }));
-    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('rentPaid', 'standard');
-    expect(downloadClicks[0].download).toBe('yanineko-rentPaid-standard.png');
-    expect(drawnText(renderedCanvases[0].context)).toContain('Still Paying Rent on Time');
-  });
-
-  it('uses the preview outcome in shared text instead of the persisted result', async () => {
-    const user = userEvent.setup();
-    const share = vi.fn().mockResolvedValue(undefined);
-    installShare(share);
-    saveOutcome();
-    renderResult('/en/result?debug=1&ending=rentPaid');
-
-    await user.click(await screen.findByRole('button', { name: t('en', 'share.copy') }));
-
-    expect(share).toHaveBeenCalledWith({
-      text: expect.stringContaining('Still Paying Rent on Time'),
+    await user.click(await screen.findByRole('button', { name: 'Download result card' }));
+    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('rentPaid', 'story');
+    expect(downloadClicks[0].download).toBe('yanineko-rentPaid.png');
+    expect(cardMocks.drawShareCard.mock.calls[0][1]).toMatchObject({
+      outcome: { resultId: 'rentPaid' },
+      size: 'story',
     });
-    expect(share.mock.calls[0][0]?.text).not.toContain('Still Buried in Empty Cans');
   });
 
   it('disables invite for every synthetic preview and explains why', async () => {
@@ -570,89 +556,7 @@ describe('ResultPage ending debug preview', () => {
   });
 });
 
-describe('ResultPage share actions', () => {
-  it('uses native share without writing to the clipboard or claiming a copy', async () => {
-    const user = userEvent.setup();
-    const share = vi.fn().mockResolvedValue(undefined);
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    installShare(share);
-    installClipboard(writeText);
-    saveOutcome();
-    renderResult('/zh-CN/result');
-
-    await user.click(await screen.findByRole('button', { name: '复制文案' }));
-
-    expect(share).toHaveBeenCalledWith({
-      text: '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
-        '差一点就是「今天也在不下播」 http://localhost:3000/zh-CN/ ' +
-        '#今天也在摆烂 #废宅公寓测试',
-    });
-    expect(writeText).not.toHaveBeenCalled();
-    expect(screen.queryByText('已复制')).not.toBeInTheDocument();
-  });
-
-  it('falls back to clipboard when Web Share is unavailable and then shows copied', async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    installShare(undefined);
-    installClipboard(writeText);
-    saveOutcome();
-    renderResult('/zh-CN/result');
-
-    await user.click(await screen.findByRole('button', { name: '复制文案' }));
-
-    expect(writeText).toHaveBeenCalledWith(
-      '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
-        '差一点就是「今天也在不下播」 http://localhost:3000/zh-CN/ ' +
-        '#今天也在摆烂 #废宅公寓测试',
-    );
-    expect(await screen.findByText('已复制')).toBeInTheDocument();
-  });
-
-  it('falls back to clipboard when native share rejects', async () => {
-    const user = userEvent.setup();
-    const share = vi.fn().mockRejectedValue(new Error('share cancelled'));
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    installShare(share);
-    installClipboard(writeText);
-    saveOutcome();
-    renderResult('/en/result');
-
-    await user.click(await screen.findByRole('button', { name: 'Copy text' }));
-
-    expect(share).toHaveBeenCalledOnce();
-    expect(writeText).toHaveBeenCalledWith(
-      'Took the apartment quiz — I\'m "Still Buried in Empty Cans". ' +
-        'Today is tomorrow-me\'s problem. ' +
-        'One step away from "Still Not Ending the Stream" http://localhost:3000/en/ ' +
-        '#StillTrashyToday #ApartmentQuiz',
-    );
-    expect(await screen.findByText('Copied')).toBeInTheDocument();
-  });
-
-  it('does not enter the clipboard fallback when native share rejects after unmount', async () => {
-    let rejectShare: ((reason?: unknown) => void) | undefined;
-    const share = vi.fn(() => new Promise<void>((_resolve, reject) => {
-      rejectShare = reject;
-    }));
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    installShare(share);
-    installClipboard(writeText);
-    saveOutcome();
-    const view = renderResult('/en/result');
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Copy text' }));
-    expect(share).toHaveBeenCalledOnce();
-    view.unmount();
-
-    await act(async () => {
-      rejectShare?.(new Error('share rejected after unmount'));
-      await Promise.resolve();
-    });
-
-    expect(writeText).not.toHaveBeenCalled();
-  });
-
+describe('ResultPage actions', () => {
   it.each([
     [false, 'http://localhost:3000/zh-CN/?inv=aru'],
     [true, 'http://localhost:3000/zh-CN/?inv=landlord'],
@@ -669,106 +573,94 @@ describe('ResultPage share actions', () => {
     expect(await screen.findByText('已复制')).toBeInTheDocument();
   });
 
-  it('does not claim copied when share fallback or invite clipboard writes fail', async () => {
+  it('does not claim copied when the invite clipboard write fails', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('permission denied'));
-    installShare(undefined);
     installClipboard(writeText);
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    fireEvent.click(await screen.findByRole('button', { name: '复制文案' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('已复制')).not.toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: '拉朋友一起摆烂' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(screen.queryByText('已复制')).not.toBeInTheDocument();
   });
 
-  it('offers both localized card download formats', async () => {
+  it('offers exactly one localized result-card button', async () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    expect(await screen.findByRole('button', { name: '下载结果图 3:4' }))
-      .toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '下载结果图 9:16' }))
-      .toBeInTheDocument();
+    const group = await screen.findByRole('group', { name: '下载结果图' });
+    expect(within(group).getAllByRole('button')).toHaveLength(1);
+    expect(within(group).getByRole('button', { name: '下载结果图' }))
+      .toHaveAttribute('data-action', 'primary');
   });
 
-  it.each([
-    ['standard', '下载结果图 3:4', 1080, 1440, 'yanineko-aru-standard.png'],
-    ['story', '下载结果图 9:16', 1080, 1920, 'yanineko-aru-story.png'],
-  ])(
-    'downloads the exact %s canvas and filename',
-    async (_size, label, width, height, filename) => {
-      const user = userEvent.setup();
-      saveOutcome();
-      renderResult('/zh-CN/result');
+  it('downloads the single 1080 by 1920 result card with a stable filename', async () => {
+    const user = userEvent.setup();
+    saveOutcome();
+    renderResult('/zh-CN/result');
 
-      await user.click(await screen.findByRole('button', { name: label }));
+    await user.click(await screen.findByRole('button', { name: '下载结果图' }));
 
-      expect(renderedCanvases).toHaveLength(1);
-      expect(renderedCanvases[0].canvas).toMatchObject({ width, height });
-      expect(blobCalls).toHaveLength(1);
-      expect(blobCalls[0]).toMatchObject({ type: 'image/png' });
-      expect(downloadClicks).toEqual([{
-        download: filename,
-        href: 'blob:yanineko-card-1',
-      }]);
-      expect(createdObjectUrls).toHaveLength(1);
-      expect(revokedObjectUrls).toEqual(['blob:yanineko-card-1']);
-    },
-  );
+    expect(renderedCanvases).toHaveLength(1);
+    expect(renderedCanvases[0].canvas).toMatchObject({ width: 1080, height: 1920 });
+    expect(blobCalls).toHaveLength(1);
+    expect(blobCalls[0]).toMatchObject({ type: 'image/png' });
+    expect(downloadClicks).toEqual([{
+      download: 'yanineko-aru.png',
+      href: 'blob:yanineko-card-1',
+    }]);
+    expect(createdObjectUrls).toHaveLength(1);
+    await waitFor(
+      () => expect(revokedObjectUrls).toEqual(['blob:yanineko-card-1']),
+      { timeout: 2000 },
+    );
+  });
 
-  it('locks both download formats while assets load and ignores a concurrent request', async () => {
+  it('locks the result-card button while assets load and ignores a concurrent request', async () => {
     let resolveAssets: ((assets: object) => void) | undefined;
     cardMocks.loadCardAssets.mockReturnValueOnce(new Promise((resolve) => {
       resolveAssets = resolve;
     }));
     saveOutcome();
     renderResult('/zh-CN/result');
-    const standard = await screen.findByRole('button', { name: '下载结果图 3:4' });
-    const story = screen.getByRole('button', { name: '下载结果图 9:16' });
+    const download = await screen.findByRole('button', { name: '下载结果图' });
 
     act(() => {
-      standard.click();
-      story.click();
+      download.click();
+      download.click();
     });
 
     expect(cardMocks.loadCardAssets).toHaveBeenCalledOnce();
-    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('aru', 'standard');
-    expect(standard).toBeDisabled();
-    expect(story).toBeDisabled();
-    expect(standard).toHaveAttribute('aria-busy', 'true');
-    expect(story).toHaveAttribute('aria-busy', 'true');
+    expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('aru', 'story');
+    expect(download).toBeDisabled();
+    expect(download).toHaveAttribute('aria-busy', 'true');
 
     resolveAssets?.({});
 
     await waitFor(() => expect(downloadClicks).toHaveLength(1));
-    expect(standard).toBeEnabled();
-    expect(story).toBeEnabled();
-    expect(standard).not.toHaveAttribute('aria-busy');
-    expect(story).not.toHaveAttribute('aria-busy');
+    expect(download).toBeEnabled();
+    expect(download).not.toHaveAttribute('aria-busy');
   });
 
-  it('falls back to a complete text card when the asset loader rejects', async () => {
+  it('falls back to the required footer content when the asset loader rejects', async () => {
     const user = userEvent.setup();
     cardMocks.loadCardAssets.mockRejectedValueOnce(new Error('images unavailable'));
     saveOutcome();
     renderResult('/en/result');
 
     await user.click(await screen.findByRole('button', {
-      name: 'Download result card 3:4',
+      name: 'Download result card',
     }));
 
     await waitFor(() => expect(downloadClicks).toHaveLength(1));
+    expect(drawnText(renderedCanvases[0].context)).toContain('Aru-neko');
     expect(drawnText(renderedCanvases[0].context)).toContain('Still Buried in Empty Cans');
+    expect(drawnText(renderedCanvases[0].context)).toContain('You are great at setting today');
     expect(drawnText(renderedCanvases[0].context)).toContain('Fictional world with smoking');
-    expect(screen.getByRole('button', { name: 'Download result card 3:4' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Download result card 9:16' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download result card' })).toBeEnabled();
   });
 
-  it('recovers from encoding failure without disabling copy, invite, or restart', async () => {
+  it('recovers from encoding failure without disabling invite or restart', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     installClipboard(writeText);
@@ -781,52 +673,70 @@ describe('ResultPage share actions', () => {
     });
     saveOutcome();
     renderResult('/zh-CN/result?ref=keep');
-    const standard = await screen.findByRole('button', { name: '下载结果图 3:4' });
+    const download = await screen.findByRole('button', { name: '下载结果图' });
 
-    await user.click(standard);
+    await user.click(download);
 
-    await waitFor(() => expect(standard).toBeEnabled());
-    expect(screen.getByRole('button', { name: '下载结果图 9:16' })).toBeEnabled();
+    await waitFor(() => expect(download).toBeEnabled());
     expect(downloadClicks).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: '复制文案' }));
     await user.click(screen.getByRole('button', { name: '拉朋友一起摆烂' }));
-    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(writeText).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('link', { name: '再测一次' }));
     await waitFor(() => expect(window.location.pathname).toBe('/zh-CN/quiz'));
     expect(window.location.search).toBe('?ref=keep');
   });
 
-  it('draws with the current locale, single palette, base URL and valid inviter', async () => {
+  it('uses the configured return URL and limits metadata to the two titles and description', async () => {
     const user = userEvent.setup();
+    vi.stubEnv('VITE_RESULT_CARD_RETURN_URL', 'https://return.example/quiz');
     saveOutcome();
     renderResult('/en/result?inv=yani&ref=keep');
 
     await user.click(await screen.findByRole('button', {
-      name: 'Download result card 3:4',
+      name: 'Download result card',
     }));
 
     const context = renderedCanvases[0].context;
     expect(context.calls[0]).toMatchObject({
       fn: 'fillRect',
-      args: [0, 0, 1080, 1440],
+      args: [0, 0, 1080, 1920],
       fillStyle: '#74745E',
     });
+    expect(cardMocks.drawShareCard.mock.calls[0][1]).toMatchObject({
+      size: 'story',
+      url: 'https://return.example/quiz',
+    });
+    expect(drawnText(context)).toContain('Aru-neko');
     expect(drawnText(context)).toContain('Still Buried in Empty Cans');
-    expect(drawnText(context)).toContain('Apartment compatibility: 92%');
-    expect(drawnText(context)).toContain('http://localhost:3000/en/');
+    expect(drawnText(context)).toContain('You are great at setting today');
+    expect(drawnText(context)).not.toContain('Apartment compatibility');
+    expect(drawnText(context)).not.toContain('https://return.example/quiz');
   });
 
-  it('uses a hidden outcome regular profile for comparison but its hidden id in the filename', async () => {
+  it('uses the current locale homepage when the return URL configuration is blank', async () => {
+    const user = userEvent.setup();
+    vi.stubEnv('VITE_RESULT_CARD_RETURN_URL', '   ');
+    saveOutcome();
+    renderResult('/ja-JP/result');
+
+    await user.click(await screen.findByRole('button', { name: '結果画像を保存' }));
+
+    expect(cardMocks.drawShareCard.mock.calls[0][1]).toMatchObject({
+      url: 'http://localhost:3000/ja-JP/',
+    });
+  });
+
+  it('uses the hidden result id in the single filename and omits comparison metadata', async () => {
     const user = userEvent.setup();
     saveOutcome(true);
     renderResult('/zh-CN/result?inv=landlord');
 
-    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+    await user.click(await screen.findByRole('button', { name: '下载结果图' }));
 
-    expect(downloadClicks[0].download).toBe('yanineko-repeater-standard.png');
-    expect(drawnText(renderedCanvases[0].context)).toContain('你们的公寓兼容度：100%');
+    expect(downloadClicks[0].download).toBe('yanineko-repeater.png');
+    expect(drawnText(renderedCanvases[0].context)).not.toContain('公寓兼容度');
   });
 
   it('omits an invalid inviter from the card', async () => {
@@ -834,7 +744,7 @@ describe('ResultPage share actions', () => {
     saveOutcome();
     renderResult('/zh-CN/result?inv=rentPaid');
 
-    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+    await user.click(await screen.findByRole('button', { name: '下载结果图' }));
 
     expect(drawnText(renderedCanvases[0].context)).not.toMatch(/\d+%/);
   });
@@ -845,7 +755,7 @@ describe('ResultPage share actions', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    await user.click(await screen.findByRole('button', { name: '下载结果图 3:4' }));
+    await user.click(await screen.findByRole('button', { name: '下载结果图' }));
 
     expect(renderedCanvases).toHaveLength(0);
     expect(blobCalls).toHaveLength(0);

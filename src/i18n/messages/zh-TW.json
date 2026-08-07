@@ -113,13 +113,12 @@
   "result.almost": "差一點就是「{second}」",
   "result.lowClarity": "你介在好幾種住戶類型之間，第二候選也很像你。",
   "result.dims": "六維輪廓",
-  "result.primaryActions": "分享與下載",
+  "result.primaryActions": "下載結果圖",
 
   "share.template": "測了廢宅公寓，我是「{title}」。",
   "share.hashtags": "#今天也在擺爛 #廢宅公寓測驗",
   "share.invite": "揪朋友一起擺爛",
   "share.download": "下載結果圖",
-  "share.copy": "複製文字",
   "share.copied": "已複製",
 
   "compare.title": "公寓相容度",

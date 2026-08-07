@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '../App';
 import { ARTWORKS } from '../artwork';
 import { DecorativeSceneImage } from '../components/DecorativeSceneImage';
-import { ProfileRadar } from '../components/ProfileRadar';
 import { compatibility, compatBucket } from '../core/compare';
 import { DIMS, RESULT_IDS, type ResultId } from '../core/types';
 import { ResultDebugPanel } from '../debug/ResultDebugPanel';
@@ -17,9 +16,14 @@ import {
   loadCardAssets,
   type CardAssets,
 } from '../share/card';
-import { buildInviteUrl, buildShareText } from '../share/text';
+import { buildInviteUrl } from '../share/text';
 import { useQuizStore } from '../store/quizStore';
 import { fmt } from '../utils/format';
+
+const ProfileRadar = lazy(async () => {
+  const module = await import('../components/ProfileRadar');
+  return { default: module.ProfileRadar };
+});
 
 function isResultId(value: string | null): value is ResultId {
   return value !== null && RESULT_IDS.some((id) => id === value);
@@ -75,8 +79,9 @@ export function ResultPage() {
   const inviter = isResultId(inviterValue) ? inviterValue : null;
   const myRegular = outcome.first;
   const compareScore = inviter === null ? null : compatibility(myRegular, inviter);
-  const shareUrl = new URL(`/${locale}/`, window.location.origin).toString();
-  const shareText = buildShareText(locale, outcome, shareUrl);
+  const configuredReturnUrl = import.meta.env.VITE_RESULT_CARD_RETURN_URL?.trim();
+  const returnUrl = configuredReturnUrl
+    || new URL(`/${locale}/`, window.location.origin).toString();
   const resultArtwork = ARTWORKS[outcome.resultId];
   const inviteDisabled = preview.isPreview || actualOutcome === null;
 
@@ -94,30 +99,17 @@ export function ResultPage() {
     }
   };
 
-  const share = async () => {
-    setCopied(false);
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ text: shareText });
-        return;
-      } catch {
-        // A rejected or unavailable Web Share operation falls back to text copy.
-      }
-    }
-
-    await copyText(shareText);
-  };
-
   const copyInvite = async () => {
     if (inviteDisabled || actualOutcome === null) return;
     await copyText(buildInviteUrl(window.location.origin, locale, actualOutcome));
   };
 
-  const download = async (size: 'standard' | 'story') => {
+  const download = async () => {
     if (downloadLock.current) return;
     downloadLock.current = true;
     setDownloading(true);
 
+    const size = 'story';
     const { w, h } = CARD_SIZES[size];
     try {
       const canvas = document.createElement('canvas');
@@ -138,10 +130,9 @@ export function ResultPage() {
         size,
         locale,
         outcome,
-        url: shareUrl,
-        compareWith: inviter ?? undefined,
+        url: returnUrl,
       }, assets);
-      await downloadCard(canvas, `yanineko-${outcome.resultId}-${size}.png`);
+      await downloadCard(canvas, `yanineko-${outcome.resultId}.png`);
     } catch {
       // Download failures leave the rest of the result actions available.
     } finally {
@@ -188,7 +179,26 @@ export function ResultPage() {
             )}
             <details open className="dimension-profile">
               <summary>{t(locale, 'result.dims')}</summary>
-              <ProfileRadar label={t(locale, 'result.dims')} scores={outcome.normalized} />
+              <Suspense
+                fallback={(
+                  <div
+                    aria-hidden="true"
+                    className="profile-radar profile-radar-placeholder"
+                  />
+                )}
+              >
+                <ProfileRadar
+                  scores={outcome.normalized}
+                  axisLabels={{
+                    D: t(locale, 'dim.D'),
+                    F: t(locale, 'dim.F'),
+                    E: t(locale, 'dim.E'),
+                    C: t(locale, 'dim.C'),
+                    B: t(locale, 'dim.B'),
+                    O: t(locale, 'dim.O'),
+                  }}
+                />
+              </Suspense>
               <ul>
                 {DIMS.map((dimension) => (
                   <li key={dimension}>
@@ -224,26 +234,14 @@ export function ResultPage() {
               role="group"
               aria-label={t(locale, 'result.primaryActions')}
             >
-              <button type="button" data-action="primary" onClick={share}>
-                {t(locale, 'share.copy')}
-              </button>
               <button
                 type="button"
                 data-action="primary"
                 disabled={downloading}
                 aria-busy={downloading || undefined}
-                onClick={() => void download('standard')}
+                onClick={() => void download()}
               >
-                {t(locale, 'share.download')} 3:4
-              </button>
-              <button
-                type="button"
-                data-action="primary"
-                disabled={downloading}
-                aria-busy={downloading || undefined}
-                onClick={() => void download('story')}
-              >
-                {t(locale, 'share.download')} 9:16
+                {t(locale, 'share.download')}
               </button>
             </div>
             <button

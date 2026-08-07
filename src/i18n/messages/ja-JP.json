@@ -113,13 +113,12 @@
   "result.almost": "あと少しで「{second}」だった",
   "result.lowClarity": "いくつもの住人タイプにまたがっています。次点もかなり近いです。",
   "result.dims": "6軸プロフィール",
-  "result.primaryActions": "シェアとダウンロード",
+  "result.primaryActions": "結果画像をダウンロード",
 
   "share.template": "アパート診断やったら「{title}」でした。",
   "share.hashtags": "#今日もダメ人間 #ダメ人間アパート診断",
   "share.invite": "友達もアパートに呼ぶ",
   "share.download": "結果画像を保存",
-  "share.copy": "文章をコピー",
   "share.copied": "コピーしました",
 
   "compare.title": "アパート相性",

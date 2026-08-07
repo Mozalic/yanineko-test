@@ -113,13 +113,12 @@
   "result.almost": "One step away from \"{second}\"",
   "result.lowClarity": "You span several resident types, and the runner-up fits almost as well.",
   "result.dims": "Six-part profile",
-  "result.primaryActions": "Share and download",
+  "result.primaryActions": "Download result card",
 
   "share.template": "Took the apartment quiz — I'm \"{title}\".",
   "share.hashtags": "#StillTrashyToday #ApartmentQuiz",
   "share.invite": "Invite a friend to the mess",
   "share.download": "Download result card",
-  "share.copy": "Copy text",
   "share.copied": "Copied",
 
   "compare.title": "Apartment compatibility",

@@ -113,13 +113,12 @@
   "result.almost": "差一点就是「{second}」",
   "result.lowClarity": "你跨在几种住民之间，第二候选也很像你。",
   "result.dims": "六维画像",
-  "result.primaryActions": "分享与下载",
+  "result.primaryActions": "下载结果图",
 
   "share.template": "测了废宅公寓，我是「{title}」。",
   "share.hashtags": "#今天也在摆烂 #废宅公寓测试",
   "share.invite": "拉朋友一起摆烂",
   "share.download": "下载结果图",
-  "share.copy": "复制文案",
   "share.copied": "已复制",
 
   "compare.title": "公寓兼容度",

@@ -423,37 +423,104 @@ label.option input {
 }
 
 .profile-radar {
-  width: min(100%, 20rem);
-  margin: 0.8rem auto;
-  border: 2px solid var(--ink);
-  background: color-mix(in srgb, var(--paper) 88%, var(--selected));
+  position: relative;
+  width: min(100%, 23rem);
+  margin: 1rem auto 1.25rem;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 0.35rem 1rem 0.45rem 0.8rem;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--paper) 88%, white), var(--paper));
+  box-shadow:
+    0.45rem 0.5rem 0 color-mix(in srgb, var(--ink) 88%, transparent),
+    inset 0 0 0 0.35rem color-mix(in srgb, var(--selected) 36%, transparent);
+  transform: rotate(-0.35deg);
 }
 
-.profile-radar svg {
+.profile-radar::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 1.7rem,
+      color-mix(in srgb, var(--ink) 8%, transparent) 1.75rem
+    );
+  content: '';
+  pointer-events: none;
+}
+
+.profile-radar-placeholder {
+  aspect-ratio: 9 / 8;
+}
+
+.profile-radar .recharts-wrapper {
+  z-index: 1;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 9 / 8;
+}
+
+.profile-radar .recharts-surface {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
-.profile-radar-grid,
-.profile-radar-axis {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
+.profile-radar-grid {
+  fill: color-mix(in srgb, var(--selected) 16%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 62%, transparent);
+  stroke-width: 1.35;
 }
 
 .profile-radar-shape {
-  fill: color-mix(in srgb, var(--accent) 46%, transparent);
-  stroke: var(--warn);
-  stroke-width: 3;
+  filter: drop-shadow(0.2rem 0.25rem 0 color-mix(in srgb, var(--ink) 28%, transparent));
 }
 
-.profile-radar-label {
+.profile-radar-gradient-start {
+  stop-color: color-mix(in srgb, var(--accent) 86%, white);
+  stop-opacity: 0.82;
+}
+
+.profile-radar-gradient-end {
+  stop-color: var(--warn);
+  stop-opacity: 0.48;
+}
+
+.profile-radar-dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.profile-radar-tick text {
   fill: var(--ink);
-  font-size: 12px;
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--paper) 92%, transparent);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
+.profile-radar-axis-name {
+  font-size: 0.72rem;
   font-weight: 900;
-  text-anchor: middle;
-  dominant-baseline: middle;
+}
+
+.profile-radar-axis-value {
+  fill: var(--warn);
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-radar * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .dimension-profile ul {

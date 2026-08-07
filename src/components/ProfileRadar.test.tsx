@@ -1,32 +1,60 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProfileRadar } from './ProfileRadar';
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('ProfileRadar', () => {
-  it('renders D/F/E/C/B/O axes with deterministic clamped score points', () => {
+  it('renders localized axis names and signed clamped values around the chart', () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+
     const { container } = render(
       <ProfileRadar
-        label="Six-part profile"
         scores={{ D: -2, F: -1, E: 0, C: 1, B: 2, O: 9 }}
+        axisLabels={{
+          D: 'Life upkeep',
+          F: 'Fixation',
+          E: 'Expression',
+          C: 'Care instinct',
+          B: 'Boundaries',
+          O: 'Planning',
+        }}
       />,
     );
 
-    const chart = screen.getByRole('img', { name: 'Six-part profile' });
-    expect(chart).toHaveAttribute('viewBox', '0 0 240 220');
-    expect(Array.from(container.querySelectorAll('[data-axis]')).map((axis) => axis.getAttribute('data-axis')))
-      .toEqual(['D', 'F', 'E', 'C', 'B', 'O']);
-    expect(Array.from(container.querySelectorAll('[data-axis]')).map((axis) => ({
-      axis: axis.getAttribute('data-axis'),
-      value: axis.getAttribute('data-value'),
-      point: axis.getAttribute('data-point'),
-    }))).toEqual([
-      { axis: 'D', value: '-2', point: '120,110' },
-      { axis: 'F', value: '-1', point: '136.45,100.5' },
-      { axis: 'E', value: '0', point: '152.91,129' },
-      { axis: 'C', value: '1', point: '120,167' },
-      { axis: 'B', value: '2', point: '54.18,148' },
-      { axis: 'O', value: '2', point: '54.18,72' },
+    const chart = container.querySelector('.recharts-surface');
+    expect(chart?.closest('.profile-radar')).toHaveAttribute('aria-hidden', 'true');
+    expect(chart).not.toHaveAttribute('tabindex');
+
+    expect(
+      Array.from(container.querySelectorAll('.profile-radar-tick')).map((tick) =>
+        tick.textContent,
+      ),
+    ).toEqual([
+      'Life upkeep-2',
+      'Fixation-1',
+      'Expression0',
+      'Care instinct+1',
+      'Boundaries+2',
+      'Planning+2',
     ]);
+
+    const radii = Array.from(
+      container.querySelectorAll<SVGCircleElement>('.profile-radar-dot'),
+    ).map((dot) => Math.hypot(
+      Number(dot.getAttribute('cx')) - 180,
+      Number(dot.getAttribute('cy')) - 160,
+    ));
+    expect(radii).toHaveLength(6);
+    [0, 23, 46, 69, 92, 92].forEach((expectedRadius, index) => {
+      expect(radii[index]).toBeCloseTo(expectedRadius, 4);
+    });
   });
 });

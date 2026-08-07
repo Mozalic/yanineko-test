@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
 
 const distRoot = resolve(process.cwd(), 'dist');
+const maxJavaScriptChunkBytes = 500_000;
 const requiredReleaseFiles = [
   'index.html',
   'generated/artwork/home-ensemble.webp',
@@ -108,6 +109,11 @@ for (const path of walkDirectories(distRoot)) {
 }
 for (const path of files) {
   const displayPath = relative(distRoot, path).replaceAll('\\', '/');
+  if (extname(path).toLowerCase() === '.js' && statSync(path).size > maxJavaScriptChunkBytes) {
+    failures.push(
+      `${displayPath}: JavaScript chunk exceeds ${maxJavaScriptChunkBytes / 1000} kB budget`,
+    );
+  }
   if (displayPath.split('/').some((segment) => segment.toLowerCase() === 'reference')) {
     failures.push(`${displayPath}: contains a reference directory segment`);
   }
@@ -143,5 +149,6 @@ if (failures.length > 0) {
 console.log(
   `Release asset audit passed: ${files.length} dist files scanned; `
   + `${requiredReleaseFiles.length} required files present; `
+  + 'JavaScript chunks within 500 kB; '
   + 'no research directories, domains, filenames, or hashes found.',
 );

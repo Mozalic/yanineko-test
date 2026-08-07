@@ -1,12 +1,11 @@
+import * as QRCode from 'qrcode';
+
 import { ARTWORKS } from '../artwork';
-import { compatibility } from '../core/compare';
-import { DIMS, type Outcome, type ResultId } from '../core/types';
+import type { Outcome } from '../core/types';
 import { t, type Locale } from '../i18n';
 import { UI_ASSETS } from '../uiAssets';
-import { fmt } from '../utils/format';
 
 export const CARD_SIZES = Object.freeze({
-  standard: Object.freeze({ w: 1080, h: 1440 }),
   story: Object.freeze({ w: 1080, h: 1920 }),
 });
 
@@ -14,28 +13,33 @@ const COLORS = {
   bg: '#74745E',
   paper: '#E8DFC8',
   ink: '#171A16',
-  accent: '#B0A589',
-  warn: '#6F452F',
+  accent: '#6F452F',
+  shadow: '#49372C',
+  selected: '#B0A589',
+  missingArtwork: '#B0A589',
 } as const;
 
-const SAFE_X = 64;
-const SAFE_WIDTH = CARD_SIZES.standard.w - SAFE_X * 2;
-const COPY_CENTER = 320;
-const COPY_WIDTH = 440;
-const BAR_CENTER = 330;
-const BAR_HALF_WIDTH = 150;
-const BAR_HEIGHT = 34;
-const COMPARISON_GAP = 24;
+type Rect = Readonly<{ x: number; y: number; w: number; h: number }>;
 
-const ARTWORK_SLOTS: Record<keyof typeof CARD_SIZES, {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}> = {
-  standard: { x: 600, y: 230, w: 300, h: 400 },
-  story: { x: 600, y: 260, w: 300, h: 400 },
-};
+const ARTWORK_SHADOW = { x: 39, y: 60, w: 984, h: 1250 } satisfies Rect;
+const ARTWORK_PANEL = { x: 60, y: 36, w: 984, h: 1250 } satisfies Rect;
+const ARTWORK_RECT = { x: 108, y: 69, w: 888, h: 1184 } satisfies Rect;
+const CONTENT_SHADOW = { x: 60, y: 1349, w: 984, h: 535 } satisfies Rect;
+const CONTENT_PANEL = { x: 36, y: 1322, w: 984, h: 535 } satisfies Rect;
+const CHARACTER_STRIP = { x: 75, y: 1361, w: 906, h: 48 } satisfies Rect;
+const RESULT_TITLE = { x: 75, y: 1417, w: 906, h: 64 } satisfies Rect;
+const DESCRIPTION = { x: 75, y: 1491, w: 660, h: 216 } satisfies Rect;
+const QR_TICKET = { x: 765, y: 1491, w: 216, h: 216 } satisfies Rect;
+const QR_SHADOW = { x: 773, y: 1499, w: 216, h: 216 } satisfies Rect;
+const QR_SURFACE = { x: 773, y: 1499, w: 200, h: 200 } satisfies Rect;
+const DIVIDER = { x: 75, y: 1723, w: 906, h: 6 } satisfies Rect;
+const QR_QUIET_MODULES = 4;
+const DISCLOSURE_TOP = 1735;
+const DISCLOSURE_BOTTOM = 1818;
+const DISCLOSURE_X = 75;
+const DISCLOSURE_WIDTH = 906;
+const OBJECT_URL_REVOKE_DELAY_MS = 1000;
+const FONT_STACK = "Inter, ui-sans-serif, system-ui, 'Segoe UI', sans-serif";
 
 const successfulImageLoads = new Map<string, Promise<HTMLImageElement>>();
 
@@ -66,12 +70,17 @@ export interface CardOpts {
   locale: Locale;
   outcome: Outcome;
   url: string;
-  compareWith?: ResultId;
 }
 
 export type CardAssets = {
   frame?: CanvasImageSource;
   artwork?: CanvasImageSource;
+};
+
+type TextLayout = {
+  fontSize: number;
+  lineHeight: number;
+  lines: string[];
 };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -114,7 +123,6 @@ function characterWrappedLines(ctx: Card2D, text: string, maxWidth: number): str
 
   const lines: string[] = [];
   let line = '';
-
   for (const character of characters) {
     const candidate = `${line}${character}`;
     if (line !== '' && ctx.measureText(candidate).width > maxWidth) {
@@ -124,7 +132,6 @@ function characterWrappedLines(ctx: Card2D, text: string, maxWidth: number): str
       line = candidate;
     }
   }
-
   if (line !== '') lines.push(line);
   return lines;
 }
@@ -153,181 +160,217 @@ function contentWrappedLines(ctx: Card2D, text: string, maxWidth: number): strin
       line = candidate;
     }
   }
-
   if (line !== '') lines.push(line);
   return lines;
 }
 
-function fitTitleFont(ctx: Card2D, title: string): void {
-  const words = title.trim().split(/\s+/u);
-  for (let size = 64; size >= 48; size -= 2) {
-    ctx.font = `700 ${size}px system-ui, sans-serif`;
-    if (words.length <= 1 || words.every((word) => ctx.measureText(word).width <= COPY_WIDTH)) {
-      return;
+function fitText(
+  ctx: Card2D,
+  text: string,
+  maxWidth: number,
+  maxHeight: number,
+  maxFontSize: number,
+  minFontSize: number,
+  fontWeight: number | string = 600,
+  lineHeightRatio = 1.32,
+): TextLayout {
+  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 1) {
+    const lineHeight = Math.ceil(fontSize * lineHeightRatio);
+    ctx.font = `${fontWeight} ${fontSize}px ${FONT_STACK}`;
+    const lines = contentWrappedLines(ctx, text, maxWidth);
+    if (lines.length * lineHeight <= maxHeight) return { fontSize, lineHeight, lines };
+  }
+
+  const fontSize = minFontSize;
+  const lineHeight = Math.ceil(fontSize * lineHeightRatio);
+  ctx.font = `${fontWeight} ${fontSize}px ${FONT_STACK}`;
+  return { fontSize, lineHeight, lines: contentWrappedLines(ctx, text, maxWidth) };
+}
+
+function fillRect(ctx: Card2D, rect: Rect, color: string): void {
+  ctx.fillStyle = color;
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+}
+
+function strokeRect(ctx: Card2D, rect: Rect, lineWidth: number): void {
+  ctx.strokeStyle = COLORS.ink;
+  ctx.lineWidth = lineWidth;
+  ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+}
+
+function drawPanel(
+  ctx: Card2D,
+  panel: Rect,
+  shadow: Rect,
+  shadowColor: string,
+  fill: string,
+  lineWidth: number,
+): void {
+  fillRect(ctx, shadow, shadowColor);
+  fillRect(ctx, panel, fill);
+  strokeRect(ctx, panel, lineWidth);
+}
+
+function drawTitles(ctx: Card2D, locale: Locale, outcome: Outcome): void {
+  fillRect(ctx, CHARACTER_STRIP, COLORS.selected);
+  strokeRect(ctx, CHARACTER_STRIP, 6);
+
+  ctx.fillStyle = COLORS.ink;
+  ctx.textAlign = 'left';
+  ctx.font = `900 26px ${FONT_STACK}`;
+  ctx.fillText(
+    t(locale, ARTWORKS[outcome.resultId].characterKey),
+    CHARACTER_STRIP.x + 21,
+    CHARACTER_STRIP.y + 34,
+  );
+
+  const title = t(locale, `result.${outcome.resultId}.title`);
+  const layout = fitText(
+    ctx,
+    title,
+    RESULT_TITLE.w,
+    RESULT_TITLE.h,
+    56,
+    36,
+    900,
+    1.08,
+  );
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `900 ${layout.fontSize}px ${FONT_STACK}`;
+  const firstBaseline = RESULT_TITLE.y + layout.fontSize;
+  layout.lines.forEach((line, index) => {
+    ctx.fillText(line, RESULT_TITLE.x, firstBaseline + index * layout.lineHeight);
+  });
+}
+
+function drawDescription(ctx: Card2D, locale: Locale, outcome: Outcome): void {
+  const description = t(locale, `result.${outcome.resultId}.body`);
+  const layout = fitText(
+    ctx,
+    description,
+    DESCRIPTION.w,
+    DESCRIPTION.h,
+    26,
+    19,
+  );
+
+  ctx.fillStyle = COLORS.ink;
+  ctx.textAlign = 'left';
+  ctx.font = `600 ${layout.fontSize}px ${FONT_STACK}`;
+  const firstBaseline = DESCRIPTION.y + layout.fontSize;
+  layout.lines.forEach((line, index) => {
+    ctx.fillText(line, DESCRIPTION.x, firstBaseline + index * layout.lineHeight);
+  });
+}
+
+function drawReturnQr(ctx: Card2D, url: string): void {
+  const matrix = QRCode.create(url, { errorCorrectionLevel: 'M' }).modules;
+  const totalModules = matrix.size + QR_QUIET_MODULES * 2;
+  const moduleSize = Math.max(1, Math.floor(QR_SURFACE.w / totalModules));
+  const renderedSize = totalModules * moduleSize;
+  const offsetX = QR_SURFACE.x + Math.floor((QR_SURFACE.w - renderedSize) / 2);
+  const offsetY = QR_SURFACE.y + Math.floor((QR_SURFACE.h - renderedSize) / 2);
+
+  fillRect(ctx, QR_SHADOW, COLORS.bg);
+  fillRect(ctx, QR_TICKET, COLORS.accent);
+  fillRect(ctx, QR_SURFACE, COLORS.paper);
+  strokeRect(ctx, QR_TICKET, 4);
+  ctx.fillStyle = COLORS.ink;
+  for (let row = 0; row < matrix.size; row += 1) {
+    for (let column = 0; column < matrix.size; column += 1) {
+      if (matrix.get(row, column) === 0) continue;
+      ctx.fillRect(
+        offsetX + (column + QR_QUIET_MODULES) * moduleSize,
+        offsetY + (row + QR_QUIET_MODULES) * moduleSize,
+        moduleSize,
+        moduleSize,
+      );
     }
   }
 }
 
-function drawWrappedText(
+function fitDisclosures(
   ctx: Card2D,
-  text: string,
-  x: number,
-  startY: number,
-  maxWidth: number,
-  lineHeight: number,
-): { nextY: number; bottom: number } {
-  const lines = contentWrappedLines(ctx, text, maxWidth);
-  lines.forEach((line, index) => ctx.fillText(line, x, startY + index * lineHeight));
-  const lastLine = lines.at(-1) ?? '';
-  const lastBaseline = startY + (lines.length - 1) * lineHeight;
+  disclosures: readonly string[],
+): { fontSize: number; lineHeight: number; groups: string[][]; gap: number } {
+  const availableHeight = DISCLOSURE_BOTTOM - DISCLOSURE_TOP;
+  const gap = 6;
+  for (let fontSize = 19; fontSize >= 14; fontSize -= 1) {
+    const lineHeight = Math.ceil(fontSize * 1.28);
+    ctx.font = `${fontSize}px ${FONT_STACK}`;
+    const groups = disclosures.map((text) => contentWrappedLines(ctx, text, DISCLOSURE_WIDTH));
+    const lineCount = groups.reduce((total, lines) => total + lines.length, 0);
+    if (lineCount * lineHeight + gap * (groups.length - 1) <= availableHeight) {
+      return { fontSize, lineHeight, groups, gap };
+    }
+  }
+
+  const fontSize = 14;
+  const lineHeight = 18;
+  ctx.font = `${fontSize}px ${FONT_STACK}`;
   return {
-    nextY: startY + lines.length * lineHeight,
-    bottom: lastBaseline + textVerticalMetrics(ctx, lastLine).descent,
+    fontSize,
+    lineHeight,
+    groups: disclosures.map((text) => contentWrappedLines(ctx, text, DISCLOSURE_WIDTH)),
+    gap,
   };
 }
 
-function signedValue(value: number): string {
-  return value > 0 ? `+${value}` : String(value);
-}
+function drawDisclosures(ctx: Card2D, locale: Locale): void {
+  const disclosures = ([
+    'app.disclaimer.age',
+    'app.disclaimer.health',
+    'app.disclaimer.fan',
+  ] as const).map((key) => t(locale, key));
+  const layout = fitDisclosures(ctx, disclosures);
 
-function textVerticalMetrics(ctx: Card2D, text: string) {
-  const metrics = ctx.measureText(text);
-  const size = Number(/(\d+)px/.exec(ctx.font)?.[1] ?? 0);
-  return {
-    ascent: metrics.actualBoundingBoxAscent || size * 0.8,
-    descent: metrics.actualBoundingBoxDescent || size * 0.2,
-  };
+  ctx.fillStyle = COLORS.ink;
+  ctx.textAlign = 'left';
+  ctx.font = `${layout.fontSize}px ${FONT_STACK}`;
+  let baseline = DISCLOSURE_TOP + layout.fontSize;
+  layout.groups.forEach((lines, groupIndex) => {
+    lines.forEach((line) => {
+      ctx.fillText(line, DISCLOSURE_X, baseline);
+      baseline += layout.lineHeight;
+    });
+    if (groupIndex < layout.groups.length - 1) baseline += layout.gap;
+  });
 }
 
 export function drawShareCard(ctx: Card2D, opts: CardOpts, assets: CardAssets): void {
   const { w, h } = CARD_SIZES[opts.size];
-  const colors = COLORS;
 
-  ctx.fillStyle = colors.bg;
+  ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, w, h);
   if (assets.frame !== undefined) {
     ctx.drawImage(assets.frame, 0, 0, w, h);
   } else {
-    ctx.fillStyle = colors.paper;
+    ctx.fillStyle = COLORS.paper;
     ctx.fillRect(40, 40, w - 80, h - 80);
-    ctx.strokeStyle = colors.ink;
+    ctx.strokeStyle = COLORS.ink;
     ctx.lineWidth = 8;
     ctx.strokeRect(24, 24, w - 48, h - 48);
   }
+
+  drawPanel(ctx, ARTWORK_PANEL, ARTWORK_SHADOW, COLORS.shadow, COLORS.selected, 9);
   if (assets.artwork !== undefined) {
-    const slot = ARTWORK_SLOTS[opts.size];
-    ctx.drawImage(assets.artwork, slot.x, slot.y, slot.w, slot.h);
+    ctx.drawImage(
+      assets.artwork,
+      ARTWORK_RECT.x,
+      ARTWORK_RECT.y,
+      ARTWORK_RECT.w,
+      ARTWORK_RECT.h,
+    );
+  } else {
+    fillRect(ctx, ARTWORK_RECT, COLORS.missingArtwork);
   }
 
-  ctx.fillStyle = colors.ink;
-  ctx.textAlign = 'center';
-  const title = t(opts.locale, `result.${opts.outcome.resultId}.title`);
-  fitTitleFont(ctx, title);
-  const titleLayout = drawWrappedText(
-    ctx,
-    title,
-    COPY_CENTER,
-    140,
-    COPY_WIDTH,
-    74,
-  );
-
-  ctx.font = '36px system-ui, sans-serif';
-  const summaryLayout = drawWrappedText(
-    ctx,
-    t(opts.locale, `result.${opts.outcome.resultId}.short`),
-    COPY_CENTER,
-    titleLayout.nextY + 10,
-    COPY_WIDTH,
-    46,
-  );
-
-  const dimensionStart = Math.max(448, Math.ceil(summaryLayout.bottom + COMPARISON_GAP));
-  let dimensionBottom = 0;
-  DIMS.forEach((dimension, index) => {
-    const y = dimensionStart + index * 90;
-    const value = opts.outcome.normalized[dimension];
-    const label = `${dimension} ${signedValue(value)}`;
-    const labelBaseline = y + 28;
-
-    ctx.fillStyle = colors.ink;
-    ctx.textAlign = 'left';
-    ctx.font = '30px ui-monospace, monospace';
-    ctx.fillText(label, 72, labelBaseline);
-    const labelMetrics = textVerticalMetrics(ctx, label);
-    dimensionBottom = Math.max(
-      dimensionBottom,
-      y + BAR_HEIGHT,
-      labelBaseline + labelMetrics.descent,
-    );
-
-    ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(BAR_CENTER - BAR_HALF_WIDTH, y, BAR_HALF_WIDTH * 2, BAR_HEIGHT);
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(BAR_CENTER - 2, y, 4, BAR_HEIGHT);
-
-    if (value !== 0) {
-      const width = (Math.min(2, Math.abs(value)) / 2) * BAR_HALF_WIDTH;
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(value < 0 ? BAR_CENTER - width : BAR_CENTER, y, width, BAR_HEIGHT);
-    }
-  });
-
-  ctx.textAlign = 'center';
-  if (opts.compareWith !== undefined) {
-    const score = compatibility(opts.outcome.first, opts.compareWith);
-    const comparison = fmt(t(opts.locale, 'compare.score'), { p: score });
-    ctx.fillStyle = colors.warn;
-    ctx.font = '700 42px system-ui, sans-serif';
-    const [firstComparisonLine] = contentWrappedLines(ctx, comparison, SAFE_WIDTH);
-    const comparisonMetrics = textVerticalMetrics(ctx, firstComparisonLine);
-    drawWrappedText(
-      ctx,
-      comparison,
-      w / 2,
-      Math.max(h - 480, dimensionBottom + COMPARISON_GAP + comparisonMetrics.ascent),
-      SAFE_WIDTH,
-      52,
-    );
-  }
-
-  ctx.fillStyle = colors.ink;
-  ctx.font = '28px system-ui, sans-serif';
-  const urlLines = characterWrappedLines(ctx, opts.url, SAFE_WIDTH);
-  ctx.font = '22px system-ui, sans-serif';
-  const disclosureGroups = ([
-    'app.disclaimer.age',
-    'app.disclaimer.health',
-    'app.disclaimer.fan',
-  ] as const).map((key) => contentWrappedLines(ctx, t(opts.locale, key), SAFE_WIDTH));
-  const disclosureLineCount = disclosureGroups.reduce(
-    (total, lines) => total + lines.length,
-    0,
-  );
-  const disclosureGap = 10;
-  const disclosureLineHeight = 28;
-  const disclosureSpan =
-    (disclosureLineCount - 1) * disclosureLineHeight
-    + (disclosureGroups.length - 1) * disclosureGap;
-  let disclosureY = h - SAFE_X - disclosureSpan;
-
-  const urlLineHeight = 34;
-  const lastUrlY = disclosureY - 42;
-  const firstUrlY = lastUrlY - (urlLines.length - 1) * urlLineHeight;
-  ctx.font = '28px system-ui, sans-serif';
-  urlLines.forEach((line, index) => {
-    ctx.fillText(line, w / 2, firstUrlY + index * urlLineHeight);
-  });
-
-  ctx.font = '22px system-ui, sans-serif';
-  disclosureGroups.forEach((lines, groupIndex) => {
-    lines.forEach((line, lineIndex) => {
-      ctx.fillText(line, w / 2, disclosureY + lineIndex * disclosureLineHeight);
-    });
-    disclosureY += lines.length * disclosureLineHeight;
-    if (groupIndex < disclosureGroups.length - 1) disclosureY += disclosureGap;
-  });
+  drawPanel(ctx, CONTENT_PANEL, CONTENT_SHADOW, COLORS.ink, COLORS.paper, 9);
+  drawTitles(ctx, opts.locale, opts.outcome);
+  drawDescription(ctx, opts.locale, opts.outcome);
+  drawReturnQr(ctx, opts.url);
+  fillRect(ctx, DIVIDER, COLORS.ink);
+  drawDisclosures(ctx, opts.locale);
 }
 
 export function downloadCard(canvas: HTMLCanvasElement, filename: string): Promise<void> {
@@ -339,32 +382,35 @@ export function downloadCard(canvas: HTMLCanvasElement, filename: string): Promi
       }
 
       let objectUrl: string | undefined;
-      let failed = false;
-      let failure: unknown;
+      let anchor: HTMLAnchorElement | undefined;
       try {
         objectUrl = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
+        anchor = document.createElement('a');
         anchor.href = objectUrl;
         anchor.download = filename;
+        anchor.hidden = true;
+        document.body.append(anchor);
         anchor.click();
       } catch (error) {
-        failed = true;
-        failure = error;
+        anchor?.remove();
+        try {
+          if (objectUrl !== undefined) URL.revokeObjectURL(objectUrl);
+        } catch {
+          // Preserve the setup or activation error when cleanup also fails.
+        }
+        reject(error);
+        return;
       }
 
-      if (objectUrl !== undefined) {
+      anchor.remove();
+      window.setTimeout(() => {
         try {
           URL.revokeObjectURL(objectUrl);
-        } catch (error) {
-          if (!failed) {
-            failed = true;
-            failure = error;
-          }
+        } catch {
+          // Cleanup failure does not mean the already-started download failed.
         }
-      }
-
-      if (failed) reject(failure);
-      else resolve();
+      }, OBJECT_URL_REVOKE_DELAY_MS);
+      resolve();
     }, 'image/png');
   });
 }
