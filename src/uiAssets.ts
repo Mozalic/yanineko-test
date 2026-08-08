@@ -1,5 +1,6 @@
 export const UI_ASSETS = {
   wall: '/generated/ui/wall-olive-apartment-v2.webp',
+  siteBadge: '/generated/ui/site-badge-cat-paw-v1.png',
   decor: {
     home: '/generated/ui/decor-home-anime-v2.png',
     result: '/generated/ui/decor-result-anime-v2.png',

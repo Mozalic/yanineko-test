@@ -157,12 +157,19 @@ describe('locale routing and QuizPage', () => {
   it('completes all twelve native-radio questions with Tab, Space, and Enter', async () => {
     const user = userEvent.setup();
     renderApp('/zh-CN/quiz?inv=keyboard');
+    const banner = await screen.findByRole('banner');
+    const homeLink = within(banner).getByRole('link', { name: '今天也在摆烂' });
+    const githubLink = within(banner).getByRole('link', { name: 'GitHub' });
 
     for (let questionIndex = 0; questionIndex < 12; questionIndex += 1) {
       const radios = await screen.findAllByRole('radio');
       expect(radios).toHaveLength(4);
       expect(radios[0]).not.toBeChecked();
 
+      await user.tab();
+      expect(homeLink).toHaveFocus();
+      await user.tab();
+      expect(githubLink).toHaveFocus();
       await user.tab();
       expect(radios[0]).toHaveFocus();
       await user.keyboard('[Space]');

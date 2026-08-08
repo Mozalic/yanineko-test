@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-本仓库根目录是可运行的 React/Vite 静态应用，不再是“只有策划案”的空仓库。当前产品是单一 B「烟灰缸现场」风格：12 题、6 个计分维度、8 个常规结局、3 个隐藏结局和 4 种语言。
+本仓库根目录是可运行的 React/Vite 静态应用，不再是“只有策划案”的空仓库。当前产品是单一 B「烟灰缸现场」风格：12 题、6 个计分维度、8 个常规结局、3 个隐藏结局和 4 种语言；有效语言路由共享一个带原创猫爪徽章、当前语言首页链接和 GitHub 仓库入口的顶部 banner。
 
 产品与计分基线来自已批准的 [INTEGRATED_PLAN.md](./planning/yanineko-test/INTEGRATED_PLAN.md) v1.1。早期策划保留在 `planning/yanineko-test/archive/`，不得覆盖当前代码、测试和活跃基线；以当前代码、测试、根 [README.md](./README.md) 与本文件为工程现状权威。
 
@@ -23,7 +23,7 @@
 - `src/debug/`：由 URL 驱动的结局预览；不得写入真实答题或结果状态。
 - `src/i18n/messages/`：`zh-CN`、`zh-TW`、`ja-JP`、`en` 四语言消息。
 - `src/artwork.ts`：首页和 11 个结局插画的唯一运行时映射。
-- `src/uiAssets.ts`：墙面、首页/结果装饰和两张分享框的唯一运行时映射。
+- `src/uiAssets.ts`：墙面、站点徽章、首页/结果装饰和两张分享框的唯一运行时映射。
 - `src/share/`：分享文字、Canvas 分享卡、素材加载与失败回退。
 - `public/generated/`：唯一允许进入运行时和构建产物的媒体目录。
 - `scripts/audit-dist.mjs`：构建产物发布边界审计。
@@ -36,6 +36,7 @@
 - 保持 12 题、D/F/E/C/B/O 六维、8 个常规结局和 3 个隐藏结局；四语言对同一答案序列必须返回同一结果 ID。
 - 保持本地草稿/结果恢复、邀请对比、邀请链接复制、结果图下载、原生 radio/fieldset/legend、键盘完成、可见焦点、44px 触控目标和 `prefers-reduced-motion`。
 - UI 只有 B「烟灰缸现场」单主题。不要恢复主题 store、主题持久化、Q12 解锁或双主题切换。
+- 全站顶部 banner 的标题复用当前语言 `app.title`，站点链接回到当前语言首页并保留查询参数；GitHub 入口固定指向 `https://github.com/Mozalic/yanineko-test`，徽章只从 `UI_ASSETS.siteBadge` 获取。
 - 答题页不再加载装饰图；`decor-quiz-anime-v2.png` 是退役资产，发布审计必须拒绝它。
 - 结果页的六维列表显示真实数值，Recharts SVG 雷达图只作同一数据的本地化可视化；Debug 预览使用规范画像，不能全为零，也不能污染保存结果。
 - Debug 只在 `?debug=1` 时出现。直链格式为 `/:locale/result?debug=1&ending={resultId}`；合成结局禁止生成邀请链接。

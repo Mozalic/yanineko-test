@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -9,6 +10,7 @@ import {
 } from 'react-router-dom';
 
 import { detectLocale, LOCALES, t, type Locale } from './i18n';
+import { SiteBanner } from './components/SiteBanner';
 import { HomePage } from './pages/HomePage';
 import { QuizPage } from './pages/QuizPage';
 import { ResultPage } from './pages/ResultPage';
@@ -60,15 +62,28 @@ function RootRedirect() {
   return <Navigate to={`/${locale}/${search}`} replace />;
 }
 
+function SiteLayout() {
+  const locale = useLocale();
+
+  return (
+    <>
+      <SiteBanner locale={locale} />
+      <Outlet />
+    </>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <RuntimeDocument>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
-          <Route path="/:locale/" element={<HomePage />} />
-          <Route path="/:locale/quiz" element={<QuizPage />} />
-          <Route path="/:locale/result" element={<ResultPage />} />
+          <Route path="/:locale" element={<SiteLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="quiz" element={<QuizPage />} />
+            <Route path="result" element={<ResultPage />} />
+          </Route>
         </Routes>
       </RuntimeDocument>
     </BrowserRouter>
