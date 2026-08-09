@@ -77,7 +77,7 @@ describe('locale routing and QuizPage', () => {
     const progressTicket = await screen.findByRole('complementary', { name: '答题进度' });
     expect(within(progressTicket).getByRole('progressbar')).toBeInTheDocument();
 
-    const group = screen.getByRole('group', { name: '房租到了，钱包只够先做一件事？' });
+    const group = screen.getByRole('group', { name: '房租到期，钱包比脸还干净，先干嘛？' });
     expect(within(group).getAllByRole('radio')).toHaveLength(4);
     expect(within(group).getAllByText(/^[A-D]$/).map((node) => node.textContent))
       .toEqual(['A', 'B', 'C', 'D']);
@@ -95,10 +95,10 @@ describe('locale routing and QuizPage', () => {
     renderApp('/ja-JP/quiz?inv=cat');
 
     const group = await screen.findByRole('group', {
-      name: '家賃日。財布は一つのことにしか使えない？',
+      name: '家賃の日。財布の中身は実質ゼロ、まず何から？',
     });
     expect(group.tagName).toBe('FIELDSET');
-    expect(within(group).getByText('家賃日。財布は一つのことにしか使えない？').tagName)
+    expect(within(group).getByText('家賃の日。財布の中身は実質ゼロ、まず何から？').tagName)
       .toBe('LEGEND');
     expect(within(group).getAllByRole('radio')).toHaveLength(4);
   });
@@ -113,7 +113,7 @@ describe('locale routing and QuizPage', () => {
     expect(radios[1]).toBeChecked();
     expect(useQuizStore.getState().answers[0]).toBe(1);
     expect(useQuizStore.getState().index).toBe(0);
-    expect(screen.getByRole('group', { name: '房租到了，钱包只够先做一件事？' }))
+    expect(screen.getByRole('group', { name: '房租到期，钱包比脸还干净，先干嘛？' }))
       .toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1');
   });
@@ -131,7 +131,7 @@ describe('locale routing and QuizPage', () => {
     expect(next).toBeEnabled();
     await user.click(next);
 
-    expect(screen.getByRole('group', { name: '家人说“现在拍一张房间给我看”？' }))
+    expect(screen.getByRole('group', { name: '老家来视频，指定要看房间实况？' }))
       .toBeInTheDocument();
     expect(previous).toBeEnabled();
     await user.click(previous);
@@ -212,7 +212,7 @@ describe('locale routing and QuizPage', () => {
 
     renderApp('/zh-CN/quiz');
 
-    await screen.findByRole('group', { name: '冰箱只剩过期食物，还没吃晚饭？' });
+    await screen.findByRole('group', { name: '冰箱开出一片废土，晚饭呢？' });
     expect(useQuizStore.getState()).toMatchObject({
       answers: DRAFT.answers,
       index: 7,
@@ -234,7 +234,7 @@ describe('locale routing and QuizPage', () => {
     });
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     renderApp('/zh-CN/quiz?debug=1&ending=rentPaid&inv=yani&ref=keep');
-    await screen.findByRole('group', { name: '结果马上出现，最真实的想法？' });
+    await screen.findByRole('group', { name: '结果马上弹出来了，你现在想？' });
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     fireEvent.click(screen.getAllByRole('radio')[3]);
@@ -375,7 +375,7 @@ describe('runtime document effects', () => {
   it('falls back invalid locale content and document metadata safely to zh-CN', async () => {
     renderApp('/not-a-locale/quiz?inv=keep');
 
-    expect(await screen.findByRole('group', { name: '房租到了，钱包只够先做一件事？' }))
+    expect(await screen.findByRole('group', { name: '房租到期，钱包比脸还干净，先干嘛？' }))
       .toBeInTheDocument();
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(document.title).toBe('今天也在摆烂');

@@ -18,8 +18,8 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', normalOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
-        '差一点就是「今天也在不下播」 https://x.test/zh-CN/ ' +
+      '测了废宅公寓，我是「今天也在罐堆里搁浅」。 欠的账，下辈子的我来还。 ' +
+        '差一点就是「今天也在直播社死」 https://x.test/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     );
     expect(text).not.toMatch(/\{(?:title|second)\}/);
@@ -29,24 +29,24 @@ describe('buildShareText', () => {
     [
       'zh-TW' as const,
       'https://x.test/zh-TW/',
-      '測了廢宅公寓，我是「今天也在杯子堆裡」。 今天的事，交給明天的我。 ' +
-        '差一點就是「今天也在賴著不關台」 https://x.test/zh-TW/ ' +
+      '測了廢宅公寓，我是「今天也在空罐堆裡擱淺」。 欠的帳，下輩子的我來還。 ' +
+        '差一點就是「今天也在直播翻車」 https://x.test/zh-TW/ ' +
         '#今天也在擺爛 #廢宅公寓測驗',
     ],
     [
       'ja-JP' as const,
       'https://x.test/ja-JP/',
-      'アパート診断やったら「今日も缶に埋もれてる」でした。 ' +
-        '今日のことは、明日の自分に任せる。 ' +
-        'あと少しで「今日も配信やめられない」だった https://x.test/ja-JP/ ' +
+      'アパート診断やったら「今日も空き缶の海で座礁」でした。 ' +
+        'ツケは来世の自分が払う。 ' +
+        'あと少しで「今日も黒歴史を生配信」だった https://x.test/ja-JP/ ' +
         '#今日もダメ人間 #ダメ人間アパート診断',
     ],
     [
       'en' as const,
       'https://x.test/en/',
-      'Took the apartment quiz — I\'m "Still Buried in Empty Cans". ' +
-        'Today is tomorrow-me\'s problem. ' +
-        'One step away from "Still Not Ending the Stream" https://x.test/en/ ' +
+      'Took the apartment quiz — I\'m "Still Nesting in a Pile of Cans". ' +
+        'The tab goes to next-life me. ' +
+        'One step away from "Still Filming My Own Humiliation" https://x.test/en/ ' +
         '#StillTrashyToday #ApartmentQuiz',
     ],
   ])('builds deterministic literal %s output', (locale, url, expected) => {
@@ -57,7 +57,7 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', hiddenOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在复读」。 我很稳定，稳定得像复读机。 ' +
+      '测了废宅公寓，我是「今天也在复读复读复读」。 同一个选项，我按出了信仰。 ' +
         'https://x.test/zh-CN/ #今天也在摆烂 #废宅公寓测试',
     );
     expect(text).not.toContain('差一点');
