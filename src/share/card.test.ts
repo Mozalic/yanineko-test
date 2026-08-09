@@ -240,8 +240,8 @@ describe('single result card contract', () => {
     drawShareCard(context, options('en', aruOutcome, url), {});
 
     const text = compactDrawnText(calls);
-    expect(text).toContain(compact('Aru-neko'));
-    expect(text).toContain(compact('Still Buried in Empty Cans'));
+    expect(text).toContain(compact('Aru Neko'));
+    expect(text).toContain(compact('Still Shitfaced Today'));
     expect(text).toContain(compact(t('en', 'result.aru.body')));
     expect(text).toContain(compact(t('en', 'app.disclaimer.age')));
     expect(text).toContain(compact(t('en', 'app.disclaimer.health')));

@@ -18,8 +18,8 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', normalOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在杯子堆里」。 今天的事，交给明天的我。 ' +
-        '差一点就是「今天也在不下播」 https://x.test/zh-CN/ ' +
+      '测了废宅公寓，我是「今天也在喝烂醉」。 喝死拉倒，醒了继续喝。 ' +
+        '差一点就是「今天也在卖笑」 https://x.test/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     );
     expect(text).not.toMatch(/\{(?:title|second)\}/);
@@ -29,25 +29,25 @@ describe('buildShareText', () => {
     [
       'zh-TW' as const,
       'https://x.test/zh-TW/',
-      '測了廢宅公寓，我是「今天也在杯子堆裡」。 今天的事，交給明天的我。 ' +
-        '差一點就是「今天也在賴著不關台」 https://x.test/zh-TW/ ' +
+      '測了廢宅公寓，我是「今天也在喝爛醉」。 喝死拉倒，醒了繼續喝。 ' +
+        '差一點就是「今天也在賣笑」 https://x.test/zh-TW/ ' +
         '#今天也在擺爛 #廢宅公寓測驗',
     ],
     [
       'ja-JP' as const,
       'https://x.test/ja-JP/',
-      'アパート診断やったら「今日も缶に埋もれてる」でした。 ' +
-        '今日のことは、明日の自分に任せる。 ' +
-        'あと少しで「今日も配信やめられない」だった https://x.test/ja-JP/ ' +
+      'アパート診断やったら「今日も泥酔」でした。 ' +
+        '飲んで死ね。目が覚めたらまた飲め。 ' +
+        'あと少しで「今日も笑い売り」だった https://x.test/ja-JP/ ' +
         '#今日もダメ人間 #ダメ人間アパート診断',
     ],
     [
       'en' as const,
       'https://x.test/en/',
-      'Took the apartment quiz — I\'m "Still Buried in Empty Cans". ' +
-        'Today is tomorrow-me\'s problem. ' +
-        'One step away from "Still Not Ending the Stream" https://x.test/en/ ' +
-        '#StillTrashyToday #ApartmentQuiz',
+      'Took the trash apartment test. I\'m "Still Shitfaced Today". ' +
+        'Drink till you die. Wake up, drink again. ' +
+        'You were this close to being "Still Selling Smiles Today" https://x.test/en/ ' +
+        '#StillTrashyToday #TrashApartmentTest',
     ],
   ])('builds deterministic literal %s output', (locale, url, expected) => {
     expect(buildShareText(locale, normalOutcome(), url)).toBe(expected);
@@ -57,7 +57,7 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', hiddenOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在复读」。 我很稳定，稳定得像复读机。 ' +
+      '测了废宅公寓，我是「今天也在复读」。 复读机，稳定得像个傻子。 ' +
         'https://x.test/zh-CN/ #今天也在摆烂 #废宅公寓测试',
     );
     expect(text).not.toContain('差一点');

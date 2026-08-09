@@ -300,14 +300,14 @@ describe('ResultPage content and comparison', () => {
     expect(await screen.findByRole('img', { name: '酒精猫坐在待整理杯罐旁的插画' }))
       .toHaveAttribute('src', '/generated/artwork/aru.webp');
     expect(screen.getByText('酒精猫')).toBeVisible();
-    expect(screen.getByText('差一点就是「今天也在不下播」')).toBeVisible();
+    expect(screen.getByText('差一点就是「今天也在卖笑」')).toBeVisible();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '生活打理0',
-      '投入程度0',
-      '表达方式1',
-      '照顾倾向0',
-      '边界反应-1',
-      '秩序偏好-1',
+      '自理能力0',
+      '上头指数0',
+      '嘴炮等级1',
+      '老妈子浓度0',
+      '边界感-1',
+      '强迫症等级-1',
     ]);
 
     const primaryActions = screen.getByRole('group', { name: '下载结果图' });
@@ -321,7 +321,7 @@ describe('ResultPage content and comparison', () => {
     expect(decoration).toHaveAttribute('aria-hidden', 'true');
     fireEvent.error(decoration!);
     expect(container.querySelector(`img[src="${UI_ASSETS.decor.result}"]`)).toBeNull();
-    expect(screen.getByRole('heading', { name: '今天也在杯子堆里', level: 1 })).toBeVisible();
+    expect(screen.getByRole('heading', { name: '今天也在喝烂醉', level: 1 })).toBeVisible();
     expect(primaryActions).toBeVisible();
   });
 
@@ -329,24 +329,24 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    expect(await screen.findByRole('heading', { name: '今天也在杯子堆里', level: 1 }))
+    expect(await screen.findByRole('heading', { name: '今天也在喝烂醉', level: 1 }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      '你很会把今天调成稍后处理，但现实不会替你收拾残局。先喝水、吃饭、睡觉，明天才有资格继续嘴硬。',
+      '你就是个酒鬼，空酒罐堆得比人还高。喝到断片，喝到胃出血，喝到连自己是谁都忘了。酒醒之后看着烂摊子，只想再开一瓶。',
     )).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '为什么是这个结果', level: 2 }))
+    expect(screen.getByRole('heading', { name: '凭什么是这个结果', level: 2 }))
       .toBeInTheDocument();
-    expect(screen.getByText('差一点就是「今天也在不下播」')).toBeInTheDocument();
-    expect(screen.getByText('你跨在几种住民之间，第二候选也很像你。'))
+    expect(screen.getByText('差一点就是「今天也在卖笑」')).toBeInTheDocument();
+    expect(screen.getByText('你在好几种摆烂法之间反复横跳，第二候选也很像你。'))
       .toBeInTheDocument();
-    expect(screen.getByText('六维画像')).toBeInTheDocument();
+    expect(screen.getByText('六维摆烂画像')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '生活打理0',
-      '投入程度0',
-      '表达方式1',
-      '照顾倾向0',
-      '边界反应-1',
-      '秩序偏好-1',
+      '自理能力0',
+      '上头指数0',
+      '嘴炮等级1',
+      '老妈子浓度0',
+      '边界感-1',
+      '强迫症等级-1',
     ]);
   });
 
@@ -354,7 +354,7 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    expect(screen.getByText('六维画像').closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByText('六维摆烂画像').closest('details')).not.toHaveAttribute('open');
   });
 
   it('shows a disclosure marker and toggles the six-dimensional profile from its summary', async () => {
@@ -362,7 +362,7 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    const summary = screen.getByText('六维画像');
+    const summary = screen.getByText('六维摆烂画像');
     const details = summary.closest('details');
     expect(within(summary).getByText('▶')).toHaveAttribute('aria-hidden', 'true');
 
@@ -380,15 +380,15 @@ describe('ResultPage content and comparison', () => {
     expect(await screen.findByRole('heading', { name: '今天也在复读', level: 1 }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      '你连续选了同一个位置，像极了楼里那只复读的鹩哥。生活也许很机械，但至少你非常、非常稳定。',
+      '你连续选了同一个选项，脑子大概是坏掉了。像楼里那只只会说一句话的鹩哥，机械重复，毫无新意。稳定是稳定了，就是有点像脑瘫。',
     )).toBeInTheDocument();
     expect(screen.queryByText(/差一点就是/)).not.toBeInTheDocument();
-    expect(screen.queryByText('你跨在几种住民之间，第二候选也很像你。'))
+    expect(screen.queryByText('你在好几种摆烂法之间反复横跳，第二候选也很像你。'))
       .not.toBeInTheDocument();
     const compare = screen.getByRole('region', { name: '公寓兼容度' });
-    expect(within(compare).getByText('你: 今天也在收房租')).toBeInTheDocument();
-    expect(within(compare).getByText('Ta: 今天也在收房租')).toBeInTheDocument();
-    expect(within(compare).getByText('你们的公寓兼容度：100% 可以合租，试试吧。'))
+    expect(within(compare).getByText('你: 今天也在当吸血鬼')).toBeInTheDocument();
+    expect(within(compare).getByText('Ta: 今天也在当吸血鬼')).toBeInTheDocument();
+    expect(within(compare).getByText('你们的公寓兼容度：100% 可以合租，建议先签生死状。'))
       .toBeInTheDocument();
   });
 
@@ -397,10 +397,10 @@ describe('ResultPage content and comparison', () => {
     renderResult('/en/result?inv=yani');
 
     const compare = await screen.findByRole('region', { name: 'Apartment compatibility' });
-    expect(within(compare).getByText('You: Still Buried in Empty Cans')).toBeInTheDocument();
-    expect(within(compare).getByText('Them: Still Philosophizing by the Ashtray'))
+    expect(within(compare).getByText('You: Still Shitfaced Today')).toBeInTheDocument();
+    expect(within(compare).getByText('Them: Still Dying Next to the Ashtray Today'))
       .toBeInTheDocument();
-    expect(within(compare).getByText('Apartment compatibility: 92% Roommate material. Go for it.'))
+    expect(within(compare).getByText('Your apartment compatibility: 92% You could room together. Sign a death waiver first.'))
       .toBeInTheDocument();
   });
 
@@ -408,7 +408,7 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result?inv=hacker&ref=keep');
 
-    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
+    await screen.findByRole('heading', { name: '今天也在喝烂醉' });
     expect(screen.queryByRole('region', { name: '公寓兼容度' })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('hacker');
     expect(screen.getByText('本测试含吸烟、饮酒、药物滥用与低俗笑料等虚构内容，建议年满 18 岁再游玩。'))
@@ -426,7 +426,7 @@ describe('ResultPage content and comparison', () => {
 
     renderResult('/zh-CN/result');
 
-    await screen.findByRole('heading', { name: '今天也在杯子堆里' });
+    await screen.findByRole('heading', { name: '今天也在喝烂醉' });
     expect(useQuizStore.getState()).toMatchObject({
       answers: NORMAL_ANSWERS,
       index: 999,
@@ -444,7 +444,7 @@ describe('ResultPage content and comparison', () => {
   it('keeps the localized no-result fallback query-preserving and on the shared 44px action contract', async () => {
     renderResult('/en/result?inv=missing&ref=a%20b');
 
-    const start = await screen.findByRole('link', { name: 'Start' });
+    const start = await screen.findByRole('link', { name: 'Start test' });
     expect(start).toHaveAttribute('href', '/en/quiz?inv=missing&ref=a%20b');
     expect(start).toHaveAttribute('data-action', 'primary');
     expect(start.parentElement).toHaveClass('page-actions');
@@ -478,19 +478,19 @@ describe('ResultPage ending debug preview', () => {
     expect(Array.from(container.querySelectorAll('.dimension-profile meter')).map((meter) => ({
       label: meter.getAttribute('aria-label'), value: (meter as HTMLMeterElement).value,
     }))).toEqual([
-      { label: 'Life upkeep', value: -2 },
-      { label: 'Fixation', value: 1 },
-      { label: 'Expression', value: 1 },
-      { label: 'Care instinct', value: 1 },
+      { label: 'Self-care', value: -2 },
+      { label: 'Obsession level', value: 1 },
+      { label: 'Roast level', value: 1 },
+      { label: 'Mom-ness', value: 1 },
       { label: 'Boundaries', value: 2 },
-      { label: 'Planning', value: 1 },
+      { label: 'Control-freak level', value: 1 },
     ]);
   });
 
   it('uses preview outcome for card assets and filename', async () => {
     const user = userEvent.setup();
     renderResult('/en/result?debug=1&ending=rentPaid');
-    await user.click(await screen.findByRole('button', { name: 'Download result card' }));
+    await user.click(await screen.findByRole('button', { name: 'Download result image' }));
     expect(cardMocks.loadCardAssets).toHaveBeenCalledWith('rentPaid', 'story');
     expect(downloadClicks[0].download).toBe('yanineko-rentPaid.png');
     expect(cardMocks.drawShareCard.mock.calls[0][1]).toMatchObject({
@@ -503,7 +503,7 @@ describe('ResultPage ending debug preview', () => {
     renderResult('/en/result?debug=1');
     const invite = await screen.findByRole('button', { name: /Invite/ });
     expect(invite).toBeDisabled();
-    expect(screen.getByText('Invite links are disabled in debug previews.')).toBeVisible();
+    expect(screen.getByText('Debug preview does not generate an invite link.')).toBeVisible();
   });
 
   it('changes only URL state and keeps persisted state byte-identical', async () => {
@@ -527,7 +527,7 @@ describe('ResultPage ending debug preview', () => {
     const submit = vi.spyOn(useQuizStore.getState(), 'submit');
     const reset = vi.spyOn(useQuizStore.getState(), 'reset');
     await user.click(await screen.findByRole('button', { name: 'Ending debug' }));
-    await user.click(screen.getByRole('radio', { name: 'Still Paying Rent on Time' }));
+    await user.click(screen.getByRole('radio', { name: 'Still Paying Rent on Time Today' }));
     expect(stateSnapshot()).toBe(beforeStore);
     expect(storageSnapshot()).toEqual(beforeStorage);
     expect(submit).not.toHaveBeenCalled();
@@ -672,15 +672,15 @@ describe('ResultPage actions', () => {
     renderResult('/en/result');
 
     await user.click(await screen.findByRole('button', {
-      name: 'Download result card',
+      name: 'Download result image',
     }));
 
     await waitFor(() => expect(downloadClicks).toHaveLength(1));
-    expect(drawnText(renderedCanvases[0].context)).toContain('Aru-neko');
-    expect(drawnText(renderedCanvases[0].context)).toContain('Still Buried in Empty Cans');
-    expect(drawnText(renderedCanvases[0].context)).toContain('You are great at setting today');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Aru Neko');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Still Shitfaced Today');
+    expect(drawnText(renderedCanvases[0].context)).toContain("You're a drunk. Empty cans pile");
     expect(drawnText(renderedCanvases[0].context)).toContain('Fictional world with smoking');
-    expect(screen.getByRole('button', { name: 'Download result card' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download result image' })).toBeEnabled();
   });
 
   it('recovers from encoding failure without disabling invite or restart', async () => {
@@ -718,7 +718,7 @@ describe('ResultPage actions', () => {
     renderResult('/en/result?inv=yani&ref=keep');
 
     await user.click(await screen.findByRole('button', {
-      name: 'Download result card',
+      name: 'Download result image',
     }));
 
     const context = renderedCanvases[0].context;
@@ -731,9 +731,9 @@ describe('ResultPage actions', () => {
       size: 'story',
       url: 'https://return.example/quiz',
     });
-    expect(drawnText(context)).toContain('Aru-neko');
-    expect(drawnText(context)).toContain('Still Buried in Empty Cans');
-    expect(drawnText(context)).toContain('You are great at setting today');
+    expect(drawnText(context)).toContain('Aru Neko');
+    expect(drawnText(context)).toContain('Still Shitfaced Today');
+    expect(drawnText(context)).toContain("You're a drunk. Empty cans pile");
     expect(drawnText(context)).not.toContain('Apartment compatibility');
     expect(drawnText(context)).not.toContain('https://return.example/quiz');
   });
@@ -811,7 +811,7 @@ describe('ResultPage restart', () => {
       index: 0,
       outcome: null,
     });
-    expect(screen.getByRole('group', { name: '房租到了，钱包只够先做一件事？' }))
+    expect(screen.getByRole('group', { name: '房租催命符到了，钱包比你脸还干净，只够干一件事，你选？' }))
       .toBeInTheDocument();
   });
 });
