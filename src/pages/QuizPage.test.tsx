@@ -77,7 +77,7 @@ describe('locale routing and QuizPage', () => {
     const progressTicket = await screen.findByRole('complementary', { name: '答题进度' });
     expect(within(progressTicket).getByRole('progressbar')).toBeInTheDocument();
 
-    const group = screen.getByRole('group', { name: '房租到了，钱包只够先做一件事？' });
+    const group = screen.getByRole('group', { name: '房租催命符到了，钱包比你脸还干净，只够干一件事，你选？' });
     expect(within(group).getAllByRole('radio')).toHaveLength(4);
     expect(within(group).getAllByText(/^[A-D]$/).map((node) => node.textContent))
       .toEqual(['A', 'B', 'C', 'D']);
@@ -95,10 +95,10 @@ describe('locale routing and QuizPage', () => {
     renderApp('/ja-JP/quiz?inv=cat');
 
     const group = await screen.findByRole('group', {
-      name: '家賃日。財布は一つのことにしか使えない？',
+      name: '家賃の催促が来た。財布はスカスカのタバコの箱みたい。一つにしか使えない？',
     });
     expect(group.tagName).toBe('FIELDSET');
-    expect(within(group).getByText('家賃日。財布は一つのことにしか使えない？').tagName)
+    expect(within(group).getByText('家賃の催促が来た。財布はスカスカのタバコの箱みたい。一つにしか使えない？').tagName)
       .toBe('LEGEND');
     expect(within(group).getAllByRole('radio')).toHaveLength(4);
   });
@@ -113,7 +113,7 @@ describe('locale routing and QuizPage', () => {
     expect(radios[1]).toBeChecked();
     expect(useQuizStore.getState().answers[0]).toBe(1);
     expect(useQuizStore.getState().index).toBe(0);
-    expect(screen.getByRole('group', { name: '房租到了，钱包只够先做一件事？' }))
+    expect(screen.getByRole('group', { name: '房租催命符到了，钱包比你脸还干净，只够干一件事，你选？' }))
       .toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('value', '1');
   });
@@ -131,7 +131,7 @@ describe('locale routing and QuizPage', () => {
     expect(next).toBeEnabled();
     await user.click(next);
 
-    expect(screen.getByRole('group', { name: '家人说“现在拍一张房间给我看”？' }))
+    expect(screen.getByRole('group', { name: '家人突然发消息：「现在拍一张你房间给我看」，你：' }))
       .toBeInTheDocument();
     expect(previous).toBeEnabled();
     await user.click(previous);
@@ -212,7 +212,7 @@ describe('locale routing and QuizPage', () => {
 
     renderApp('/zh-CN/quiz');
 
-    await screen.findByRole('group', { name: '冰箱只剩过期食物，还没吃晚饭？' });
+    await screen.findByRole('group', { name: '冰箱里只剩过期食品，你还没吃晚饭，你：' });
     expect(useQuizStore.getState()).toMatchObject({
       answers: DRAFT.answers,
       index: 7,
@@ -234,7 +234,7 @@ describe('locale routing and QuizPage', () => {
     });
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     renderApp('/zh-CN/quiz?debug=1&ending=rentPaid&inv=yani&ref=keep');
-    await screen.findByRole('group', { name: '结果马上出现，最真实的想法？' });
+    await screen.findByRole('group', { name: '结果马上要出来了，你最真实的想法是？' });
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     fireEvent.click(screen.getAllByRole('radio')[3]);
@@ -269,7 +269,7 @@ describe('HomePage and ResultPage routing', () => {
     renderApp('/zh-CN/?inv=cat&ref=a%20b');
 
     expect(await screen.findByRole('heading', { name: '今天也在摆烂' })).toBeInTheDocument();
-    expect(screen.getByText('废宅公寓生存测试：12 题测出你是哪种活法')).toBeInTheDocument();
+    expect(screen.getByText('废宅公寓生存测试：12 题测出你是哪种摆烂法')).toBeInTheDocument();
     expect(screen.getByText('本测试含吸烟、饮酒、药物滥用与低俗笑料等虚构内容，建议年满 18 岁再游玩。'))
       .toBeInTheDocument();
     expect(screen.getByText('吸烟、过量饮酒和滥用药物有害健康。本测试不会询问你的真实使用情况。'))
@@ -341,7 +341,7 @@ describe('HomePage and ResultPage routing', () => {
   it('offers a localized query-preserving Quiz fallback when no result exists', async () => {
     renderApp('/en/result?inv=missing&ref=keep');
 
-    const fallback = await screen.findByRole('link', { name: 'Start' });
+    const fallback = await screen.findByRole('link', { name: 'Start test' });
     expect(fallback).toHaveAttribute('href', '/en/quiz?inv=missing&ref=keep');
     expect(screen.getByText('Fictional world with smoking, drinking, medication misuse and crude jokes. 18+ recommended.'))
       .toBeInTheDocument();
@@ -375,7 +375,7 @@ describe('runtime document effects', () => {
   it('falls back invalid locale content and document metadata safely to zh-CN', async () => {
     renderApp('/not-a-locale/quiz?inv=keep');
 
-    expect(await screen.findByRole('group', { name: '房租到了，钱包只够先做一件事？' }))
+    expect(await screen.findByRole('group', { name: '房租催命符到了，钱包比你脸还干净，只够干一件事，你选？' }))
       .toBeInTheDocument();
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(document.title).toBe('今天也在摆烂');

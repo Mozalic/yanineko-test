@@ -63,13 +63,13 @@ describe('ARTWORKS', () => {
       '尼古喵喵在脏乱房间里守着满是烟蒂的烟灰缸吸烟的插画',
       '尼古喵喵在髒亂房間裡守著滿是菸蒂的菸灰缸吸菸的插畫',
       '散らかった部屋で吸い殻だらけの灰皿を前に煙草を吸うヤニねこのイラスト',
-      'Yani-neko smoking beside an overflowing ashtray in a filthy room',
+      'Illustration of Nico Neko smoking in a messy room in front of an ashtray full of butts',
     ]);
     expect(LOCALES.map((locale) => t(locale, ARTWORKS.yaku.altKey))).toEqual([
       '嗑药猫在脏乱房间里攥着无标识止痛药板、周围散落空药板的插画',
       '嗑藥貓在髒亂房間裡攥著無標示止痛藥板、周圍散落空藥板的插畫',
       '散らかった部屋で無地の鎮痛薬シートを握り、空のシートに囲まれたヤクねこのイラスト',
-      'Yaku-neko clutching an unbranded painkiller blister pack amid discarded empty packs in a filthy room',
+      'Illustration of Yaku Neko in a messy room clutching an unmarked painkiller blister pack, empty packs scattered around',
     ]);
   });
 
@@ -78,13 +78,13 @@ describe('ARTWORKS', () => {
       '关西猫正在更换灯泡的插画',
       '關西貓正在更換燈泡的插畫',
       '電球を交換しているカンサイねこのイラスト',
-      'Kansai-neko replacing a light bulb',
+      'Illustration of Kansai Neko replacing a light bulb',
     ]);
     expect(LOCALES.map((locale) => t(locale, ARTWORKS.landlord.altKey))).toEqual([
       '房东跪在鞋架前扶正并修理鞋架的插画',
       '房東跪在鞋架前扶正並修理鞋架的插畫',
       '靴棚の前にひざまずき、位置を整えて修理する大家のイラスト',
-      'The landlord kneeling to align and repair a shoe rack',
+      'Illustration of the Landlord kneeling in front of a shoe rack, straightening and fixing it',
     ]);
   });
 });
