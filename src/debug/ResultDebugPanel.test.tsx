@@ -79,7 +79,7 @@ describe('ResultDebugPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Ending debug' }));
 
     expect(screen.getByRole('radio', { name: 'Actual result' })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: /Ashtray/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /Smoke Cloud/ })).toBeChecked();
   });
 
   it.each(['zh-CN', 'zh-TW', 'ja-JP', 'en'] as const)(
