@@ -321,7 +321,7 @@ describe('ResultPage content and comparison', () => {
     expect(decoration).toHaveAttribute('aria-hidden', 'true');
     fireEvent.error(decoration!);
     expect(container.querySelector(`img[src="${UI_ASSETS.decor.result}"]`)).toBeNull();
-    expect(screen.getByRole('heading', { name: '今天也在罐堆里搁浅', level: 1 })).toBeVisible();
+    expect(screen.getByRole('heading', { name: '今天也在空罐海里搁浅', level: 1 })).toBeVisible();
     expect(primaryActions).toBeVisible();
   });
 
@@ -329,10 +329,10 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result');
 
-    expect(await screen.findByRole('heading', { name: '今天也在罐堆里搁浅', level: 1 }))
+    expect(await screen.findByRole('heading', { name: '今天也在空罐海里搁浅', level: 1 }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      '枕头是空罐子，被子是拖延症，今天的活儿全外包给明天的自己。肝早就已读不回，最近连已读都懒得点。等你酒醒那天，账单都学会自己走路了。',
+      '枕头是空罐，被子是宿醉，今天的活儿全甩给明天那个更残的你。肝已读不回，账单学会自己爬床。酒醒那天你得先把地板上的自己认领回去。',
     )).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '为什么是这个结果', level: 2 }))
       .toBeInTheDocument();
@@ -380,7 +380,7 @@ describe('ResultPage content and comparison', () => {
     expect(await screen.findByRole('heading', { name: '今天也在复读复读复读', level: 1 }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      '十二道题你按着同一个位置一路点到底，手指比脑子先摆烂。楼里那只鹩哥听完你的答案，当场认你当师父，现在整栋楼都在复读同一句废话。',
+      '十二题你跟打飞机一样按同一个点位，手指比脑子先射完。楼里那只鹩哥听完当场拜师，现在整栋楼都在复读你那句废话。',
     )).toBeInTheDocument();
     expect(screen.queryByText(/差一点就是/)).not.toBeInTheDocument();
     expect(screen.queryByText('你跨在几种住民之间，第二候选也很像你。'))
@@ -397,7 +397,7 @@ describe('ResultPage content and comparison', () => {
     renderResult('/en/result?inv=yani');
 
     const compare = await screen.findByRole('region', { name: 'Apartment compatibility' });
-    expect(within(compare).getByText('You: Still Nesting in a Pile of Cans')).toBeInTheDocument();
+    expect(within(compare).getByText('You: Still Beached in a Sea of Cans')).toBeInTheDocument();
     expect(within(compare).getByText('Them: Still Doing Philosophy in a Smoke Cloud'))
       .toBeInTheDocument();
     expect(within(compare).getByText('Apartment compatibility: 92% Roommate material. Go for it.'))
@@ -408,7 +408,7 @@ describe('ResultPage content and comparison', () => {
     saveOutcome();
     renderResult('/zh-CN/result?inv=hacker&ref=keep');
 
-    await screen.findByRole('heading', { name: '今天也在罐堆里搁浅' });
+    await screen.findByRole('heading', { name: '今天也在空罐海里搁浅' });
     expect(screen.queryByRole('region', { name: '公寓兼容度' })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('hacker');
     expect(screen.getByText('本测试含吸烟、饮酒、药物滥用与低俗笑料等虚构内容，建议年满 18 岁再游玩。'))
@@ -426,7 +426,7 @@ describe('ResultPage content and comparison', () => {
 
     renderResult('/zh-CN/result');
 
-    await screen.findByRole('heading', { name: '今天也在罐堆里搁浅' });
+    await screen.findByRole('heading', { name: '今天也在空罐海里搁浅' });
     expect(useQuizStore.getState()).toMatchObject({
       answers: NORMAL_ANSWERS,
       index: 999,
@@ -677,8 +677,8 @@ describe('ResultPage actions', () => {
 
     await waitFor(() => expect(downloadClicks).toHaveLength(1));
     expect(drawnText(renderedCanvases[0].context)).toContain('Aru-neko');
-    expect(drawnText(renderedCanvases[0].context)).toContain('Still Nesting in a Pile of Cans');
-    expect(drawnText(renderedCanvases[0].context)).toContain('Your pillow is a can and today got outsourced');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Still Beached in a Sea of Cans');
+    expect(drawnText(renderedCanvases[0].context)).toContain('Pillow is a can, blanket is last night\'s hangover');
     expect(drawnText(renderedCanvases[0].context)).toContain('Fictional world with smoking');
     expect(screen.getByRole('button', { name: 'Download result card' })).toBeEnabled();
   });
@@ -732,8 +732,8 @@ describe('ResultPage actions', () => {
       url: 'https://return.example/quiz',
     });
     expect(drawnText(context)).toContain('Aru-neko');
-    expect(drawnText(context)).toContain('Still Nesting in a Pile of Cans');
-    expect(drawnText(context)).toContain('Your pillow is a can and today got outsourced');
+    expect(drawnText(context)).toContain('Still Beached in a Sea of Cans');
+    expect(drawnText(context)).toContain('Pillow is a can, blanket is last night\'s hangover');
     expect(drawnText(context)).not.toContain('Apartment compatibility');
     expect(drawnText(context)).not.toContain('https://return.example/quiz');
   });
@@ -811,7 +811,7 @@ describe('ResultPage restart', () => {
       index: 0,
       outcome: null,
     });
-    expect(screen.getByRole('group', { name: '房租催命符到了，钱包比你脸还干净，只够干一件事，你选？' }))
+    expect(screen.getByRole('group', { name: '房东催租短信比你晨勃还硬，钱包比用过的安全套还空，只够干一票，你选？' }))
       .toBeInTheDocument();
   });
 });

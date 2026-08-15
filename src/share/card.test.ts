@@ -241,7 +241,7 @@ describe('single result card contract', () => {
 
     const text = compactDrawnText(calls);
     expect(text).toContain(compact('Aru-neko'));
-    expect(text).toContain(compact('Still Nesting in a Pile of Cans'));
+    expect(text).toContain(compact('Still Beached in a Sea of Cans'));
     expect(text).toContain(compact(t('en', 'result.aru.body')));
     expect(text).toContain(compact(t('en', 'app.disclaimer.age')));
     expect(text).toContain(compact(t('en', 'app.disclaimer.health')));
