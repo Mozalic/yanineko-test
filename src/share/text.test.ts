@@ -18,7 +18,7 @@ describe('buildShareText', () => {
     const text = buildShareText('zh-CN', normalOutcome(), 'https://x.test/zh-CN/');
 
     expect(text).toBe(
-      '测了废宅公寓，我是「今天也在罐堆里搁浅」。 欠的账，下辈子的我来还。 ' +
+      '测了废宅公寓，我是「今天也在空罐海里搁浅」。 这摊账，下辈子那个我来买单。 ' +
         '差一点就是「今天也在直播社死」 https://x.test/zh-CN/ ' +
         '#今天也在摆烂 #废宅公寓测试',
     );
@@ -29,7 +29,7 @@ describe('buildShareText', () => {
     [
       'zh-TW' as const,
       'https://x.test/zh-TW/',
-      '測了廢宅公寓，我是「今天也在空罐堆裡擱淺」。 欠的帳，下輩子的我來還。 ' +
+      '測了廢宅公寓，我是「今天也在空罐海裡擱淺」。 這攤帳，下輩子那個我來買單。 ' +
         '差一點就是「今天也在直播翻車」 https://x.test/zh-TW/ ' +
         '#今天也在擺爛 #廢宅公寓測驗',
     ],
@@ -37,16 +37,16 @@ describe('buildShareText', () => {
       'ja-JP' as const,
       'https://x.test/ja-JP/',
       'アパート診断やったら「今日も空き缶の海で座礁」でした。 ' +
-        'ツケは来世の自分が払う。 ' +
+        'このツケは来世の俺が払う。 ' +
         'あと少しで「今日も黒歴史を生配信」だった https://x.test/ja-JP/ ' +
         '#今日もダメ人間 #ダメ人間アパート診断',
     ],
     [
       'en' as const,
       'https://x.test/en/',
-      'Took the apartment quiz — I\'m "Still Nesting in a Pile of Cans". ' +
-        'The tab goes to next-life me. ' +
-        'One step away from "Still Filming My Own Humiliation" https://x.test/en/ ' +
+      'Took the apartment quiz — I\'m "Still Beached in a Sea of Cans". ' +
+        'This tab belongs to next-life me. ' +
+        'One step away from "Still Streaming the Crash Live" https://x.test/en/ ' +
         '#StillTrashyToday #ApartmentQuiz',
     ],
   ])('builds deterministic literal %s output', (locale, url, expected) => {
